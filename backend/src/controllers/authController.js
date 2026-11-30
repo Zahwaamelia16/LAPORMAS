@@ -442,8 +442,8 @@ async function registerPetugas(req, res) {
     const email = String(req.body?.email || '').trim().toLowerCase();
     const phone = String(req.body?.phone || '').trim();
     const agency = String(req.body?.agency || '').trim();
-    const unitName = String(req.body?.unit_name || '').trim();
-    const officeAddress = String(req.body?.office_address || '').trim();
+    const jabatan = String(req.body?.jabatan || '').trim();
+    const nip = String(req.body?.nip || '').trim();
     const password = String(req.body?.password || '');
     const areaId = Number(req.body?.area_id);
 
@@ -458,8 +458,8 @@ async function registerPetugas(req, res) {
         !email ||
         !phone ||
         !agency ||
-        !unitName ||
-        !officeAddress ||
+        !jabatan ||
+        !nip ||
         !password ||
         !req.body?.area_id ||
         !req.file
@@ -471,11 +471,16 @@ async function registerPetugas(req, res) {
         });
     }
 
-    if (name.length > 150 || agency.length > 150 || unitName.length > 150) {
+    if (
+        name.length > 150 ||
+        agency.length > 150 ||
+        jabatan.length > 150 ||
+        nip.length > 30
+    ) {
         await cleanupProof();
 
         return res.status(400).json({
-            message: 'Nama, instansi, dan unit kerja maksimal 150 karakter.',
+            message: 'Nama, instansi, dan jabatan maksimal 150 karakter. NIP maksimal 30 karakter.',
         });
     }
 
@@ -568,11 +573,10 @@ async function registerPetugas(req, res) {
                 area_verification_status,
                 location_check_status
             )
-            VALUES ($1, $2, $3, $4, $5, 'menunggu', 'belum_diperiksa')
+            VALUES ($1, $2, NULL, $3, $4, 'menunggu', 'belum_diperiksa')
         `, [
             userId,
             phone,
-            officeAddress,
             area.village_name,
             areaId,
         ]);
@@ -583,8 +587,8 @@ async function registerPetugas(req, res) {
             INSERT INTO staff_requests (
                 user_id,
                 agency,
-                unit_name,
-                office_address,
+                jabatan,
+                nip,
                 area_id,
                 proof_url,
                 status
@@ -593,8 +597,8 @@ async function registerPetugas(req, res) {
         `, [
             userId,
             agency,
-            unitName,
-            officeAddress,
+            jabatan,
+            nip,
             areaId,
             proofUrl,
         ]);

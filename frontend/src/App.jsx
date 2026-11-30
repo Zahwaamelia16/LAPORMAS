@@ -2182,18 +2182,16 @@ function RegisterCitizen() {
 
 function RegisterStaff() {
   const [areas, setAreas] = useState([]);
-
   const [form, setForm] = useState({
     name: '',
     email: '',
     phone: '',
     agency: '',
-    unit_name: '',
-    office_address: '',
+    jabatan: '',
+    nip: '',
     area_id: '',
     password: '',
   });
-
   const [proof, setProof] = useState(null);
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -2306,8 +2304,8 @@ function RegisterStaff() {
         email: '',
         phone: '',
         agency: '',
-        unit_name: '',
-        office_address: '',
+        jabatan: '',
+        nip: '',
         area_id: '',
         password: '',
       });
@@ -2419,47 +2417,59 @@ function RegisterStaff() {
                   />
                 </label>
 
-                {/* INSTANSI */}
+                {/* INSTANSI / UNIT KERJA */}
                 <label>
-                  Instansi
+                  Instansi / unit kerja
 
-                  <input
+                  <CustomSelect
                     value={form.agency}
                     onChange={(event) =>
                       update('agency', event.target.value)
                     }
-                    placeholder="Nama instansi"
-                    maxLength={150}
+                    placeholder="Pilih instansi / unit kerja"
                     required
-                  />
+                  >
+                    <option value="">Pilih instansi / unit kerja</option>
+                    <option value="Kelurahan">Kelurahan</option>
+                    <option value="Kecamatan">Kecamatan</option>
+                    <option value="Dinas Komunikasi & Informatika">
+                      Dinas Komunikasi & Informatika
+                    </option>
+                    <option value="Dinas Pekerjaan Umum">
+                      Dinas Pekerjaan Umum
+                    </option>
+                  </CustomSelect>
                 </label>
 
-                {/* UNIT KERJA */}
+                {/* JABATAN */}
                 <label>
-                  Unit kerja
+                  Jabatan
 
                   <input
-                    value={form.unit_name}
+                    type="text"
+                    value={form.jabatan}
                     onChange={(event) =>
-                      update('unit_name', event.target.value)
+                      update('jabatan', event.target.value)
                     }
-                    placeholder="Nama unit kerja"
+                    placeholder="Masukkan jabatan"
                     maxLength={150}
                     required
                   />
                 </label>
 
-                {/* ALAMAT KANTOR */}
+                {/* ID PEGAWAI */}
                 <label className="auth-register-full">
-                  Alamat kantor
+                  ID pegawai (NIP)
 
                   <input
-                    value={form.office_address}
+                    type="text"
+                    inputMode="numeric"
+                    value={form.nip}
                     onChange={(event) =>
-                      update('office_address', event.target.value)
+                      update('nip', event.target.value)
                     }
-                    placeholder="Masukkan alamat lengkap kantor"
-                    autoComplete="street-address"
+                    placeholder="Masukkan ID pegawai (NIP)"
+                    maxLength={30}
                     required
                   />
                 </label>

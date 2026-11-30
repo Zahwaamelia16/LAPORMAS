@@ -214,6 +214,8 @@ async function getStaffRequests(req, res) {
                 sr.agency,
                 sr.unit_name,
                 sr.office_address,
+                sr.jabatan,
+                sr.nip,
                 sr.area_id,
                 a.village_name,
                 a.district_name,

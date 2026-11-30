@@ -4,6 +4,7 @@ import { ShieldCheck, AlertTriangle } from 'lucide-react';
 
 import { api, imageUrl } from '../../api';
 import AdminLayout from '../../layouts/AdminLayout';
+import AdminActionModal from '../../components/AdminActionModal';
 
 export default function AdminStaffRequestsPage() {
   const [requests, setRequests] = useState([]);
@@ -29,34 +30,51 @@ export default function AdminStaffRequestsPage() {
     }
   };
 
+  const [actionModal, setActionModal] = useState(null);
+  const [actionBusy, setActionBusy] = useState(false);
+
   // Memuat ulang data saat filter berubah
   useEffect(() => {
     load();
   }, [status]);
 
-  // Menyetujui atau menolak pengajuan
-  const decide = async (id, decision) => {
-    const note = window.prompt(
+  // Membuka modal persetujuan atau penolakan
+  const decide = (id, decision) => {
+    setError('');
+    setActionModal({ id, decision });
+  };
+
+  // Mengirim keputusan admin
+  const confirmDecision = async (note) => {
+    if (!actionModal) return;
+
+    const { id, decision } = actionModal;
+
+    const finalNote = note || (
       decision === 'rejected'
-        ? 'Alasan penolakan:'
-        : 'Catatan verifikasi:',
-      decision === 'approved'
-        ? 'Bukti penugasan telah diverifikasi.'
-        : ''
-    ) || '';
+        ? 'Pengajuan belum memenuhi persyaratan.'
+        : 'Bukti penugasan telah diverifikasi.'
+    );
+
+    setActionBusy(true);
+    setError('');
 
     try {
       await api(`/admin/staff-requests/${id}`, {
         method: 'PATCH',
         body: {
           decision,
-          admin_note: note,
+          admin_note: finalNote,
         },
       });
 
+      setActionModal(null);
       await load();
     } catch (requestError) {
+      setActionModal(null);
       setError(requestError.message);
+    } finally {
+      setActionBusy(false);
     }
   };
 
@@ -132,16 +150,32 @@ export default function AdminStaffRequestsPage() {
                   </span>
 
                   <small>
-                    {request.agency} / {request.unit_name}
+                    {request.unit_name
+                      ? `${request.agency} / ${request.unit_name}`
+                      : request.agency}
                   </small>
+
+                  {request.jabatan && (
+                    <small>
+                      Jabatan: {request.jabatan}
+                    </small>
+                  )}
+
+                  {request.nip && (
+                    <small>
+                      ID pegawai (NIP): {request.nip}
+                    </small>
+                  )}
+
+                  {request.office_address && (
+                    <small>
+                      Alamat kantor: {request.office_address}
+                    </small>
+                  )}
 
                   <small>
                     {request.village_name}, {request.district_name},{' '}
                     {request.regency_name}
-                  </small>
-
-                  <small>
-                    Alamat kantor: {request.office_address}
                   </small>
 
                   <span
@@ -196,6 +230,37 @@ export default function AdminStaffRequestsPage() {
           </div>
         )}
       </div>
+      <AdminActionModal
+        open={Boolean(actionModal)}
+        title={
+          actionModal?.decision === 'rejected'
+            ? 'Tolak pengajuan pengelola?'
+            : 'Setujui pengajuan pengelola?'
+        }
+        description={
+          actionModal?.decision === 'rejected'
+            ? 'Tuliskan alasan penolakan agar pengaju dapat memahami keputusan admin.'
+            : 'Pastikan dokumen penugasan sudah diperiksa sebelum menyetujui pengajuan.'
+        }
+        tone={
+          actionModal?.decision === 'rejected'
+            ? 'danger'
+            : 'success'
+        }
+        showNote={actionModal?.decision === 'rejected'}
+        noteLabel="Alasan penolakan"
+        notePlaceholder="Tuliskan alasan penolakan..."
+        confirmLabel={
+          actionModal?.decision === 'rejected'
+            ? 'Tolak pengajuan'
+            : 'Setujui pengajuan'
+        }
+        onConfirm={confirmDecision}
+        onClose={() => {
+          if (!actionBusy) setActionModal(null);
+        }}
+        loading={actionBusy}
+      />
     </AdminLayout>
   );
 }
