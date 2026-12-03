@@ -1729,11 +1729,31 @@ tbody tr:hover {background: #f8fbf8;}
 }
 
 .home-stat strong {
-  color: #111111;
+  color: #252b27;
   font-family: Manrope, sans-serif;
   font-size: 30px;
-  font-weight: 800;
+  font-weight: 900;
   line-height: 1.15;
+}
+
+/* LAPORAN DITERIMA - HITAM */
+.home-stat:nth-child(1) strong {
+  color: #252b27;
+}
+
+/* LAPORAN DISELESAIKAN - HIJAU */
+.home-stat:nth-child(2) strong {
+  color: #27834a;
+}
+
+/* TINGKAT PENYELESAIAN - HIJAU */
+.home-stat:nth-child(3) strong {
+  color: #0B3517;
+}
+
+/* AREA TERJANGKAU - BIRU */
+.home-stat:nth-child(4) strong {
+  color: #2d6fb2;
 }
 
 /* JUDUL SECTION */
@@ -2291,9 +2311,9 @@ tbody tr:hover {background: #f8fbf8;}
   min-width: 0;
   min-height: 145px;
   padding: 16px 13px 12px;
-  border: 1px solid #e0e6e1;
+  border: 1px solid #DCE9DE;
   border-radius: 11px;
-  background: #f1f5f2;
+  background: #F0F7F1;
   text-align: left;
 }
 
@@ -3340,16 +3360,14 @@ tbody tr:hover {background: #f8fbf8;}
   border-radius: 0 0 28px 28px;
   overflow: hidden;
 }
-/* FIX KARTU STATISTIK LAPORAN PUBLIK */
 
+/* FIX KARTU STATISTIK LAPORAN PUBLIK */
 .public-report-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-
   width: 100%;
   max-width: 580px;
-
   margin-top: 22px;
   padding-top: 0;
   border-top: none;
@@ -3360,21 +3378,28 @@ tbody tr:hover {background: #f8fbf8;}
   flex-direction: column;
   justify-content: center;
   gap: 3px;
-
   min-height: 74px;
   padding: 10px 14px;
-
-  border: none;
+  border: 1px solid #c6cdc9;
   border-radius: 8px;
-  background: #e7efea;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
 }
 
 .public-report-stats > div:first-child {
   padding-left: 14px;
 }
 
+.public-report-stats > div:nth-child(2) {
+  border-color: #bbd4eb;
+}
+
+.public-report-stats > div:nth-child(3) {
+  border-color: #b9d9c2;
+}
+
 .public-report-stats > div:last-child {
-  border-right: none;
+  border-right: 1px solid #b9d9c2;
 }
 
 .public-report-stats span {
@@ -3384,16 +3409,28 @@ tbody tr:hover {background: #f8fbf8;}
 }
 
 .public-report-stats strong {
-  color: #142f20;
+  color: #252b27;
   font-family: Manrope, sans-serif;
   font-size: 27px;
-  font-weight: 800;
+  font-weight: 900;
 }
-@media (max-width: 520px) {
-  .public-report-hero {
-    border-radius: 0 0 20px 20px;
-  }
 
+/* TOTAL - HITAM */
+.public-report-stats > div:nth-child(1) strong {
+  color: #252b27;
+}
+
+/* DIPROSES - BIRU */
+.public-report-stats > div:nth-child(2) strong {
+  color: #2d6fb2;
+}
+
+/* SELESAI - HIJAU */
+.public-report-stats > div:nth-child(3) strong {
+  color: #27834a;
+}
+
+@media (max-width: 520px) {
   .public-report-stats {
     gap: 8px;
   }
@@ -5434,21 +5471,26 @@ body select:focus-visible {
   font-weight: 800;
 }
 
-/* Warna status mengikuti desain Figma */
+/* Warna status konsisten dengan Dashboard Warga */
 
-.public-report-topline .status-diproses {
-  background: #ffe1ab;
-  color: #795019;
+.public-report-topline .status-menunggu {
+  background: #fff4d9;
+  color: #9a6a0c;
 }
 
 .public-report-topline .status-diverifikasi {
-  background: #b4cabb;
-  color: #284b35;
+  background: #f0eaf8;
+  color: #68478f;
+}
+
+.public-report-topline .status-diproses {
+  background: #e8f2fb;
+  color: #28639b;
 }
 
 .public-report-topline .status-selesai {
-  background: #b6e2be;
-  color: #205d34;
+  background: #e7f5ea;
+  color: #237542;
 }
 
 /* JUDUL */
@@ -6260,24 +6302,29 @@ body select:focus-visible {
   white-space: nowrap;
 }
 
+/* STATUS LAPORAN WARGA */
+/* MENUNGGU */
 .citizen-report-topline .status-menunggu {
-  background: #fff3d9;
-  color: #91651a;
+  background: #fff4d9;
+  color: #9a6a0c;
 }
 
+/* DIVERIFIKASI */
 .citizen-report-topline .status-diverifikasi {
-  background: #e5edf8;
-  color: #42628a;
+  background: #f0eaf8;
+  color: #68478f;
 }
 
+/* DIPROSES */
 .citizen-report-topline .status-diproses {
-  background: #ffebcf;
-  color: #8a5a17;
+  background: #e8f2fb;
+  color: #28639b;
 }
 
+/* SELESAI */
 .citizen-report-topline .status-selesai {
-  background: #e0f2e3;
-  color: #287144;
+  background: #e7f5ea;
+  color: #237542;
 }
 
 .citizen-report-content h3 {
@@ -6372,8 +6419,24 @@ body select:focus-visible {
   content: "";
 }
 
+.citizen-timeline.status-menunggu {
+  --citizen-timeline-color: #b78319;
+}
+
+.citizen-timeline.status-diverifikasi {
+  --citizen-timeline-color: #7954a6;
+}
+
+.citizen-timeline.status-diproses {
+  --citizen-timeline-color: #2d6fb2;
+}
+
+.citizen-timeline.status-selesai {
+  --citizen-timeline-color: #27834a;
+}
+
 .citizen-timeline-step.is-reached::before {
-  background: #267348;
+  background: var(--citizen-timeline-color, #17643a);
 }
 
 .citizen-timeline-step b {
@@ -6382,13 +6445,10 @@ body select:focus-visible {
   font-weight: 600;
 }
 
-.citizen-timeline-step.is-reached b {
-  color: #34734a;
-}
-
+.citizen-timeline-step.is-reached b,
 .citizen-timeline-step.is-current b {
-  color: #205f36;
-  font-weight: 900;
+  color: var(--citizen-timeline-color, #17643a);
+  font-weight: 800;
 }
 
 .citizen-timeline-step > span {
@@ -6677,27 +6737,117 @@ body select:focus-visible {
   flex-direction: column;
   justify-content: space-between;
   padding: 10px 12px 7px;
-  border: 1px solid rgba(255,255,255,.55);
+  border: 1px solid #d4ddd5;
   border-radius: 7px;
-  background: rgba(247, 250, 247, .92);
-  box-shadow: 0 2px 8px rgba(0,0,0,.07);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .045);
 }
 
 .citizen-hero-stat > span {
   overflow: hidden;
   color: #263b2d;
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .citizen-hero-stat > strong {
-  color: #101b13;
+  color: #252b27;
   font-family: Manrope, sans-serif;
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 900;
   line-height: 1;
+}
+
+/* TOTAL - HITAM */
+.citizen-stat-total {
+  border-color: #c6cdc9;
+}
+
+.citizen-stat-total > strong {
+  color: #252b27;
+}
+
+/* MENUNGGU - KUNING */
+.citizen-stat-menunggu {
+  border-color: #e4cf9d;
+}
+
+.citizen-stat-menunggu > strong {
+  color: #b78319;
+}
+
+/* DIVERIFIKASI - UNGU */
+.citizen-stat-diverifikasi {
+  border-color: #cebfe1;
+}
+
+.citizen-stat-diverifikasi > strong {
+  color: #7954a6;
+}
+
+/* DIPROSES - BIRU */
+.citizen-stat-diproses {
+  border-color: #bbd4eb;
+}
+
+.citizen-stat-diproses > strong {
+  color: #2d6fb2;
+}
+
+/* SELESAI - HIJAU */
+.citizen-stat-selesai {
+  border-color: #b9d9c2;
+}
+
+.citizen-stat-selesai > strong {
+  color: #27834a;
+}
+
+/* TOTAL */
+.citizen-hero-stat:nth-child(1) {
+  border-color: #afcbb8;
+}
+
+.citizen-hero-stat:nth-child(1) > strong {
+  color: #17643a;
+}
+
+/* MENUNGGU */
+.citizen-hero-stat:nth-child(2) {
+  border-color: #e1c58c;
+}
+
+.citizen-hero-stat:nth-child(2) > strong {
+  color: #a97817;
+}
+
+/* DIVERIFIKASI */
+.citizen-hero-stat:nth-child(3) {
+  border-color: #cbbce0;
+}
+
+.citizen-hero-stat:nth-child(3) > strong {
+  color: #7355a5;
+}
+
+/* DIPROSES */
+.citizen-hero-stat:nth-child(4) {
+  border-color: #b4d0e6;
+}
+
+.citizen-hero-stat:nth-child(4) > strong {
+  color: #2876b2;
+}
+
+/* SELESAI */
+.citizen-hero-stat:nth-child(5) {
+  border-color: #a9cfb2;
+}
+
+.citizen-hero-stat:nth-child(5) > strong {
+  color: #278345;
 }
 
 /* KONTEN DI BAWAH BANNER */
@@ -6920,8 +7070,43 @@ body select:focus-visible {
 }
 
 /* FIX SEARCH BAR DASHBOARD WARGA */
+
+.citizen-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 13px;
+}
+
+.citizen-history-heading > div:first-child {
+  min-width: 0;
+}
+
+.citizen-history-heading > .btn {
+  flex: 0 0 auto;
+}
+
+/* FILTER STATUS, SEARCH, DAN KATEGORI */
+.citizen-history-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 250px) 158px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.citizen-status-tabs {
+  min-width: 0;
+  width: 100%;
+}
+
+/* SEARCH DI TENGAH */
 .citizen-history-search {
   display: flex !important;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
   align-items: center;
   gap: 9px;
   padding: 0 12px;
@@ -6960,6 +7145,49 @@ body select:focus-visible {
 
 .citizen-history-search input::-webkit-search-cancel-button {
   cursor: pointer;
+}
+
+/* FILTER KATEGORI DI KANAN */
+.citizen-category-filter {
+  width: 158px;
+  min-width: 0;
+  flex-basis: 158px;
+}
+
+.citizen-category-filter .custom-select {
+  width: 100%;
+}
+
+/* RESPONSIVE */
+@media (max-width: 760px) {
+  .citizen-history-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .citizen-history-heading > div:first-child {
+    flex: 1 1 100%;
+  }
+
+  .citizen-history-heading > .btn {
+    margin-left: auto;
+  }
+
+  .citizen-history-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .citizen-status-tabs,
+  .citizen-history-search,
+  .citizen-category-filter {
+    grid-column: 1;
+    width: 100%;
+    max-width: none;
+  }
+
+  .citizen-category-filter {
+    flex-basis: auto;
+  }
 }
 
 /* =====================================================

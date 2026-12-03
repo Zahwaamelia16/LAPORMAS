@@ -49,8 +49,10 @@ function StatusBadge({ value }) {
 }
 
 function StatCard({ label, value }) {
+  const key = normalizeStatus(label).replaceAll(' ', '-');
+
   return (
-    <div className="citizen-hero-stat">
+    <div className={`citizen-hero-stat citizen-stat-${key}`}>
       <span>{label}</span>
       <strong>{value}</strong>
     </div>
@@ -123,7 +125,11 @@ function ReportTimeline({ report }) {
   });
 
   return (
-    <div className="citizen-timeline">
+    <div
+      className={`citizen-timeline status-${normalizeStatus(
+        report.status_name || 'Menunggu'
+      ).replaceAll(' ', '-')}`}
+    >
       {STATUS_ORDER.map((status, index) => {
         const reached = currentIndex >= index;
         const date =
@@ -433,16 +439,13 @@ export default function CitizenDashboardPage() {
             </p>
           </div>
 
-          <div className="citizen-history-search">
-            <Search size={16} />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={changeSearch}
-              placeholder="Cari judul atau nomor laporan"
-              aria-label="Cari laporan"
-            />
-          </div>
+          <Link
+            to="/laporan/buat"
+            className="btn btn-primary btn-small"
+          >
+            Buat Laporan
+            <ArrowRight size={14} />
+          </Link>
         </div>
 
         <div className="citizen-history-filters">
@@ -464,6 +467,17 @@ export default function CitizenDashboardPage() {
                 </button>
               );
             })}
+          </div>
+
+          <div className="citizen-history-search">
+            <Search size={16} />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={changeSearch}
+              placeholder="Cari judul atau nomor laporan"
+              aria-label="Cari laporan"
+            />
           </div>
 
           <div className="citizen-category-filter">
@@ -508,15 +522,6 @@ export default function CitizenDashboardPage() {
                 ? 'Mulai sampaikan masalah yang kamu temukan di lingkungan sekitar.'
                 : 'Coba ubah kata kunci pencarian atau filter laporan.'}
             </span>
-
-            {reports.length === 0 && (
-              <Link
-                to="/laporan/buat"
-                className="btn btn-primary btn-small"
-              >
-                Buat laporan pertama
-              </Link>
-            )}
           </div>
         ) : (
           <div className="citizen-report-list">

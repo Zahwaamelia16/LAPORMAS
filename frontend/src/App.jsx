@@ -263,6 +263,7 @@ function Protected({ roles, children }) {
 }
 
 function HomePage() {
+  const { user } = useAuth();
   const [stats, setStats] = useState({
     total: 0,
     completed: 0,
@@ -400,18 +401,12 @@ function HomePage() {
 
               <div className="hero-actions">
                 <Link
-                  to="/laporan/buat"
+                  to={user ? getDashboardPath(user.role) : '/masuk'}
                   className="btn btn-primary"
                 >
-                  Buat Laporan
+                  Masuk ke Dashboard
+                  <ArrowRight size={16} strokeWidth={2.2} />
                 </Link>
-
-                <a
-                  href="#lacak"
-                  className="btn btn-outline"
-                >
-                  Lacak Laporan
-                </a>
               </div>
 
             </div>

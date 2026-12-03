@@ -79,40 +79,11 @@ export default function SiteHeader() {
           <NavLink to="/cara-melapor" onClick={closeMenus}>
             Cara Melapor
           </NavLink>
-
-          {isWarga && (
-            <NavLink to="/warga" onClick={closeMenus}>
-              Dashboard
-            </NavLink>
-          )}
         </nav>
 
         <div className="nav-actions">
-          {!user ? (
+        {!user ? null : isWarga ? (
             <>
-              <Link
-                to="/laporan/buat"
-                className="btn btn-primary btn-small"
-              >
-                Buat Laporan
-              </Link>
-
-              <Link
-                to="/masuk"
-                className="btn btn-primary btn-small nav-login-button"
-              >
-                Login
-              </Link>
-            </>
-          ) : isWarga ? (
-            <>
-              <Link
-                to="/laporan/buat"
-                className="btn btn-primary btn-small"
-              >
-                Buat Laporan
-              </Link>
-
               <div className="nav-profile">
                 <button
                   type="button"

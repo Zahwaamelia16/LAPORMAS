@@ -35,13 +35,6 @@ function MyReportsTable({ reports = [] }) {
           Kamu belum pernah membuat laporan.
           Mulai laporkan masalah di lingkungan sekitarmu.
         </span>
-
-        <Link
-          to="/laporan/buat"
-          className="btn btn-primary btn-small"
-        >
-          Buat laporan pertama
-        </Link>
       </div>
     );
   }

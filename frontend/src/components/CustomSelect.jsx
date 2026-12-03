@@ -119,7 +119,7 @@ export default function CustomSelect({
     setOpen(true);
   };
 
-  // Posisi popup mengikuti posisi tombol dropdown.
+  // Posisi popup selalu terbuka di bawah tombol dropdown.
   useEffect(() => {
     if (!open) return;
 
@@ -128,30 +128,18 @@ export default function CustomSelect({
       if (!trigger) return;
 
       const rect = trigger.getBoundingClientRect();
-
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const spaceAbove = rect.top;
-
-      const openUp =
-        spaceBelow < 260 && spaceAbove > spaceBelow;
+      const spaceBelow = Math.max(
+        0,
+        window.innerHeight - rect.bottom - 12
+      );
 
       setMenuStyle({
         position: 'fixed',
         left: rect.left,
+        top: rect.bottom + 6,
+        bottom: 'auto',
         width: rect.width,
-        maxHeight: Math.max(
-          130,
-          Math.min(320, openUp ? spaceAbove - 12 : spaceBelow - 12)
-        ),
-        ...(openUp
-          ? {
-              bottom: window.innerHeight - rect.top + 6,
-              top: 'auto',
-            }
-          : {
-              top: rect.bottom + 6,
-              bottom: 'auto',
-            }),
+        maxHeight: Math.min(320, spaceBelow),
       });
     };
 
@@ -166,17 +154,13 @@ export default function CustomSelect({
 
     updatePosition();
 
-    document.addEventListener(
-      'pointerdown',
-      handleOutsideClick
-    );
-
+    document.addEventListener('pointerdown', handleOutsideClick);
     window.addEventListener('resize', updatePosition);
     window.addEventListener('scroll', updatePosition, true);
 
     const frame = requestAnimationFrame(() => {
       if (showSearch) {
-        searchRef.current?.focus();
+        searchRef.current?.focus({ preventScroll: true });
       }
     });
 
@@ -192,7 +176,7 @@ export default function CustomSelect({
       window.removeEventListener('scroll', updatePosition, true);
     };
   }, [open, showSearch]);
-
+  
   // Navigasi keyboard.
   const handleKeyDown = (event) => {
     if (event.key === 'ArrowDown') {
