@@ -1,7 +1,7 @@
 import CustomSelect from '../../components/CustomSelect';
 
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, CheckCircle2 } from 'lucide-react';
 
 import { api, formatDate, imageUrl } from '../../api';
@@ -17,6 +17,8 @@ const DEFAULT_STATUS_OPTIONS = ['Menunggu', 'Diverifikasi', 'Diproses', 'Selesai
 export default function StaffReportDetailPage({ admin = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const targetStatus = location.state?.targetStatus;
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
@@ -31,7 +33,22 @@ export default function StaffReportDetailPage({ admin = false }) {
   const load = () => api(`/reports/assigned/${id}`)
     .then((data) => {
       setReport(data.report);
-      setStatus(data.report.status_name);
+
+      const validTarget = DEFAULT_STATUS_OPTIONS.find(
+        (item) =>
+          item.toLowerCase() === String(targetStatus || '').toLowerCase()
+      );
+
+      setStatus(validTarget || data.report.status_name);
+
+      // Hapus state setelah digunakan agar tidak diterapkan ulang
+      // ketika halaman detail dibuka kembali atau di-refresh.
+      if (validTarget) {
+        navigate(location.pathname, {
+          replace: true,
+          state: null,
+        });
+      }
     })
     .catch((err) => setError(err.message));
 
@@ -48,6 +65,12 @@ export default function StaffReportDetailPage({ admin = false }) {
   }, [id]);
 
   const save = async () => {
+    if (!notes.trim()) {
+      setError('Catatan penanganan wajib diisi sebelum menyimpan pembaruan.');
+      setSuccess('');
+      return;
+    }
+
     setBusy(true);
     setError('');
     setSuccess('');

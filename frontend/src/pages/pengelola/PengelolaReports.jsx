@@ -1,3 +1,4 @@
+import CustomSelect from '../../components/CustomSelect';
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -57,9 +58,20 @@ function getActionLabel(status) {
 
   if (key === 'menunggu') return 'Verifikasi';
   if (key === 'diverifikasi') return 'Mulai proses';
-  if (key === 'diproses') return 'Perbarui status';
+  if (key === 'diproses') return 'Selesaikan laporan';
 
   return 'Lihat detail';
+}
+
+// Status tujuan ketika tombol tindakan utama pada card diklik.
+function getActionStatus(status) {
+  const key = normalizeStatus(status);
+
+  if (key === 'menunggu') return 'Diverifikasi';
+  if (key === 'diverifikasi') return 'Diproses';
+  if (key === 'diproses') return 'Selesai';
+
+  return null;
 }
 
 // Badge status laporan
@@ -148,6 +160,7 @@ function ManagerReportCard({ report }) {
   const images = Array.isArray(report.images) ? report.images : [];
   const firstImage = images[0]?.image_url;
   const status = canonicalStatus(report.status_name);
+  const targetStatus = getActionStatus(status);
 
   const location = [
     report.village_name,
@@ -237,6 +250,7 @@ function ManagerReportCard({ report }) {
           <div className="manager-report-actions">
             <Link
               to={`/pengelola/laporan/${report.report_id}`}
+              state={targetStatus ? { targetStatus } : undefined}
               className="manager-action-primary"
             >
               {getActionLabel(status)}
@@ -412,7 +426,7 @@ export default function StaffReportsPage() {
             />
           </label>
 
-          <select
+          <CustomSelect
             className="manager-filter-select"
             value={categoryFilter}
             onChange={(e) => updateFilter(setCategoryFilter, e.target.value)}
@@ -422,9 +436,9 @@ export default function StaffReportsPage() {
             {categories.map((category) => (
               <option key={category} value={category}>{category}</option>
             ))}
-          </select>
+          </CustomSelect>
 
-          <select
+          <CustomSelect
             className="manager-filter-select"
             value={villageFilter}
             onChange={(e) => updateFilter(setVillageFilter, e.target.value)}
@@ -434,9 +448,9 @@ export default function StaffReportsPage() {
             {villages.map((village) => (
               <option key={village} value={village}>{village}</option>
             ))}
-          </select>
+          </CustomSelect>
 
-          <select
+          <CustomSelect
             className="manager-filter-select manager-sort-select"
             value={sortOrder}
             onChange={(e) => updateFilter(setSortOrder, e.target.value)}
@@ -444,7 +458,7 @@ export default function StaffReportsPage() {
           >
             <option value="terbaru">Terbaru</option>
             <option value="terlama">Terlama</option>
-          </select>
+          </CustomSelect>
         </div>
 
         <div className="manager-status-tabs">

@@ -19,7 +19,7 @@
 }
 
 .manager-container {
-  width: min(100% - 72px, 1320px);
+  width: min(1120px, calc(100% - 64px));
   margin-inline: auto;
 }
 
@@ -833,26 +833,50 @@
   color: #9aa79e;
 }
 
+
 .manager-filter-select {
   width: 100%;
   min-width: 0;
-  min-height: 39px;
-  padding: 0 10px;
-  border: 1px solid #dce6de;
-  border-radius: 9px;
-  background: #ffffff;
-  color: #385342;
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
-.manager-filter-select:focus {
-  border-color: #85aa8d;
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(42, 125, 66, .07);
+.manager-filter-select .custom-select-trigger {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #d5e2d8;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #183d2b;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  box-shadow: 0 1px 3px rgba(22, 68, 41, .04);
 }
+
+.manager-filter-select .custom-select-trigger:hover:not(:disabled) {
+  border-color: #85aa8d;
+  background: #fcfefc;
+}
+
+.manager-filter-select .custom-select-trigger:focus-visible,
+.manager-filter-select .custom-select-trigger.is-open {
+  border-color: #4d8b5b;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(42, 125, 66, .09);
+}
+
+.manager-filter-select .custom-select-arrow {
+  color: #54805f;
+}
+
+@media (max-width: 560px) {
+  .manager-filter-select .custom-select-trigger {
+    min-height: 43px;
+    font-size: 11px;
+  }
+}
+
 
 /* Tab status */
 
@@ -2029,5 +2053,516 @@
     bottom: -5px;
     left: 0;
     width: 45px;
+  }
+}
+
+/* =====================================================
+   FINAL DESIGN SYSTEM - PENGELOLA LAPORMAS
+   Navbar, dropdown, kontainer, dan kartu laporan
+   ===================================================== */
+
+/* KONTEN UTAMA */
+.manager-container {
+  width: min(1120px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+/* NAVBAR PENGELOLA */
+.manager-navbar .manager-nav-inner {
+  width: min(1344px, calc(100% - 192px));
+  max-width: 1344px;
+  gap: 24px;
+}
+
+.manager-navbar .manager-nav-links {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 28px;
+  margin-left: auto;
+  margin-right: 40px;
+}
+
+.manager-navbar .manager-nav-links .manager-nav-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0 2px;
+  line-height: 1.3;
+  color: #244c36;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.manager-navbar .manager-nav-links .manager-nav-link:hover,
+.manager-navbar .manager-nav-links .manager-nav-link.active {
+  color: #17643a;
+}
+
+.manager-navbar .manager-nav-links .manager-nav-link::after {
+  right: 0;
+  bottom: -9px;
+  left: 0;
+  width: auto;
+  height: 2px;
+  border-radius: 3px;
+  background: #17643a;
+}
+
+/* BADGE LOKASI */
+.manager-navbar .manager-account-label {
+  min-height: 40px;
+  max-width: 180px;
+  padding: 9px 13px;
+  background: #17643a;
+  border: 1px solid #17643a;
+  color: #ffffff;
+}
+
+.manager-navbar .manager-account-label svg {
+  color: #ffffff;
+}
+
+/* DROPDOWN PROFIL */
+.manager-navbar .manager-profile-dropdown {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.manager-navbar .manager-profile-pill {
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.manager-navbar .manager-profile-pill:hover,
+.manager-navbar .manager-profile-pill[aria-expanded="true"] {
+  background: #f2f8f3;
+  border-color: #b9d4bf;
+}
+
+.manager-navbar .manager-profile-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 150;
+  width: 280px;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #e5ece6;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(20, 60, 35, .13);
+  animation: manager-dropdown-show .18s ease;
+}
+
+.manager-navbar .manager-profile-menu-user {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.manager-navbar .manager-profile-menu-user b {
+  color: #244c36;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.manager-navbar .manager-profile-menu-user span {
+  color: #819087;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.manager-navbar .manager-profile-menu-logout {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  margin-top: 5px;
+  border: 0;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #355c40;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.manager-navbar .manager-profile-menu-logout:hover {
+  background: #f0f7f1;
+  color: #17643a;
+}
+
+@keyframes manager-dropdown-show {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* FOTO LAPORAN - UKURAN SERAGAM */
+
+/* Desktop */
+@media (min-width: 761px) {
+  .manager-report-card {
+    height: 230px;
+    min-height: 230px;
+    grid-template-rows: 230px;
+    align-items: stretch;
+  }
+
+  .manager-report-image {
+    width: 100%;
+    height: 230px;
+    min-height: 230px;
+    max-height: 230px;
+    align-self: stretch;
+    overflow: hidden;
+  }
+
+  .manager-report-image > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: 230px;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .manager-report-no-image {
+    width: 100%;
+    height: 230px;
+    min-height: 230px;
+    max-height: 230px;
+  }
+
+  .manager-report-body {
+    height: 230px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .manager-report-body h2,
+  .manager-report-description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* Tablet */
+@media (min-width: 521px) and (max-width: 760px) {
+  .manager-report-card {
+    height: 260px;
+    min-height: 260px;
+    grid-template-rows: 260px;
+    align-items: stretch;
+  }
+
+  .manager-report-image {
+    height: 260px;
+    min-height: 260px;
+    max-height: 260px;
+    align-self: stretch;
+  }
+
+  .manager-report-image > img,
+  .manager-report-no-image {
+    width: 100%;
+    height: 260px;
+    min-height: 260px;
+    max-height: 260px;
+    object-fit: cover;
+  }
+
+  .manager-report-body {
+    height: 260px;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+/* RESPONSIVE TABLET DAN MOBILE */
+@media (max-width: 1100px) {
+  .manager-navbar .manager-nav-inner {
+    width: calc(100% - 48px);
+    gap: 14px;
+  }
+
+  .manager-navbar .manager-nav-links {
+    gap: 16px;
+    margin-right: 20px;
+  }
+
+  .manager-navbar .manager-account-label {
+    max-width: 150px;
+  }
+}
+
+@media (max-width: 900px) {
+  .manager-navbar .manager-account-label {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .manager-container {
+    width: calc(100% - 36px);
+  }
+
+  .manager-navbar .manager-nav-inner {
+    width: calc(100% - 36px);
+    height: 62px;
+    gap: 10px;
+  }
+
+  .manager-navbar .manager-mobile-menu {
+    display: grid;
+    margin-left: auto;
+    order: 2;
+  }
+
+  .manager-navbar .manager-nav-account {
+    order: 3;
+  }
+
+  .manager-navbar .manager-nav-links {
+    display: none;
+    position: absolute;
+    top: 62px;
+    right: -18px;
+    left: -18px;
+    z-index: 110;
+    width: auto;
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 15px 22px 20px;
+    margin: 0;
+    background: #ffffff;
+    box-shadow: 0 8px 18px rgba(13, 53, 30, .08);
+  }
+
+  .manager-navbar .manager-nav-links.is-open {
+    display: flex;
+  }
+
+  .manager-navbar .manager-nav-links .manager-nav-link {
+    width: 100%;
+    min-height: 25px;
+    height: auto;
+    font-size: 11px;
+  }
+
+  .manager-navbar .manager-nav-links .manager-nav-link::after {
+    right: auto;
+    bottom: -5px;
+    left: 0;
+    width: 45px;
+  }
+
+  .manager-navbar .manager-profile-menu {
+    top: calc(100% + 10px);
+    width: min(270px, calc(100vw - 36px));
+  }
+
+  .manager-report-image {
+    height: 190px;
+    min-height: 190px;
+    max-height: 190px;
+  }
+
+  .manager-report-image > img,
+  .manager-report-no-image {
+    height: 190px;
+    min-height: 190px;
+    max-height: 190px;
+  }
+}
+
+/* Mobile kecil */
+@media (max-width: 520px) {
+  .manager-report-card {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .manager-report-image {
+    width: 100%;
+    height: 190px;
+    min-height: 190px;
+    max-height: 190px;
+  }
+
+  .manager-report-image > img,
+  .manager-report-no-image {
+    width: 100%;
+    height: 190px;
+    min-height: 190px;
+    max-height: 190px;
+    object-fit: cover;
+  }
+
+  .manager-report-body {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+
+
+/* PROFILE DROPDOWN - SAME STYLE AS WARGA */
+
+.manager-navbar .manager-profile-dropdown {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.manager-navbar .manager-profile-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 3px 5px 3px 3px;
+  border: 1px solid #e4ece5;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #244c36;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.manager-navbar .manager-profile-pill:hover,
+.manager-navbar .manager-profile-pill[aria-expanded="true"] {
+  background: #f5faf6;
+  border-color: #cbdccd;
+}
+
+.manager-navbar .manager-account-avatar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e4f1e7;
+  color: #17643a;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.manager-navbar .manager-profile-name {
+  max-width: 90px;
+  overflow: hidden;
+  color: #244c36;
+  font-size: 11px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manager-navbar .manager-profile-pill > svg {
+  margin-right: 5px;
+  color: #718477;
+}
+
+.manager-navbar .manager-profile-menu {
+  position: absolute;
+  z-index: 150;
+  top: calc(100% + 11px);
+  right: 0;
+  width: 235px;
+  padding: 8px;
+  border: 1px solid #e7eee8;
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 12px 35px rgba(24, 58, 36, .14);
+}
+
+.manager-navbar .manager-profile-menu-user {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 11px;
+  border-bottom: 1px solid #edf2ed;
+}
+
+.manager-navbar .manager-profile-menu-user b {
+  overflow: hidden;
+  color: #193e2b;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manager-navbar .manager-profile-menu-user span {
+  overflow: hidden;
+  color: #829187;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manager-navbar .manager-profile-menu-logout {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  margin-top: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #42604b;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.manager-navbar .manager-profile-menu-logout:hover {
+  background: #f0f6f1;
+  color: #17643a;
+}
+
+@media (max-width: 760px) {
+  .manager-navbar .manager-profile-name {
+    display: none;
+  }
+
+  .manager-navbar .manager-profile-pill {
+    gap: 3px;
+    padding-right: 4px;
+  }
+
+  .manager-navbar .manager-profile-pill > svg {
+    width: 13px;
+    margin-right: 2px;
+  }
+
+  .manager-navbar .manager-profile-menu {
+    right: 0;
   }
 }

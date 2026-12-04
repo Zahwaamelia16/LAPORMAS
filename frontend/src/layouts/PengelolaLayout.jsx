@@ -31,6 +31,7 @@ export default function PengelolaLayout({ title, subtitle, children }) {
   const location = useLocation();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const userInitial =
     user?.name?.trim()?.charAt(0).toUpperCase() || 'P';
@@ -47,9 +48,11 @@ export default function PengelolaLayout({ title, subtitle, children }) {
 
   useEffect(() => {
     setMenuOpen(false);
+    setProfileOpen(false);
   }, [location.pathname]);
 
   const handleLogout = () => {
+    setProfileOpen(false);
     logout();
     navigate('/');
   };
@@ -62,13 +65,13 @@ export default function PengelolaLayout({ title, subtitle, children }) {
 
   return (
     <div className="manager-shell">
-      <header className="manager-navbar">
-        <div className="manager-nav-inner">
+      <header className="site-header manager-navbar">
+        <div className="container nav-inner manager-nav-inner">
 
           {/* LOGO LAPORMAS */}
           <Link
             to="/pengelola"
-            className="manager-brand"
+            className="brand brand-mark manager-brand"
             aria-label="Dashboard Pengelola LAPORMAS"
           >
             <img
@@ -80,7 +83,7 @@ export default function PengelolaLayout({ title, subtitle, children }) {
           {/* MENU MOBILE */}
           <button
             type="button"
-            className="manager-mobile-menu"
+            className="mobile-menu manager-mobile-menu"
             onClick={() => setMenuOpen((value) => !value)}
             aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={menuOpen}
@@ -90,7 +93,7 @@ export default function PengelolaLayout({ title, subtitle, children }) {
 
           {/* NAVIGASI PENGELOLA */}
           <nav
-            className={`manager-nav-links ${menuOpen ? 'is-open' : ''}`}
+            className={`nav-links manager-nav-links ${menuOpen ? 'open is-open' : ''}`}
             aria-label="Navigasi pengelola"
           >
             {pengelolaLinks.map(({ to, label, end }) => (
@@ -108,37 +111,59 @@ export default function PengelolaLayout({ title, subtitle, children }) {
             ))}
           </nav>
 
-          {/* PROFIL DAN AREA TUGAS */}
-          <div className="manager-nav-account">
+          {/* LOKASI DAN DROPDOWN PROFIL */}
+          <div className="nav-actions manager-nav-account">
+
             <div
               className="manager-account-label"
-              title={`Pengelola · ${taskArea}`}
+              title={`Area tugas: ${taskArea}`}
             >
               <MapPin size={14} />
-              <span>Pengelola · {taskArea}</span>
+              <span>{taskArea}</span>
             </div>
 
-            <div className="manager-profile-pill">
-              <span className="manager-account-avatar">
-                {userInitial}
-              </span>
+            <div className="nav-profile manager-profile-dropdown">
+              <button
+                type="button"
+                className="nav-profile-trigger manager-profile-pill"
+                onClick={() => setProfileOpen((value) => !value)}
+                aria-expanded={profileOpen}
+                aria-haspopup="menu"
+                aria-label="Menu profil pengelola"
+              >
+                <span className="nav-profile-avatar manager-account-avatar">
+                  {userInitial}
+                </span>
 
-              <span className="manager-profile-name">
-                {firstName}
-              </span>
+                <span className="nav-profile-name manager-profile-name">
+                  {firstName}
+                </span>
 
-              <ChevronDown size={15} />
+                <ChevronDown size={15} />
+              </button>
+
+              {profileOpen && (
+                <div className="nav-profile-menu manager-profile-menu" role="menu">
+                  <div className="nav-profile-menu-user manager-profile-menu-user">
+                    <b>{displayName}</b>
+                    <span>
+                      {user?.email || 'Akun Pengelola LAPORMAS'}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="manager-profile-menu-logout"
+                    onClick={handleLogout}
+                    role="menuitem"
+                  >
+                    <LogOut size={16} />
+                    Keluar
+                  </button>
+                </div>
+              )}
             </div>
 
-            <button
-              type="button"
-              className="manager-logout-button"
-              onClick={handleLogout}
-              aria-label="Keluar"
-              title={`Keluar dari ${displayName}`}
-            >
-              <LogOut size={16} />
-            </button>
           </div>
 
         </div>
