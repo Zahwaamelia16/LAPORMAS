@@ -1089,7 +1089,8 @@ function PublicReportDetail({ track = false, manager = false }) {
   );
 }
 
-function HowPage() {
+function HowPage({ manager = false }) {
+  const Layout = manager ? StaffLayout : PublicLayout;
   const steps = [
     {
       number: '1',
@@ -1127,7 +1128,9 @@ function HowPage() {
   ];
 
   return (
-    <PublicLayout>
+    <Layout
+      title={manager ? 'Panduan' : undefined}
+      subtitle={manager ? 'Panduan penggunaan layanan LAPORMAS.' : undefined}>
       <main className="how-page-v2">
 
         {/* JUDUL DAN PENGANTAR */}
@@ -1198,7 +1201,7 @@ function HowPage() {
         </section>
 
       </main>
-    </PublicLayout>
+    </Layout>
   );
 }
 
@@ -2853,6 +2856,14 @@ function App() {
           element={
             <Protected roles={['pengelola']}>
               <PublicReportDetail manager />
+            </Protected>
+          }
+        />
+        <Route
+          path="/pengelola/panduan"
+          element={
+            <Protected roles={['pengelola']}>
+              <HowPage manager />
             </Protected>
           }
         />

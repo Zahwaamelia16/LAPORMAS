@@ -1,97 +1,160 @@
 
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import {
-  LayoutDashboard,
-  ListFilter,
-  ClipboardList,
+  Link,
+  NavLink,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+import {
+  ChevronDown,
   LogOut,
+  MapPin,
+  Menu,
+  X,
 } from 'lucide-react';
+
 import { useAuth } from '../auth';
+import '../styles/pengelola.css';
+import SiteFooter from '../components/SiteFooter';
 
 const pengelolaLinks = [
-  ['/pengelola', 'Ringkasan', LayoutDashboard],
-  ['/pengelola/laporan-publik', 'Laporan publik', ListFilter],
-  ['/pengelola/laporan', 'Laporan area tugas', ClipboardList],
+  { to: '/pengelola', label: 'Dashboard', end: true },
+  { to: '/pengelola/laporan', label: 'Laporan Masuk' },
+  { to: '/pengelola/laporan-publik', label: 'Laporan Publik' },
+  { to: '/pengelola/panduan', label: 'Panduan' },
 ];
 
 export default function PengelolaLayout({ title, subtitle, children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const userInitial =
     user?.name?.trim()?.charAt(0).toUpperCase() || 'P';
 
+  const firstName =
+    user?.name?.trim()?.split(' ')[0] || 'Pengelola';
+
   const displayName = user?.name || 'Pengelola LAPORMAS';
+
+  const taskArea = [
+    user?.task_district,
+    user?.task_village,
+  ].filter(Boolean).join(', ') || 'Area tugas';
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   const handleLogout = () => {
     logout();
     navigate('/');
   };
 
+  const isDesignedPage = [
+    'dashboard pengelola',
+    'laporan masuk',
+    'panduan',
+  ].includes(String(title || '').toLowerCase());
+
   return (
-    <div className="workspace">
-      <aside className="workspace-sidebar pengelola-sidebar">
-        <Link to="/pengelola" className="brand">
-          LAPORMAS
-        </Link>
+    <div className="manager-shell">
+      <header className="manager-navbar">
+        <div className="manager-nav-inner">
 
-        <div className="workspace-role">RUANG PENGELOLA</div>
+          {/* LOGO LAPORMAS */}
+          <Link
+            to="/pengelola"
+            className="manager-brand"
+            aria-label="Dashboard Pengelola LAPORMAS"
+          >
+            <img
+              src="/images/logo utama.png"
+              alt="LAPORMAS"
+            />
+          </Link>
 
-        <div className="workspace-user">
-          <div className="avatar">{userInitial}</div>
-
-          <div>
-            <b>{displayName}</b>
-            <span>{user?.email || 'Akun pengelola'}</span>
-          </div>
-        </div>
-
-        <nav>
-          {pengelolaLinks.map(([to, label, Icon]) => (
-            <NavLink end to={to} key={to}>
-              <Icon size={17} aria-hidden="true" />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <button type="button" onClick={handleLogout}>
-            <LogOut size={17} aria-hidden="true" />
-            Keluar
+          {/* MENU MOBILE */}
+          <button
+            type="button"
+            className="manager-mobile-menu"
+            onClick={() => setMenuOpen((value) => !value)}
+            aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
-        </div>
-      </aside>
 
-      <main className="workspace-main">
-        <header className="workspace-top pengelola-top">
-          <div className="workspace-heading">
-            <div className="workspace-breadcrumb">
-              <span>LAPORMAS</span>
-              <span className="breadcrumb-divider">/</span>
-              <span>Pengelola</span>
-              <span className="breadcrumb-divider">/</span>
-              <span className="breadcrumb-current">{title}</span>
+          {/* NAVIGASI PENGELOLA */}
+          <nav
+            className={`manager-nav-links ${menuOpen ? 'is-open' : ''}`}
+            aria-label="Navigasi pengelola"
+          >
+            {pengelolaLinks.map(({ to, label, end }) => (
+              <NavLink
+                to={to}
+                end={end}
+                key={to}
+                onClick={() => setMenuOpen(false)}
+                className={({ isActive }) =>
+                  `manager-nav-link ${isActive ? 'active' : ''}`
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* PROFIL DAN AREA TUGAS */}
+          <div className="manager-nav-account">
+            <div
+              className="manager-account-label"
+              title={`Pengelola · ${taskArea}`}
+            >
+              <MapPin size={14} />
+              <span>Pengelola · {taskArea}</span>
             </div>
 
+            <div className="manager-profile-pill">
+              <span className="manager-account-avatar">
+                {userInitial}
+              </span>
+
+              <span className="manager-profile-name">
+                {firstName}
+              </span>
+
+              <ChevronDown size={15} />
+            </div>
+
+            <button
+              type="button"
+              className="manager-logout-button"
+              onClick={handleLogout}
+              aria-label="Keluar"
+              title={`Keluar dari ${displayName}`}
+            >
+              <LogOut size={16} />
+            </button>
+          </div>
+
+        </div>
+      </header>
+
+      <main className="manager-main">
+        {!isDesignedPage && title && (
+          <div className="manager-route-heading">
             <h1>{title}</h1>
             <p>{subtitle}</p>
           </div>
+        )}
 
-          <div className="workspace-top-account">
-            <div className="workspace-top-account-info">
-              <b>{displayName}</b>
-              <span>Pengelola LAPORMAS</span>
-            </div>
-
-            <div className="top-avatar">{userInitial}</div>
-          </div>
-        </header>
-
-        <div className="workspace-content">
-          {children}
-        </div>
+        {children}
       </main>
+      <SiteFooter />
     </div>
   );
 }
