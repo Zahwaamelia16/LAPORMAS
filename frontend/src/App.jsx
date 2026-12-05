@@ -955,7 +955,7 @@ function PublicReportDetail({ track = false, manager = false }) {
   }, [id, code, track]);
 
   const subtitle = report
-    ? `${report.report_code} · ${[
+    ? `${report.report_code} | ${[
       report.village_name,
       report.district_name,
       report.regency_name,
@@ -972,23 +972,31 @@ function PublicReportDetail({ track = false, manager = false }) {
       } : {})}
     >
     {!manager && (
-      <section className="page-intro">
-        <div className="container">
-          <div className="eyebrow detail-page-eyebrow">
-            <button
-              type="button"
-              onClick={handleBack}
-              aria-label="Kembali ke halaman sebelumnya"
-              title="Kembali"
-            >
-              <ArrowLeft size={17} />
-            </button>
+      <section className="public-detail-hero">
+        <div className="container public-detail-hero-inner">
 
+          <button
+            type="button"
+            className="public-detail-back"
+            onClick={handleBack}
+            aria-label="Kembali ke halaman sebelumnya"
+          >
+            <ArrowLeft size={15} />
+            Kembali ke daftar laporan
+          </button>
+
+          <div className="public-detail-hero-copy">
             <span>DETAIL LAPORAN</span>
+
+            <h1>Detail Laporan</h1>
+
+            <p>
+              Pantau status dan perkembangan laporan yang kamu kirim
+            </p>
+
+            <small>{subtitle}</small>
           </div>
 
-          <h1>{report?.title || 'Detail laporan'}</h1>
-          <p>{subtitle}</p>
         </div>
       </section>
     )}
@@ -999,14 +1007,22 @@ function PublicReportDetail({ track = false, manager = false }) {
         </Link>
       )}
 
-      <main className="container section detail-layout">
+      <main
+        className={`container section detail-layout ${
+          manager ? '' : 'public-detail-layout'
+        }`}
+      >
         {error ? (
           <Notice type="error">{error}</Notice>
         ) : !report ? (
           <div className="screen-loading">Memuat detail laporan...</div>
         ) : (
           <>
-            <section className="detail-main">
+            <section
+              className={`detail-main ${
+                manager ? '' : 'public-detail-overview'
+              }`}
+            >
               <div className="detail-status-row">
                 <Status value={report.status_name} />
                 <span>Dikirim {formatDate(report.created_at)}</span>
@@ -1015,7 +1031,11 @@ function PublicReportDetail({ track = false, manager = false }) {
               <h2>{report.title}</h2>
               <p>{report.description}</p>
 
-              <div className="detail-info-grid">
+              <div
+                className={`detail-info-grid ${
+                  manager ? '' : 'public-detail-info-grid'
+                }`}
+              >
                 <div>
                   <span>Kategori</span>
                   <b>{report.category_name}</b>
@@ -1038,29 +1058,89 @@ function PublicReportDetail({ track = false, manager = false }) {
                 </div>
               </div>
 
-              {/* Peta lokasi kejadian */}
-              <ReportLocationMap
-                latitude={report.latitude}
-                longitude={report.longitude}
-                location={report.location}
-              />
 
-              {/* Foto bukti laporan */}
-              {report.images?.length > 0 && (
-                <div className="detail-images">
-                  {report.images.map((image, index) => (
-                    <img
-                      key={index}
-                      src={imageUrl(image.image_url)}
-                      alt={`Foto laporan ${index + 1}`}
+              {/* PETA DAN FOTO BUKTI LAPORAN */}
+              {manager ? (
+                <>
+                  <ReportLocationMap
+                    latitude={report.latitude}
+                    longitude={report.longitude}
+                    location={report.location}
+                  />
+
+                  {report.images?.length > 0 && (
+                    <div className="detail-images">
+                      {report.images.map((image, index) => (
+                        <img
+                          key={index}
+                          src={imageUrl(image.image_url)}
+                          alt={`Foto laporan ${index + 1}`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="public-detail-visual-grid">
+
+                  {/* CARD LOKASI */}
+                  <section className="public-detail-map-card">
+                    <ReportLocationMap
+                      latitude={report.latitude}
+                      longitude={report.longitude}
+                      location={report.location}
                     />
-                  ))}
+                  </section>
+
+                  {/* CARD FOTO */}
+                  <section className="public-detail-gallery-card">
+
+                    <div className="public-detail-gallery-heading">
+                      <div>
+                        <h3>Bukti Foto Laporan</h3>
+                        <p>Dokumentasi kondisi yang dilaporkan warga.</p>
+                      </div>
+
+                      <span>
+                        {report.images?.length || 0} foto
+                      </span>
+                    </div>
+
+                    {report.images?.length > 0 ? (
+                      <div className="public-detail-images">
+                        {report.images.map((image, index) => (
+                          <img
+                            key={index}
+                            src={imageUrl(image.image_url)}
+                            alt={`Foto laporan ${index + 1}`}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="public-detail-no-image">
+                        <FileImage size={25} />
+                        <span>Belum ada foto bukti laporan.</span>
+                      </div>
+                    )}
+
+                  </section>
+
                 </div>
               )}
             </section>
 
-            <aside className="timeline-panel">
-              <h3>Riwayat penanganan</h3>
+            <aside
+              className={`timeline-panel ${
+                manager ? '' : 'public-detail-timeline'
+              }`}
+            >
+              <div className="public-detail-timeline-heading">
+                <span>RIWAYAT LAPORAN</span>
+                <h3>Riwayat Penanganan</h3>
+                <p>
+                  Pantau setiap perkembangan laporan yang telah kamu kirim.
+                </p>
+              </div>
               <div className="timeline">
                 <div className="timeline-item">
                   <span className="timeline-dot done" />

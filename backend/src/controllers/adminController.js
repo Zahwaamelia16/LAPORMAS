@@ -48,7 +48,7 @@ async function getSummary(req, res) {
         `);
 
         return res.status(200).json({
-            message: 'Berhasil mengambil ringkasan administrator.',
+            message: 'Berhasil mengambil ringkasan administrator',
             summary: result.rows[0],
         });
 
@@ -56,7 +56,7 @@ async function getSummary(req, res) {
         console.error('Admin summary error:', error.message);
 
         return res.status(500).json({
-            message: 'Gagal mengambil statistik administrator.',
+            message: 'Gagal mengambil statistik administrator',
         });
     }
 }
@@ -162,7 +162,7 @@ async function getUsers(req, res) {
         `);
 
         return res.status(200).json({
-            message: 'Berhasil mengambil data pengguna.',
+            message: 'Berhasil mengambil data pengguna',
             total: result.rowCount,
             users: result.rows,
         });
@@ -171,7 +171,7 @@ async function getUsers(req, res) {
         console.error('Admin users error:', error.message);
 
         return res.status(500).json({
-            message: 'Gagal mengambil data pengguna.',
+            message: 'Gagal mengambil data pengguna',
         });
     }
 }
@@ -244,7 +244,7 @@ async function getStaffRequests(req, res) {
         `, values);
 
         return res.status(200).json({
-            message: 'Berhasil mengambil data pengajuan pengelola.',
+            message: 'Berhasil mengambil data pengajuan pengelola',
             total: result.rowCount,
             requests: result.rows,
         });
@@ -253,7 +253,7 @@ async function getStaffRequests(req, res) {
         console.error('Admin staff requests error:', error.message);
 
         return res.status(500).json({
-            message: 'Gagal mengambil pengajuan pengelola.',
+            message: 'Gagal mengambil pengajuan pengelola',
         });
     }
 }
@@ -364,7 +364,7 @@ async function decideStaffRequest(req, res) {
         return res.status(200).json({
             message: decision === 'approved'
                 ? 'Pengajuan pengelola berhasil disetujui.'
-                : 'Pengajuan pengelola berhasil ditolak.',
+                : 'Pengajuan pengelola berhasil ditolak',
             request_id: requestId,
             status: decision,
         });
@@ -375,7 +375,7 @@ async function decideStaffRequest(req, res) {
         console.error('Admin decision error:', error.message);
 
         return res.status(500).json({
-            message: 'Gagal memproses pengajuan pengelola.',
+            message: 'Gagal memproses pengajuan pengelola',
         });
 
     } finally {
@@ -522,7 +522,7 @@ async function getReportTrends(req, res) {
         `, [period]);
 
         return res.status(200).json({
-            message: 'Berhasil mengambil tren laporan.',
+            message: 'Berhasil mengambil tren laporan',
             period,
             trend: result.rows
         });
@@ -531,7 +531,7 @@ async function getReportTrends(req, res) {
         console.error('Admin report trends error:', error.message);
 
         return res.status(500).json({
-            message: 'Gagal mengambil tren laporan.'
+            message: 'Gagal mengambil tren laporan'
         });
     }
 }

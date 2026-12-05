@@ -101,7 +101,7 @@ function getReportNote(report) {
   }
 
   if (report.status_name === 'Menunggu') {
-    return 'Laporan diterima dan sedang menunggu verifikasi petugas.';
+    return 'Laporan diterima dan sedang menunggu verifikasi petugas';
   }
 
   return `Laporan saat ini berstatus ${report.status_name || 'Menunggu'}.`;

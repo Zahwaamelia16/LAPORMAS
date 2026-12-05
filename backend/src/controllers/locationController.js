@@ -351,7 +351,7 @@ async function reverseGeocode(req, res) {
 
         return res.status(502).json({
             message: error.message ||
-                'Gagal mendeteksi alamat. Silakan coba kembali.',
+                'Gagal mendeteksi alamat, Silakan coba kembali',
         });
     }
 }

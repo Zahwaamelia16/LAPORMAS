@@ -111,7 +111,7 @@ async function getMyReports(req, res) {
         console.error('Gagal mengambil laporan saya:', error.message);
 
         return res.status(500).json({
-            message: 'Gagal mengambil laporan saya.',
+            message: 'Gagal mengambil laporan saya',
         });
     }
 }
@@ -121,14 +121,14 @@ async function trackReport(req, res) {
     const reportId = parseReportCode(req.params.code);
 
     if (!reportId) {
-        return res.status(400).json({ message: 'Format nomor laporan tidak valid. Contoh: LPM-00012.' });
+        return res.status(400).json({ message: 'Format nomor laporan tidak valid. Contoh: LPM-00012' });
     }
 
     try {
         const result = await pool.query(`${REPORT_SELECT} WHERE r.report_id = $1`, [reportId]);
 
         if (!result.rows.length) {
-            return res.status(404).json({ message: 'Nomor laporan tidak ditemukan. Periksa kembali nomor laporanmu.' });
+            return res.status(404).json({ message: 'Nomor laporan tidak ditemukan, Periksa kembali nomor laporanmu' });
         }
 
         const report = result.rows[0];
@@ -137,7 +137,7 @@ async function trackReport(req, res) {
         return res.status(200).json({ report });
     } catch (error) {
         console.error('Gagal melacak laporan:', error.message);
-        return res.status(500).json({ message: 'Gagal melacak laporan.' });
+        return res.status(500).json({ message: 'Gagal melacak laporan' });
     }
 }
 
@@ -162,15 +162,15 @@ async function createWargaReport(req, res) {
     };
 
     if (!title || !description || !location || !body.category_id) {
-        return fail(400, 'Lengkapi judul, kategori, lokasi, dan deskripsi laporan.');
+        return fail(400, 'Lengkapi judul, kategori, lokasi, dan deskripsi laporan');
     }
 
     if (title.length > 150) {
-        return fail(400, 'Judul laporan maksimal 150 karakter.');
+        return fail(400, 'Judul laporan maksimal 150 karakter');
     }
 
     if (!Number.isInteger(categoryId) || categoryId <= 0) {
-        return fail(400, 'Kategori laporan tidak valid.');
+        return fail(400, 'Kategori laporan tidak valid');
     }
 
     const hasCoordinates = latitude !== null && longitude !== null;
@@ -179,11 +179,11 @@ async function createWargaReport(req, res) {
         !Number.isFinite(latitude) || !Number.isFinite(longitude) ||
         latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180
     )) {
-        return fail(400, 'Koordinat lokasi kejadian tidak valid.');
+        return fail(400, 'Koordinat lokasi kejadian tidak valid');
     }
 
     if (!areaIdInput && !hasCoordinates) {
-        return fail(400, 'Deteksi GPS lokasi kejadian terlebih dahulu.');
+        return fail(400, 'Deteksi GPS lokasi kejadian terlebih dahulu');
     }
 
     try {
@@ -198,14 +198,14 @@ async function createWargaReport(req, res) {
             area = found.rows[0] || null;
 
             if (!area) {
-                return fail(400, 'Area laporan tidak ditemukan.');
+                return fail(400, 'Area laporan tidak ditemukan');
             }
         } else {
             let lookup;
             try {
                 lookup = await findAreaByCoordinates(latitude, longitude);
             } catch (error) {
-                return fail(502, error.message || 'Gagal mendeteksi wilayah dari lokasi GPS. Coba lagi.');
+                return fail(502, error.message || 'Gagal mendeteksi wilayah dari lokasi GPS, Coba lagi');
             }
 
             area = lookup.matchedArea;
@@ -214,13 +214,13 @@ async function createWargaReport(req, res) {
                 const detected = lookup.administrative
                     ? [lookup.administrative.village, lookup.administrative.district, lookup.administrative.regency].filter(Boolean).join(', ')
                     : '';
-                return fail(400, `Lokasi kejadian${detected ? ` (${detected})` : ''} belum termasuk wilayah layanan LAPORMAS.`);
+                return fail(400, `Lokasi kejadian${detected ? ` (${detected})` : ''} belum termasuk wilayah layanan LAPORMAS`);
             }
         }
 
         const category = await pool.query('SELECT category_id FROM report_categories WHERE category_id = $1', [categoryId]);
         if (!category.rows.length) {
-            return fail(400, 'Kategori laporan tidak ditemukan.');
+            return fail(400, 'Kategori laporan tidak ditemukan');
         }
 
         const client = await pool.connect();
@@ -254,7 +254,7 @@ async function createWargaReport(req, res) {
             await client.query(`
                 INSERT INTO report_updates (report_id, updated_by, old_status_id, new_status_id, notes)
                 VALUES ($1, $2, NULL, $3, $4)
-            `, [reportId, req.user.user_id, statusId, 'Laporan diterima sistem dan menunggu verifikasi pengelola.']);
+            `, [reportId, req.user.user_id, statusId, 'Laporan diterima sistem dan menunggu verifikasi pengelola']);
 
             await client.query('COMMIT');
         } catch (error) {
@@ -274,14 +274,14 @@ async function createWargaReport(req, res) {
         };
 
         return res.status(201).json({
-            message: 'Laporan berhasil dikirim.',
+            message: 'Laporan berhasil dikirim',
             report,
             data: report,
         });
     } catch (error) {
         removeUploadedFiles(files);
         console.error('Gagal membuat laporan:', error.message);
-        return res.status(500).json({ message: 'Gagal mengirim laporan. Coba lagi.' });
+        return res.status(500).json({ message: 'Gagal mengirim laporan, Coba lagi' });
     }
 }
 

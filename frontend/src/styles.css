@@ -7980,3 +7980,583 @@ body select:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(42, 125, 66, .08);
 }
+
+/* =====================================================
+   DETAIL LAPORAN WARGA
+   Konsisten dengan desain Detail Pengelola
+   ===================================================== */
+
+/* HEADER HIJAU MUDA */
+
+.public-detail-hero {
+  width: 100%;
+  background: linear-gradient(
+    120deg,
+    #edf6ee 0%,
+    #f5faf5 100%
+  );
+  border-bottom: 1px solid #e5eee5;
+}
+
+.public-detail-hero-inner {
+  width: min(1120px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 21px 0 25px;
+}
+
+.public-detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 17px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #28613c;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+
+.public-detail-back:hover {
+  color: #0b3517;
+}
+
+.public-detail-hero-copy > span {
+  display: block;
+  margin-bottom: 7px;
+  color: #438157;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+.public-detail-hero-copy h1 {
+  margin: 0 0 7px;
+  color: #193e2b;
+  font-family: Manrope, sans-serif;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+
+.public-detail-hero-copy p {
+  margin: 0 0 9px;
+  color: #718779;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.public-detail-hero-copy small {
+  color: #758b7b;
+  font-size: 10px;
+}
+
+/* LAYOUT UTAMA */
+
+.public-detail-layout {
+  display: flex;
+  width: min(1120px, calc(100% - 64px));
+  flex-direction: column;
+  gap: 15px;
+  padding-top: 25px;
+  padding-bottom: 45px;
+}
+
+/* CARD INFORMASI LAPORAN */
+
+.public-detail-overview {
+  width: 100%;
+  min-width: 0;
+  padding: 22px 24px;
+  border: 1px solid #dfe8e1;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 7px rgba(19, 59, 36, .045);
+}
+
+/* STATUS DAN TANGGAL */
+
+.public-detail-overview .detail-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 17px;
+}
+
+.public-detail-overview .detail-status-row > span:last-child {
+  color: #829187;
+  font-size: 10px;
+}
+
+/* JUDUL DAN DESKRIPSI */
+
+.public-detail-overview h2 {
+  margin: 8px 0 9px;
+  color: #193e2b;
+  font-family: Manrope, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -.035em;
+}
+
+.public-detail-overview > p {
+  margin: 0;
+  color: #74847a;
+  font-size: 11px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+/* INFORMASI LAPORAN */
+
+.public-detail-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+  padding: 17px 0;
+  border-top: 1px solid #e9efe9;
+  border-bottom: 1px solid #e9efe9;
+}
+
+.public-detail-info-grid > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e7eee7;
+  border-radius: 8px;
+  background: #f8fbf8;
+}
+
+.public-detail-info-grid span {
+  color: #829388;
+  font-size: 9px;
+}
+
+.public-detail-info-grid b {
+  color: #31583d;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* BAGIAN PETA */
+
+.public-detail-map-section {
+  padding-top: 5px;
+}
+
+/* GALERI FOTO */
+
+.public-detail-gallery {
+  margin-top: 21px;
+  padding-top: 19px;
+  border-top: 1px solid #e9efe9;
+}
+
+.public-detail-gallery-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.public-detail-gallery-heading h3 {
+  margin: 0 0 4px;
+  color: #244b33;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.public-detail-gallery-heading p {
+  margin: 0;
+  color: #8b998f;
+  font-size: 9px;
+}
+
+.public-detail-gallery-heading > span {
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #edf5ee;
+  color: #477653;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.public-detail-images {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.public-detail-images img {
+  display: block;
+  width: 100%;
+  height: 175px;
+  object-fit: cover;
+  border: 1px solid #e6ece6;
+  border-radius: 9px;
+  transition: transform .2s ease;
+}
+
+.public-detail-images img:hover {
+  transform: scale(1.02);
+}
+
+/* RIWAYAT PENANGANAN */
+
+.public-detail-timeline {
+  width: 100%;
+  padding: 21px 24px;
+  border: 1px solid #dfe8e1;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 7px rgba(19, 59, 36, .045);
+}
+
+.public-detail-timeline-heading {
+  margin-bottom: 21px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #edf2ed;
+}
+
+.public-detail-timeline-heading > span {
+  display: block;
+  margin-bottom: 6px;
+  color: #6e9878;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .07em;
+}
+
+.public-detail-timeline-heading h3 {
+  margin: 0 0 5px;
+  color: #244b33;
+  font-family: Manrope, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.public-detail-timeline-heading p {
+  margin: 0;
+  color: #86958b;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* ITEM TIMELINE */
+
+.public-detail-timeline .timeline-item {
+  padding-bottom: 23px;
+}
+
+.public-detail-timeline .timeline-item b {
+  color: #31583d;
+  font-size: 11px;
+}
+
+.public-detail-timeline .timeline-item small {
+  color: #8a998e;
+  font-size: 9px;
+}
+
+.public-detail-timeline .timeline-item p {
+  max-width: 850px;
+  margin-top: 5px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  background: #f5f8f5;
+  color: #6f8174;
+  font-size: 9px;
+  line-height: 1.7;
+}
+
+/* RESPONSIVE TABLET */
+
+@media (max-width: 900px) {
+  .public-detail-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* RESPONSIVE MOBILE */
+
+@media (max-width: 600px) {
+  .public-detail-hero-inner,
+  .public-detail-layout {
+    width: calc(100% - 32px);
+  }
+
+  .public-detail-hero-inner {
+    padding: 18px 0 21px;
+  }
+
+  .public-detail-hero-copy h1 {
+    font-size: 23px;
+  }
+
+  .public-detail-overview,
+  .public-detail-timeline {
+    padding: 16px;
+  }
+
+  .public-detail-overview h2 {
+    font-size: 19px;
+  }
+
+  .public-detail-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .public-detail-info-grid > div {
+    padding: 10px;
+  }
+
+  .public-detail-images {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .public-detail-images img {
+    height: 135px;
+  }
+}
+
+@media (max-width: 380px) {
+  .public-detail-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .public-detail-images {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================================
+   DETAIL WARGA - LAYOUT PETA DAN FOTO BERDAMPINGAN
+   ===================================================== */
+
+.public-detail-visual-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 15px;
+  margin-top: 18px;
+}
+
+.public-detail-map-card,
+.public-detail-gallery-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #dfe8e1;
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: 0 2px 7px rgba(19, 59, 36, .035);
+}
+
+/* PETA */
+
+.public-detail-map-card .report-map-section {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.public-detail-map-card .report-map-heading {
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.public-detail-map-card .report-map-heading h3 {
+  margin-bottom: 5px;
+  font-size: 12px;
+}
+
+.public-detail-map-card .report-map-heading p {
+  font-size: 9px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.public-detail-map-card .report-map-link {
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-size: 9px;
+}
+
+.public-detail-map-card .report-map-frame {
+  height: 210px;
+  border-radius: 9px;
+}
+
+.public-detail-map-card .report-map-coordinate {
+  margin-top: 8px;
+  font-size: 8px;
+}
+
+.public-detail-map-card .report-map-unavailable {
+  min-height: 210px;
+}
+
+/* FOTO BUKTI */
+
+.public-detail-gallery-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.public-detail-gallery-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+
+.public-detail-gallery-heading h3 {
+  margin: 0 0 5px;
+  color: #244b33;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.public-detail-gallery-heading p {
+  margin: 0;
+  color: #8b998f;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.public-detail-gallery-heading > span {
+  flex-shrink: 0;
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #edf5ee;
+  color: #477653;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.public-detail-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 9px;
+}
+
+.public-detail-images img {
+  display: block;
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border: 1px solid #e6ece6;
+  border-radius: 8px;
+  transition: transform .2s ease;
+}
+
+.public-detail-images img:hover {
+  transform: scale(1.02);
+}
+
+.public-detail-no-image {
+  display: flex;
+  flex: 1;
+  min-height: 170px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 9px;
+  border: 1px dashed #dce8dd;
+  border-radius: 9px;
+  background: #fafcfa;
+  color: #8a9b8e;
+  font-size: 10px;
+}
+
+/* RESPONSIVE TABLET */
+
+@media (max-width: 760px) {
+  .public-detail-visual-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .public-detail-map-card .report-map-frame {
+    height: 240px;
+  }
+
+  .public-detail-images img {
+    height: 160px;
+  }
+}
+
+/* RESPONSIVE MOBILE */
+
+@media (max-width: 600px) {
+  .public-detail-map-card,
+  .public-detail-gallery-card {
+    padding: 15px;
+  }
+
+  .public-detail-map-card .report-map-frame {
+    height: 220px;
+  }
+
+  .public-detail-images img {
+    height: 135px;
+  }
+}
+/* ==========================================
+   HEADER DETAIL WARGA - BOXED GREEN HEADER
+   ========================================== */
+
+.public-detail-hero {
+  width: 100%;
+  background: transparent;
+  border: 0;
+}
+
+.public-detail-hero-inner {
+  width: min(1120px, calc(100% - 64px));
+  margin: 28px auto 0;
+  padding: 21px 24px 24px;
+
+  border: 1px solid #e1ece2;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    120deg,
+    #edf6ee 0%,
+    #f5faf5 100%
+  );
+}
+
+/* Jarak antara header dan card informasi */
+
+.public-detail-layout {
+  padding-top: 15px;
+}
+
+/* HEADER MOBILE */
+
+@media (max-width: 600px) {
+  .public-detail-hero-inner {
+    width: calc(100% - 32px);
+    margin-top: 20px;
+    padding: 18px;
+  }
+
+  .public-detail-layout {
+    width: calc(100% - 32px);
+    padding-top: 13px;
+  }
+}

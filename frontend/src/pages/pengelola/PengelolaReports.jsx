@@ -248,13 +248,15 @@ function ManagerReportCard({ report }) {
           </div>
 
           <div className="manager-report-actions">
-            <Link
-              to={`/pengelola/laporan/${report.report_id}`}
-              state={targetStatus ? { targetStatus } : undefined}
-              className="manager-action-primary"
-            >
-              {getActionLabel(status)}
-            </Link>
+            {targetStatus && (
+              <Link
+                to={`/pengelola/laporan/${report.report_id}`}
+                state={{ targetStatus }}
+                className="manager-action-primary"
+              >
+                {getActionLabel(status)}
+              </Link>
+            )}
 
             <Link
               to={`/pengelola/laporan/${report.report_id}`}
@@ -376,6 +378,15 @@ export default function StaffReportsPage() {
     });
 
     return result.sort((a, b) => {
+      const aCompleted = normalizeStatus(a.status_name) === 'selesai';
+      const bCompleted = normalizeStatus(b.status_name) === 'selesai';
+
+      // Laporan selesai selalu ditempatkan paling bawah.
+      if (aCompleted !== bCompleted) {
+        return aCompleted ? 1 : -1;
+      }
+
+      // Urutkan berdasarkan tanggal sesuai pilihan pengguna.
       const difference =
         new Date(b.created_at) - new Date(a.created_at);
 

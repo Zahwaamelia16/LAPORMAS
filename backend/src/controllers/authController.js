@@ -2,6 +2,7 @@ const fs = require('fs');
 const bcrypt = require('bcryptjs');
 const pool = require('../config/db');
 const { createToken } = require('../middleware/auth');
+const path = require('path');
 
 // Frontend memakai nama role 'petugas', database memakai 'pengelola'
 function normalizeRole(role) {
@@ -22,6 +23,7 @@ async function findUserProfile(whereSql, params) {
             u.is_active,
             p.phone,
             p.address,
+            p.avatar_url,
             p.area_id,
             p.area_verification_status,
             COALESCE(a.village_name, p.village_name) AS village_name,
@@ -112,7 +114,7 @@ async function login(req, res) {
         });
     } catch (error) {
         console.error('Gagal login:', error.message);
-        return res.status(500).json({ message: 'Terjadi kesalahan saat masuk.' });
+        return res.status(500).json({ message: 'Terjadi kesalahan saat masuk' });
     }
 }
 
@@ -122,13 +124,13 @@ async function me(req, res) {
         const user = await findUserProfile('u.user_id = $1', [req.user.user_id]);
 
         if (!user) {
-            return res.status(401).json({ message: 'Akun tidak ditemukan. Silakan masuk kembali.' });
+            return res.status(401).json({ message: 'Akun tidak ditemukan, Silakan masuk kembali' });
         }
 
         return res.status(200).json({ user: toPublicUser(user) });
     } catch (error) {
         console.error('Gagal mengambil akun:', error.message);
-        return res.status(500).json({ message: 'Gagal mengambil data akun.' });
+        return res.status(500).json({ message: 'Gagal mengambil data akun' });
     }
 }
 
@@ -389,7 +391,7 @@ async function updateMe(req, res) {
         const user = await findUserProfile('u.user_id = $1', [req.user.user_id]);
 
         return res.status(200).json({
-            message: 'Profil berhasil diperbarui.',
+            message: 'Profil berhasil diperbarui',
             user: toPublicUser(user),
         });
     } catch (error) {
@@ -398,6 +400,80 @@ async function updateMe(req, res) {
         return res.status(500).json({ message: 'Gagal memperbarui profil' });
     } finally {
         client.release();
+    }
+}
+
+
+// POST /api/auth/me/avatar
+// Upload foto profil warga.
+async function uploadProfilePhoto(req, res) {
+    if (req.user.role !== 'warga') {
+        if (req.file) {
+            await fs.promises.unlink(req.file.path).catch(() => {});
+        }
+
+        return res.status(403).json({
+            message: 'Upload foto profil hanya tersedia untuk warga.',
+        });
+    }
+
+    if (!req.file) {
+        return res.status(400).json({
+            message: 'Pilih foto profil terlebih dahulu.',
+        });
+    }
+
+    const avatarUrl = `/uploads/profiles/${req.file.filename}`;
+
+    try {
+        const oldResult = await pool.query(
+            'SELECT avatar_url FROM user_profiles WHERE user_id = $1',
+            [req.user.user_id]
+        );
+
+        const oldAvatar = oldResult.rows[0]?.avatar_url;
+
+        await pool.query(`
+            INSERT INTO user_profiles (user_id, avatar_url)
+            VALUES ($1, $2)
+            ON CONFLICT (user_id)
+            DO UPDATE SET avatar_url = EXCLUDED.avatar_url
+        `, [req.user.user_id, avatarUrl]);
+
+        const user = await findUserProfile(
+            'u.user_id = $1',
+            [req.user.user_id]
+        );
+
+        // Hapus foto lama hanya jika berasal dari folder profil.
+        if (
+            oldAvatar &&
+            oldAvatar.startsWith('/uploads/profiles/')
+        ) {
+            const oldFilename = path.basename(oldAvatar);
+            const oldPath = path.join(
+                process.cwd(),
+                'uploads',
+                'profiles',
+                oldFilename
+            );
+
+            await fs.promises.unlink(oldPath).catch(() => {});
+        }
+
+        return res.status(200).json({
+            message: 'Foto profil berhasil diperbarui.',
+            user: toPublicUser(user),
+        });
+
+    } catch (error) {
+        await fs.promises.unlink(req.file.path).catch(() => {});
+
+        console.error('Gagal upload foto profil:', error.message);
+
+        return res.status(500).json({
+            message: 'Gagal memperbarui foto profil.',
+        });
     }
 }
 
@@ -619,14 +695,14 @@ async function registerPetugas(req, res) {
 
         if (error.code === '23505') {
             return res.status(409).json({
-                message: 'Email sudah terdaftar. Silakan gunakan email lain.',
+                message: 'Email sudah terdaftar, Silakan gunakan email lain',
             });
         }
 
         console.error('Gagal mendaftar pengelola:', error.message);
 
         return res.status(500).json({
-            message: 'Gagal mengirim pengajuan pengelola. Silakan coba lagi.',
+            message: 'Gagal mengirim pengajuan pengelola, Silakan coba lagi',
         });
 
     } finally {
@@ -640,5 +716,6 @@ module.exports = {
     registerWarga,
     registerPetugas,
     updateMe,
+    uploadProfilePhoto,
     changePassword,
 };

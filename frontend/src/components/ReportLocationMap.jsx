@@ -4,7 +4,7 @@ import L from 'leaflet';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
-import { MapPin } from 'lucide-react';
+import { MapPin, ExternalLink } from 'lucide-react';
 
 import 'leaflet/dist/leaflet.css';
 import './ReportLocationMap.css';
@@ -87,7 +87,8 @@ export default function ReportLocationMap({
           rel="noopener noreferrer"
           className="report-map-link"
         >
-          Buka Google Maps ↗
+          Buka Google Maps
+          <ExternalLink size={13} aria-hidden="true" />
         </a>
       </div>
 

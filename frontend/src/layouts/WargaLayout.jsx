@@ -22,6 +22,8 @@ export default function WargaLayout({
           <section
             className={`citizen-dashboard-hero ${
               heroVariant === 'form' ? 'citizen-form-hero' : ''
+            } ${
+              heroVariant === 'profile' ? 'citizen-profile-hero' : ''
             }`}
           >
             <div className="citizen-hero-inner">
