@@ -1,14 +1,26 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ClipboardList, Search } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ClipboardList,
+  Eye,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 import CustomSelect from '../../components/CustomSelect';
 
 import { api, formatDate } from '../../api';
 import AdminLayout from '../../layouts/AdminLayout';
 
 // Komponen tabel laporan Admin
-function AdminReportsTable({ reports = [], emptyMessage = 'Belum terdapat laporan yang tersedia.' }) {
+function AdminReportsTable({
+  reports = [],
+  emptyMessage = 'Belum terdapat laporan yang tersedia.',
+  onDelete,
+}) {
   if (!reports.length) {
     return (
       <div className="empty-state">
@@ -29,7 +41,7 @@ function AdminReportsTable({ reports = [], emptyMessage = 'Belum terdapat lapora
             <th>Area</th>
             <th>Tanggal</th>
             <th>Status</th>
-            <th></th>
+            <th>Aksi</th>
           </tr>
         </thead>
 
@@ -61,12 +73,26 @@ function AdminReportsTable({ reports = [], emptyMessage = 'Belum terdapat lapora
                 </td>
 
                 <td>
-                  <Link
-                    to={`/admin/laporan/${report.report_id}`}
-                    className="table-link"
-                  >
-                    Kelola
-                  </Link>
+                  <div className="admin-report-actions">
+                    <Link
+                      to={`/admin/laporan/${report.report_id}`}
+                      className="admin-report-action detail"
+                      title="Lihat detail laporan"
+                    >
+                      <Eye size={14} />
+                      Detail
+                    </Link>
+
+                    <button
+                      type="button"
+                      className="admin-report-action delete"
+                      onClick={() => onDelete(report)}
+                      title="Hapus laporan"
+                    >
+                      <Trash2 size={14} />
+                      Hapus
+                    </button>
+                  </div>
                 </td>
               </tr>
             );
@@ -86,6 +112,11 @@ export default function AdminReportsPage() {
   const [statusFilter, setStatusFilter] = useState('semua');
   const [categoryFilter, setCategoryFilter] = useState('semua');
 
+  const [selectedReport, setSelectedReport] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [notice, setNotice] = useState(null);
+
   useEffect(() => {
     api('/reports')
       .then((data) => {
@@ -98,6 +129,39 @@ export default function AdminReportsPage() {
         setLoading(false);
       });
   }, []);
+
+  const handleDeleteReport = async () => {
+    if (!selectedReport || deleting) return;
+
+    setDeleting(true);
+    setDeleteError('');
+
+    try {
+      await api(`/reports/${selectedReport.report_id}`, {
+        method: 'DELETE',
+      });
+
+      const deletedCode = selectedReport.report_code ||
+        `LPM-${String(selectedReport.report_id).padStart(5, '0')}`;
+
+      setReports((current) =>
+        current.filter(
+          (item) => item.report_id !== selectedReport.report_id
+        )
+      );
+
+      setSelectedReport(null);
+      setNotice({
+        type: 'success',
+        text: `Laporan ${deletedCode} berhasil dihapus.`,
+      });
+      setError('');
+    } catch (err) {
+      setDeleteError(err.message || 'Gagal menghapus laporan.');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const statusOptions = [
     ...new Set(
@@ -156,6 +220,20 @@ export default function AdminReportsPage() {
       {error && (
         <div className="notice error">
           {error}
+        </div>
+      )}
+
+      {notice && (
+        <div className="admin-report-notice" role="status">
+          <CheckCircle2 size={17} />
+          <span>{notice.text}</span>
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            aria-label="Tutup notifikasi"
+          >
+            <X size={15} />
+          </button>
         </div>
       )}
 
@@ -227,6 +305,10 @@ export default function AdminReportsPage() {
 
             <AdminReportsTable
               reports={filteredReports}
+              onDelete={(report) => {
+                setDeleteError('');
+                setSelectedReport(report);
+              }}
               emptyMessage={
                 reports.length > 0
                   ? 'Tidak ada laporan yang sesuai dengan pencarian atau filter.'
@@ -236,6 +318,106 @@ export default function AdminReportsPage() {
           </>
         )}
       </div>
+
+      {/* MODAL KONFIRMASI HAPUS LAPORAN */}
+      {selectedReport && (
+        <div
+          className="admin-report-delete-backdrop"
+          onMouseDown={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              !deleting
+            ) {
+              setSelectedReport(null);
+              setDeleteError('');
+            }
+          }}
+        >
+          <section
+            className="admin-report-delete-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-report-delete-title"
+          >
+            <div className="admin-report-delete-heading">
+              <span className="admin-report-delete-icon">
+                <AlertTriangle size={22} />
+              </span>
+
+              <button
+                type="button"
+                className="admin-report-delete-close"
+                onClick={() => {
+                  if (!deleting) {
+                    setSelectedReport(null);
+                    setDeleteError('');
+                  }
+                }}
+                disabled={deleting}
+                aria-label="Tutup"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <span className="admin-report-delete-eyebrow">
+              KONFIRMASI TINDAKAN
+            </span>
+
+            <h2 id="admin-report-delete-title">
+              Hapus laporan ini?
+            </h2>
+
+            <p className="admin-report-delete-description">
+              Laporan berikut akan dihapus dari sistem. Tindakan ini
+              bersifat permanen dan tidak dapat dibatalkan melalui halaman ini.
+            </p>
+
+            <div className="admin-report-delete-preview">
+              <span>Nomor laporan</span>
+              <b>
+                {selectedReport.report_code ||
+                  `LPM-${String(selectedReport.report_id).padStart(5, '0')}`}
+              </b>
+
+              <span>Judul laporan</span>
+              <b>{selectedReport.title || '-'}</b>
+            </div>
+
+            {deleteError && (
+              <div className="notice error admin-report-delete-error" role="alert">
+                <AlertTriangle size={16} />
+                <span>{deleteError}</span>
+              </div>
+            )}
+
+            <div className="admin-report-delete-actions">
+              <button
+                type="button"
+                className="admin-report-delete-cancel"
+                onClick={() => {
+                  setSelectedReport(null);
+                  setDeleteError('');
+                }}
+                disabled={deleting}
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                className="admin-report-delete-confirm"
+                onClick={handleDeleteReport}
+                disabled={deleting}
+              >
+                <Trash2 size={15} />
+                {deleting ? 'Menghapus...' : 'Ya, Hapus Laporan'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
     </AdminLayout>
   );
 }

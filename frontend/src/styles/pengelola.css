@@ -3353,3 +3353,930 @@
 .manager-detail-page-heading .manager-detail-back:hover {
   color: #0b3517;
 }
+/* =====================================================
+   LAPORAN PUBLIK PENGELOLA
+   Menggunakan visual yang konsisten dengan website utama
+   Tanpa mengubah layout halaman publik
+   ===================================================== */
+
+.manager-main:has(.manager-public-reports-page) .manager-route-heading {
+  display: none;
+}
+
+.manager-public-reports-page {
+  width: 100%;
+  min-width: 0;
+  background: #ffffff;
+  color: #173b2a;
+}
+
+.manager-public-reports-page .public-report-hero {
+  width: 100%;
+}
+
+.manager-public-reports-page .public-report-content {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 15px 17px 12px;
+  overflow: hidden;
+}
+
+/* Badge status disesuaikan dengan kartu website utama */
+.manager-public-report-card .manager-status {
+  position: static;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 23px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Warna status */
+.manager-public-report-card .manager-status[class*="menunggu"] {
+  background: #fff4d9;
+  color: #9a6a0c;
+}
+
+.manager-public-report-card .manager-status[class*="diverifikasi"] {
+  background: #f0eaf8;
+  color: #68478f;
+}
+
+.manager-public-report-card .manager-status[class*="diproses"] {
+  background: #e8f2fb;
+  color: #28639b;
+}
+
+.manager-public-report-card .manager-status[class*="selesai"] {
+  background: #e7f5ea;
+  color: #237542;
+}
+
+/* Judul laporan tetap dapat diklik untuk membuka detail pengelola */
+.manager-public-report-card .public-report-content h3 a {
+  text-decoration: none;
+}
+
+.manager-public-report-card .public-report-content h3 a:hover {
+  color: #17643a;
+}
+
+/* Responsif */
+@media (max-width: 760px) {
+  .manager-public-reports-page .public-report-hero-inner {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+
+  .manager-public-reports-page .public-listing-v2 {
+    width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 520px) {
+  .manager-public-reports-page .public-report-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .manager-public-reports-page .public-report-content {
+    padding: 16px;
+  }
+
+  .manager-public-report-card .public-report-topline {
+    align-items: flex-start;
+  }
+}
+
+
+/* =====================================================
+   PANDUAN PENGELOLA - DESAIN REFERENSI FIGMA
+   ===================================================== */
+
+.manager-guide-page {
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 30px;
+  background: #ffffff;
+  color: #193e2b;
+}
+
+.manager-guide-container {
+  width: min(1120px, calc(100% - 72px));
+  margin-inline: auto;
+}
+
+/* HERO */
+
+.manager-guide-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 110px;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 0 0 28px 28px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 46, 27, .88) 0%,
+      rgba(8, 46, 27, .70) 55%,
+      rgba(8, 46, 27, .48) 100%
+    ),
+    url('/images/laporan%20publik.png') center 55% / cover no-repeat;
+}
+
+.manager-guide-hero-inner {
+  padding-top: 20px;
+  padding-bottom: 20px;
+  color: #ffffff;
+}
+
+.manager-guide-hero h1 {
+  margin: 0 0 5px;
+  color: #ffffff;
+  font-family: Manrope, sans-serif;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -.6px;
+}
+
+.manager-guide-hero p {
+  margin: 0;
+  color: #e5eee6;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+/* KONTEN */
+
+.manager-guide-content {
+  padding-top: 24px;
+}
+
+.manager-guide-section {
+  margin-bottom: 22px;
+}
+
+.manager-guide-section-heading {
+  margin-bottom: 10px;
+}
+
+.manager-guide-section-heading h2 {
+  margin: 0 0 3px;
+  color: #1e4530;
+  font-family: Manrope, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.manager-guide-section-heading p {
+  margin: 0;
+  color: #87948a;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* EMPAT LANGKAH */
+
+.manager-guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.manager-guide-step {
+  display: grid;
+  grid-template-columns: 37px minmax(0, 1fr);
+  align-items: center;
+  gap: 13px;
+  min-height: 58px;
+  padding: 10px 21px;
+  border: 1px solid #e2eae3;
+  border-radius: 10px;
+  background: #f0f5f2;
+}
+
+.manager-guide-step-number {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 5px;
+  background: #17643a;
+  color: #ffffff;
+  font-family: Manrope, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.manager-guide-step h3 {
+  margin: 0 0 3px;
+  color: #244632;
+  font-family: Manrope, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.manager-guide-step p {
+  margin: 0;
+  color: #78867c;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+/* ARTI STATUS */
+
+.manager-guide-status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.manager-guide-status-card {
+  min-width: 0;
+  min-height: 78px;
+  padding: 10px 13px;
+  border: 1px solid #e4e9e5;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.manager-guide-status-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.manager-guide-status-card p {
+  margin: 6px 0 0;
+  color: #879188;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.manager-guide-status-card.waiting .manager-guide-status-label {
+  background: #edf0f1;
+  color: #47534b;
+}
+
+.manager-guide-status-card.verified .manager-guide-status-label {
+  background: #dceee0;
+  color: #28613b;
+}
+
+.manager-guide-status-card.processing .manager-guide-status-label {
+  background: #fff0d4;
+  color: #94620d;
+}
+
+.manager-guide-status-card.completed .manager-guide-status-label {
+  background: #dff1e3;
+  color: #267344;
+}
+
+/* CHECKLIST VERIFIKASI */
+
+.manager-guide-checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  padding: 14px 20px;
+  border: 1px solid #dceede;
+  border-radius: 10px;
+  background: #e4f3e6;
+}
+
+.manager-guide-check-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  color: #355c40;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.manager-guide-check-item svg {
+  flex: 0 0 auto;
+  color: #287b49;
+  fill: #287b49;
+  stroke: #ffffff;
+}
+
+/* PERINGATAN PRIVASI */
+
+.manager-guide-privacy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 9px;
+  padding: 11px 15px;
+  border: 1px solid #f5e6c6;
+  border-radius: 9px;
+  background: #fff3d9;
+}
+
+.manager-guide-privacy > svg {
+  flex: 0 0 auto;
+  color: #a97822;
+}
+
+.manager-guide-privacy b {
+  display: block;
+  margin-bottom: 3px;
+  color: #71551f;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.manager-guide-privacy p {
+  margin: 0;
+  color: #917b50;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+/* FAQ */
+
+.manager-guide-faq {
+  overflow: hidden;
+  border: 1px solid #e3eae4;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.manager-guide-faq-item + .manager-guide-faq-item {
+  border-top: 1px solid #e9eeea;
+}
+
+.manager-guide-faq-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 39px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 10px 15px;
+  border: 0;
+  background: #ffffff;
+  color: #365441;
+  text-align: left;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease;
+}
+
+.manager-guide-faq-trigger:hover,
+.manager-guide-faq-item.is-open .manager-guide-faq-trigger {
+  background: #f8fbf8;
+}
+
+.manager-guide-faq-toggle {
+  flex: 0 0 auto;
+  color: #36734b;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.manager-guide-faq-answer {
+  padding: 0 15px 12px;
+}
+
+.manager-guide-faq-answer[hidden] {
+  display: none;
+}
+
+.manager-guide-faq-answer p {
+  max-width: 900px;
+  margin: 0;
+  color: #849087;
+  font-size: 9px;
+  line-height: 1.7;
+}
+
+/* BANNER BANTUAN */
+
+.manager-guide-help {
+  display: flex;
+  min-height: 67px;
+  align-items: center;
+  gap: 13px;
+  margin-top: 22px;
+  padding: 12px 20px;
+  border-radius: 11px;
+  background: #103d29;
+  color: #ffffff;
+}
+
+.manager-guide-help-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .12);
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.manager-guide-help-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.manager-guide-help-copy h3 {
+  margin: 0 0 3px;
+  color: #ffffff;
+  font-family: Manrope, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.manager-guide-help-copy p {
+  margin: 0;
+  color: #d5e5d9;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.manager-guide-help-button {
+  display: inline-flex;
+  min-height: 32px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 17px;
+  border: 1px solid #c5820d;
+  border-radius: 30px;
+  background: #c5820d;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.manager-guide-help-button:hover {
+  transform: translateY(-1px);
+  background: #aa6f07;
+}
+
+/* RESPONSIVE TABLET */
+
+@media (max-width: 760px) {
+  .manager-guide-container {
+    width: calc(100% - 40px);
+  }
+
+  .manager-guide-status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .manager-guide-checklist {
+    gap: 9px 14px;
+    padding: 13px;
+  }
+
+  .manager-guide-help {
+    padding: 12px 15px;
+  }
+}
+
+/* RESPONSIVE MOBILE */
+
+@media (max-width: 520px) {
+  .manager-guide-container {
+    width: calc(100% - 30px);
+  }
+
+  .manager-guide-hero {
+    min-height: 120px;
+  }
+
+  .manager-guide-hero h1 {
+    font-size: 23px;
+  }
+
+  .manager-guide-hero p {
+    max-width: 310px;
+    font-size: 10px;
+  }
+
+  .manager-guide-content {
+    padding-top: 21px;
+  }
+
+  .manager-guide-section {
+    margin-bottom: 20px;
+  }
+
+  .manager-guide-section-heading h2 {
+    font-size: 15px;
+  }
+
+  .manager-guide-step {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 10px;
+    padding: 11px 12px;
+  }
+
+  .manager-guide-step-number {
+    width: 32px;
+    height: 32px;
+  }
+
+  .manager-guide-step p {
+    font-size: 9px;
+  }
+
+  .manager-guide-status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .manager-guide-status-card {
+    min-height: 83px;
+    padding: 9px;
+  }
+
+  .manager-guide-checklist {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .manager-guide-privacy {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .manager-guide-help {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .manager-guide-help-copy {
+    flex-basis: calc(100% - 48px);
+  }
+
+  .manager-guide-help-button {
+    margin-left: 42px;
+  }
+}
+
+
+/* =====================================================
+   PANDUAN PENGELOLA - WARNA STATUS SAMA DENGAN WEBSITE
+   ===================================================== */
+
+.manager-guide-status-card.waiting .manager-guide-status-label {
+  background: #fff4d9;
+  color: #9a6a0c;
+}
+
+.manager-guide-status-card.verified .manager-guide-status-label {
+  background: #f0eaf8;
+  color: #68478f;
+}
+
+.manager-guide-status-card.processing .manager-guide-status-label {
+  background: #e8f2fb;
+  color: #28639b;
+}
+
+.manager-guide-status-card.completed .manager-guide-status-label {
+  background: #e7f5ea;
+  color: #237542;
+}
+
+
+/* =====================================================
+   PANDUAN PENGELOLA - HERO MATCH LAPORAN MASUK
+   ===================================================== */
+
+.manager-guide-hero {
+  min-height: 130px;
+  padding: 25px 0 28px;
+  border-radius: 0 0 27px 27px;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 43, 25, .88),
+      rgba(9, 48, 29, .66)
+    ),
+    url('/images/dashboard%20warga.png') center 48% / cover no-repeat;
+}
+
+.manager-guide-hero-inner {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.manager-guide-hero h1 {
+  margin: 0 0 6px;
+  font-family: Manrope, sans-serif;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.3;
+}
+
+.manager-guide-hero p {
+  margin: 0;
+  color: rgba(255, 255, 255, .89);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 520px) {
+  .manager-guide-hero {
+    min-height: 120px;
+    padding: 22px 0 24px;
+  }
+
+  .manager-guide-hero h1 {
+    font-size: 23px;
+  }
+
+  .manager-guide-hero p {
+    font-size: 10px;
+  }
+}
+
+
+/* =====================================================
+   PROFIL PENGELOLA - VISUAL MATCH PROFIL WARGA
+   ===================================================== */
+
+/* Hilangkan heading generik karena profil memiliki hero sendiri */
+.manager-main:has(.manager-profile-page) .manager-route-heading {
+  display: none;
+}
+
+.manager-profile-page {
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 45px;
+  background: #ffffff;
+  color: #193e2b;
+}
+
+/* HERO PROFIL */
+.manager-profile-hero {
+  min-height: 255px;
+  border-radius: 0 0 30px 30px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(9, 38, 23, .78),
+      rgba(8, 35, 22, .57)
+    ),
+    url('/images/laporan%20publik.png') center 48% / cover no-repeat;
+}
+
+.manager-profile-hero-inner {
+  width: min(100% - 80px, 1120px);
+  margin: 0 auto;
+  padding: 25px 0 28px;
+}
+
+.manager-profile-hero-inner > h1 {
+  margin: 0 0 7px;
+  color: #ffffff;
+  font-family: Manrope, sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.manager-profile-hero-inner > p {
+  margin: 0;
+  color: rgba(255, 255, 255, .88);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* AREA KONTEN */
+.manager-profile-content {
+  width: min(100%, 1000px);
+  margin: 0 auto;
+  padding-top: 24px;
+  padding-bottom: 0;
+}
+
+/* FOTO DI HERO */
+.manager-profile-hero .profile-hero-account {
+  margin-top: 20px;
+}
+
+/* CATATAN DATA ADMINISTRASI */
+.manager-profile-readonly-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 12px;
+  border: 1px solid #dcebdd;
+  border-radius: 8px;
+  background: #f1f7f2;
+  color: #56735e;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.manager-profile-readonly-note svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: #36764b;
+}
+
+/* FOTO PROFIL DI NAVBAR */
+.manager-navbar .manager-account-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* LINK PROFIL DI DROPDOWN */
+.manager-navbar .manager-profile-menu-link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #42604b;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+
+.manager-navbar .manager-profile-menu-link:hover {
+  background: #f0f6f1;
+  color: #17643a;
+}
+
+.manager-navbar .manager-profile-menu-link svg {
+  flex: 0 0 auto;
+}
+
+/* RESPONSIVE TABLET */
+@media (max-width: 760px) {
+  .manager-profile-hero-inner {
+    width: calc(100% - 48px);
+  }
+
+  .manager-profile-content {
+    width: calc(100% - 40px);
+  }
+}
+
+/* RESPONSIVE MOBILE */
+@media (max-width: 600px) {
+  .manager-profile-hero {
+    min-height: 230px;
+    border-radius: 0 0 23px 23px;
+  }
+
+  .manager-profile-hero-inner {
+    width: calc(100% - 36px);
+    padding: 22px 0 24px;
+  }
+
+  .manager-profile-hero-inner > h1 {
+    font-size: 23px;
+  }
+
+  .manager-profile-content {
+    width: calc(100% - 28px);
+    padding-top: 18px;
+  }
+}
+
+
+/* FIX: UKURAN HERO PROFIL PENGELOLA SAMA DENGAN PROFIL WARGA */
+.manager-profile-hero {
+  height: 255px;
+  min-height: 255px;
+  max-height: 255px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+  .manager-profile-hero {
+    height: 230px;
+    min-height: 230px;
+    max-height: 230px;
+  }
+}
+
+
+/* FIX: UKURAN HERO PROFIL PENGELOLA SAMA DENGAN PROFIL WARGA */
+.manager-profile-hero {
+  height: 255px;
+  min-height: 255px;
+  max-height: 255px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+  .manager-profile-hero {
+    height: 230px;
+    min-height: 230px;
+    max-height: 230px;
+  }
+}
+
+
+/* =====================================================
+   FINAL FIX HERO PROFIL PENGELOLA
+   TINGGI HARUS SAMA DENGAN PROFIL WARGA
+   ===================================================== */
+
+.manager-shell .manager-main .manager-profile-page .manager-profile-hero {
+  display: block !important;
+  width: 100% !important;
+  height: 255px !important;
+  min-height: 255px !important;
+  max-height: 255px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.manager-shell .manager-main .manager-profile-page .manager-profile-hero-inner {
+  width: min(100% - 80px, 1120px);
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 25px 0 28px;
+}
+
+@media (max-width: 600px) {
+  .manager-shell .manager-main .manager-profile-page .manager-profile-hero {
+    height: 230px !important;
+    min-height: 230px !important;
+    max-height: 230px !important;
+  }
+
+  .manager-shell .manager-main .manager-profile-page .manager-profile-hero-inner {
+    width: calc(100% - 36px);
+    padding: 22px 0 24px;
+  }
+}
+
+
+/* FINAL: SAMAKAN TINGGI HERO PENGELOLA DENGAN PROFIL WARGA */
+
+@media (min-width: 601px) {
+  .manager-shell .manager-main .manager-profile-page .manager-profile-hero {
+    display: block !important;
+    height: 210px !important;
+    min-height: 210px !important;
+    max-height: 210px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .manager-shell .manager-main .manager-profile-page .manager-profile-hero-inner {
+    height: 100%;
+    padding: 25px 0 28px;
+    box-sizing: border-box;
+  }
+}
+

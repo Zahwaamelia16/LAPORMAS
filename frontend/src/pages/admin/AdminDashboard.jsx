@@ -10,9 +10,11 @@ import {
   Clock3,
   Settings,
   CheckCircle2,
+  Eye,
   ShieldCheck,
   Users,
   BarChart3,
+  PieChart,
 } from 'lucide-react';
 
 import { api, formatDate, imageUrl } from '../../api';
@@ -87,12 +89,16 @@ function AdminRecentReports({ reports = [] }) {
                 </span>
               </td>
               <td>
-                <Link
-                  to={`/admin/laporan/${report.report_id}`}
-                  className="table-link"
-                >
-                  Kelola
-                </Link>
+                <div className="admin-report-actions">
+                  <Link
+                    to={`/admin/laporan/${report.report_id}`}
+                    className="admin-report-action detail"
+                    title="Lihat detail laporan"
+                  >
+                    <Eye size={14} />
+                    Detail
+                  </Link>
+                </div>
               </td>
             </tr>
           ))}
@@ -104,13 +110,15 @@ function AdminRecentReports({ reports = [] }) {
 
 
 function AdminReportTrendChart({ data = [] }) {
-  const width = 900;
-  const height = 290;
+  const [activePointIndex, setActivePointIndex] = useState(null);
 
-  const left = 50;
-  const right = 25;
-  const top = 25;
-  const bottom = 52;
+  const width = 900;
+  const height = 300;
+
+  const left = 48;
+  const right = 22;
+  const top = 27;
+  const bottom = 43;
 
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
@@ -120,11 +128,13 @@ function AdminReportTrendChart({ data = [] }) {
 
   const total = values.reduce((sum, value) => sum + value, 0);
   const peak = Math.max(0, ...values);
+
   const average = data.length
     ? (total / data.length).toFixed(1)
     : '0';
 
-  const maxY = Math.max(4, Math.ceil(peak / 4) * 4);
+  // Berikan ruang di atas titik tertinggi agar grafik tidak menempel.
+  const maxY = Math.max(5, Math.ceil(peak / 5) * 5);
 
   const points = data.map((item, index) => {
     const x = data.length <= 1
@@ -144,11 +154,12 @@ function AdminReportTrendChart({ data = [] }) {
 
   const areaPath = points.length
     ? `M ${points[0].x} ${plotBottom}
-       L ${points.map((p) => `${p.x} ${p.y}`).join(' L ')}
+       L ${points.map((point) => `${point.x} ${point.y}`).join(' L ')}
        L ${points[points.length - 1].x} ${plotBottom} Z`
     : '';
 
-  const labelCount = Math.min(7, data.length);
+  // Batasi label tanggal agar sumbu X tetap mudah dibaca.
+  const labelCount = Math.min(6, data.length);
 
   const labelIndexes = Array.from(
     { length: labelCount },
@@ -158,12 +169,52 @@ function AdminReportTrendChart({ data = [] }) {
     )
   );
 
+  const activePoint =
+    activePointIndex !== null
+      ? points[activePointIndex]
+      : null;
+
+  // Posisi tooltip dijaga agar tetap di dalam area grafik.
+  const tooltipWidth = 164;
+  const tooltipHeight = 57;
+
+  const tooltipX = activePoint
+    ? Math.max(
+        left,
+        Math.min(
+          activePoint.x - tooltipWidth / 2,
+          width - right - tooltipWidth
+        )
+      )
+    : 0;
+
+  const tooltipBelow = activePoint
+    ? activePoint.y < top + tooltipHeight + 24
+    : false;
+
+  const tooltipY = activePoint
+    ? (
+        tooltipBelow
+          ? Math.min(
+              plotBottom - tooltipHeight - 4,
+              activePoint.y + 19
+            )
+          : activePoint.y - tooltipHeight - 19
+      )
+    : 0;
+
+  const tooltipPointerX = activePoint
+    ? Math.max(
+        tooltipX + 13,
+        Math.min(activePoint.x, tooltipX + tooltipWidth - 13)
+      )
+    : 0;
+
   return (
     <div className="admin-chart-content">
 
-      {/* Ringkasan grafik */}
+      {/* Ringkasan periode */}
       <div className="admin-chart-metrics">
-
         <div>
           <span>Total laporan</span>
           <strong>{total.toLocaleString('id-ID')}</strong>
@@ -176,9 +227,8 @@ function AdminReportTrendChart({ data = [] }) {
 
         <div>
           <span>Laporan tertinggi</span>
-          <strong>{peak}</strong>
+          <strong>{peak.toLocaleString('id-ID')}</strong>
         </div>
-
       </div>
 
       {data.length === 0 ? (
@@ -189,14 +239,13 @@ function AdminReportTrendChart({ data = [] }) {
         </div>
       ) : (
         <div className="admin-chart-svg-wrap">
-
           <svg
             viewBox={`0 0 ${width} ${height}`}
-            role="img"
-            aria-label="Grafik jumlah laporan berdasarkan periode"
+            role="group"
+            aria-label="Grafik tren jumlah laporan. Arahkan kursor atau fokuskan titik untuk melihat detail."
             className="admin-chart-svg"
+            onMouseLeave={() => setActivePointIndex(null)}
           >
-
             <defs>
               <linearGradient
                 id="admin-chart-gradient"
@@ -205,15 +254,28 @@ function AdminReportTrendChart({ data = [] }) {
                 x2="0"
                 y2="1"
               >
-                <stop offset="0%" stopColor="#23834D" stopOpacity=".23" />
-                <stop offset="100%" stopColor="#23834D" stopOpacity="0" />
+                <stop
+                  offset="0%"
+                  stopColor="#23834D"
+                  stopOpacity=".20"
+                />
+                <stop
+                  offset="85%"
+                  stopColor="#23834D"
+                  stopOpacity=".025"
+                />
+                <stop
+                  offset="100%"
+                  stopColor="#23834D"
+                  stopOpacity="0"
+                />
               </linearGradient>
             </defs>
 
-            {/* Garis grid dan label sumbu Y */}
-            {Array.from({ length: 5 }, (_, index) => {
-              const y = top + (index / 4) * plotHeight;
-              const value = Math.round(maxY * (1 - index / 4));
+            {/* Garis bantu dan angka sumbu Y */}
+            {Array.from({ length: 6 }, (_, index) => {
+              const y = top + (index / 5) * plotHeight;
+              const value = Math.round(maxY * (1 - index / 5));
 
               return (
                 <g key={index}>
@@ -222,16 +284,17 @@ function AdminReportTrendChart({ data = [] }) {
                     y1={y}
                     x2={width - right}
                     y2={y}
-                    stroke="#E6EEE8"
-                    strokeDasharray="4 5"
+                    stroke="#EAF0EB"
+                    strokeWidth="1"
+                    strokeDasharray="4 6"
                   />
 
                   <text
-                    x={left - 12}
+                    x={left - 13}
                     y={y + 4}
                     textAnchor="end"
-                    fontSize="12"
-                    fill="#829487"
+                    fontSize="11"
+                    fill="#91A096"
                   >
                     {value}
                   </text>
@@ -239,13 +302,28 @@ function AdminReportTrendChart({ data = [] }) {
               );
             })}
 
-            {/* Area di bawah garis */}
+            {/* Area gradasi */}
             <path
               d={areaPath}
               fill="url(#admin-chart-gradient)"
             />
 
-            {/* Garis utama */}
+            {/* Garis vertikal saat titik dipilih */}
+            {activePoint && (
+              <line
+                x1={activePoint.x}
+                y1={top}
+                x2={activePoint.x}
+                y2={plotBottom}
+                stroke="#75A987"
+                strokeWidth="1.5"
+                strokeDasharray="4 5"
+                opacity=".8"
+                pointerEvents="none"
+              />
+            )}
+
+            {/* Garis tren */}
             <polyline
               points={linePoints}
               fill="none"
@@ -255,24 +333,50 @@ function AdminReportTrendChart({ data = [] }) {
               strokeLinejoin="round"
             />
 
-            {/* Titik data */}
-            {points.map((point, index) => (
-              <circle
-                key={index}
-                cx={point.x}
-                cy={point.y}
-                r="4"
-                fill="#FFFFFF"
-                stroke="#23834D"
-                strokeWidth="2.5"
-              >
-                <title>
-                  {point.item.label}: {point.item.total} laporan
-                </title>
-              </circle>
-            ))}
+            {/* Titik interaktif */}
+            {points.map((point, index) => {
+              const isActive = activePointIndex === index;
+              const pointTotal = Number(point.item.total) || 0;
 
-            {/* Label sumbu X */}
+              return (
+                <g key={index}>
+                  {/* Area transparan untuk memudahkan hover */}
+                  <circle
+                    className="admin-chart-point-hit"
+                    cx={point.x}
+                    cy={point.y}
+                    r="11"
+                    fill="transparent"
+                    role="button"
+                    tabIndex="0"
+                    aria-label={`${point.item.label}: ${pointTotal} laporan`}
+                    onMouseEnter={() => setActivePointIndex(index)}
+                    onFocus={() => setActivePointIndex(index)}
+                    onBlur={() => setActivePointIndex(null)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        setActivePointIndex(index);
+                      }
+                    }}
+                  />
+
+                  {/* Lingkaran data */}
+                  <circle
+                    cx={point.x}
+                    cy={point.y}
+                    r={isActive ? 6 : 3.2}
+                    fill={isActive ? '#23834D' : '#FFFFFF'}
+                    stroke="#23834D"
+                    strokeWidth={isActive ? 3 : 2}
+                    pointerEvents="none"
+                    className="admin-chart-point-marker"
+                  />
+                </g>
+              );
+            })}
+
+            {/* Label tanggal sumbu X */}
             {labelIndexes.map((index) => {
               const point = points[index];
 
@@ -280,20 +384,210 @@ function AdminReportTrendChart({ data = [] }) {
                 <text
                   key={index}
                   x={point.x}
-                  y={height - 15}
-                  textAnchor="middle"
+                  y={height - 12}
+                  textAnchor={
+                    index === 0
+                      ? 'start'
+                      : index === labelIndexes[labelIndexes.length - 1]
+                        ? 'end'
+                        : 'middle'
+                  }
                   fontSize="11"
-                  fill="#829487"
+                  fill="#819087"
                 >
                   {point.item.label}
                 </text>
               );
             })}
 
+            {/* Tooltip informasi titik */}
+            {activePoint && (
+              <g
+                className="admin-chart-tooltip"
+                pointerEvents="none"
+              >
+                {tooltipBelow ? (
+                  <path
+                    d={`M ${tooltipPointerX - 6} ${tooltipY}
+                        L ${tooltipPointerX} ${tooltipY - 8}
+                        L ${tooltipPointerX + 6} ${tooltipY} Z`}
+                    fill="#143B2A"
+                  />
+                ) : (
+                  <path
+                    d={`M ${tooltipPointerX - 6} ${tooltipY + tooltipHeight}
+                        L ${tooltipPointerX} ${tooltipY + tooltipHeight + 8}
+                        L ${tooltipPointerX + 6} ${tooltipY + tooltipHeight} Z`}
+                    fill="#143B2A"
+                  />
+                )}
+
+                <rect
+                  x={tooltipX}
+                  y={tooltipY}
+                  width={tooltipWidth}
+                  height={tooltipHeight}
+                  rx="9"
+                  fill="#143B2A"
+                />
+
+                <text
+                  x={tooltipX + 13}
+                  y={tooltipY + 21}
+                  fill="#BBD6C2"
+                  fontSize="10"
+                  fontWeight="600"
+                >
+                  {activePoint.item.label}
+                </text>
+
+                <text
+                  x={tooltipX + 13}
+                  y={tooltipY + 42}
+                  fill="#FFFFFF"
+                  fontSize="14"
+                  fontWeight="800"
+                >
+                  {Number(activePoint.item.total) || 0} laporan
+                </text>
+              </g>
+            )}
           </svg>
         </div>
       )}
+    </div>
+  );
+}
 
+// Diagram distribusi status laporan berdasarkan data aktual.
+function AdminReportStatusDonut({ reports = [] }) {
+  const statusDefinitions = [
+    { key: 'menunggu', label: 'Menunggu', color: '#D5A344' },
+    { key: 'diverifikasi', label: 'Diverifikasi', color: '#8066A8' },
+    { key: 'diproses', label: 'Diproses', color: '#4B8ABF' },
+    { key: 'selesai', label: 'Selesai', color: '#3F9562' },
+    { key: 'lainnya', label: 'Status lainnya', color: '#9AA79D' },
+  ];
+
+  const counts = Object.fromEntries(
+    statusDefinitions.map((item) => [item.key, 0])
+  );
+
+  reports.forEach((report) => {
+    const value = String(report.status_name || '')
+      .trim()
+      .toLowerCase();
+
+    let key = 'lainnya';
+
+    if (
+      value.includes('menunggu') ||
+      value === 'diterima' ||
+      value === 'pending' ||
+      value === 'received'
+    ) {
+      key = 'menunggu';
+    } else if (value.includes('diverifikasi')) {
+      key = 'diverifikasi';
+    } else if (value.includes('proses')) {
+      key = 'diproses';
+    } else if (value.includes('selesai')) {
+      key = 'selesai';
+    }
+
+    counts[key] += 1;
+  });
+
+  const total = reports.length;
+  const radius = 61;
+  const circumference = 2 * Math.PI * radius;
+
+  let offset = 0;
+
+  const segments = statusDefinitions.map((item) => {
+    const count = counts[item.key];
+    const length = total > 0
+      ? (count / total) * circumference
+      : 0;
+
+    const segment = {
+      ...item,
+      count,
+      percentage: total > 0
+        ? (count / total) * 100
+        : 0,
+      length,
+      offset,
+    };
+
+    offset += length;
+    return segment;
+  });
+
+  return (
+    <div className="admin-donut-layout">
+      <div className="admin-donut-chart">
+        <svg
+          viewBox="0 0 180 180"
+          role="img"
+          aria-label="Diagram distribusi status seluruh laporan"
+        >
+          <circle
+            cx="90"
+            cy="90"
+            r={radius}
+            fill="none"
+            stroke="#EDF2EE"
+            strokeWidth="17"
+          />
+
+          {total > 0 && segments.map((item) => (
+            item.count > 0 && (
+              <circle
+                key={item.key}
+                cx="90"
+                cy="90"
+                r={radius}
+                fill="none"
+                stroke={item.color}
+                strokeWidth="17"
+                strokeDasharray={`${item.length} ${circumference - item.length}`}
+                strokeDashoffset={-item.offset}
+                transform="rotate(-90 90 90)"
+              >
+                <title>
+                  {item.label}: {item.count} laporan
+                </title>
+              </circle>
+            )
+          ))}
+        </svg>
+
+        <div className="admin-donut-center">
+          <strong>{total.toLocaleString('id-ID')}</strong>
+          <span>Total laporan</span>
+        </div>
+      </div>
+
+      <div className="admin-donut-legend">
+        {segments.map((item) => (
+          <div className="admin-donut-legend-item" key={item.key}>
+            <span
+              className="admin-donut-dot"
+              style={{ backgroundColor: item.color }}
+            />
+
+            <span className="admin-donut-label">
+              {item.label}
+            </span>
+
+            <span className="admin-donut-value">
+              <b>{item.count.toLocaleString('id-ID')}</b>
+              <small>{item.percentage.toFixed(0)}%</small>
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -436,81 +730,100 @@ useEffect(() => {
             />
           </div>
 
-          {/* GRAFIK TREN LAPORAN */}
-          <div className="panel admin-panel admin-trend-panel">
+          {/* ANALITIK LAPORAN */}
+          <div className="admin-analytics-grid">
 
-            <div className="panel-heading admin-trend-heading">
-              <div>
-                <h2>
-                  <BarChart3 size={19} />
-                  Tren laporan
-                </h2>
+            {/* GRAFIK TREN LAPORAN */}
+            <section className="panel admin-panel admin-trend-panel">
+              <div className="panel-heading admin-trend-heading">
+                <div>
+                  <h2>
+                    <BarChart3 size={19} />
+                    Tren laporan
+                  </h2>
 
-                <p>
-                  Perkembangan jumlah laporan yang masuk ke LAPORMAS
-                </p>
-              </div>
-
-              <div className="admin-chart-filters">
-                {[
-                  { value: 'week', label: '7 Hari' },
-                  { value: 'month', label: '30 Hari' },
-                  { value: 'year', label: '12 Bulan' },
-                ].map((item) => (
-                  <button
-                    type="button"
-                    key={item.value}
-                    className={
-                      trendPeriod === item.value ? 'active' : ''
-                    }
-                    onClick={() => setTrendPeriod(item.value)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {trend.length > 0 ? (
-              <div
-                className="admin-chart-stage"
-                aria-busy={trendLoading}
-              >
-                {/* Indikator update tanpa menghilangkan grafik */}
-                <div className="admin-chart-status" aria-live="polite">
-                  {trendLoading && (
-                    <span className="admin-chart-updating">
-                      <span className="admin-chart-spinner" />
-                      Memperbarui grafik...
-                    </span>
-                  )}
-
-                  {!trendLoading && trendError && (
-                    <span className="admin-chart-error">
-                      Gagal memperbarui grafik. Data sebelumnya tetap ditampilkan
-                    </span>
-                  )}
+                  <p>
+                    Perkembangan jumlah laporan yang masuk ke LAPORMAS
+                  </p>
                 </div>
 
-                {/* Grafik lama tetap terlihat sampai data baru tersedia */}
+                <div className="admin-chart-filters">
+                  {[
+                    { value: 'week', label: '7 Hari' },
+                    { value: 'month', label: '30 Hari' },
+                    { value: 'year', label: '12 Bulan' },
+                  ].map((item) => (
+                    <button
+                      type="button"
+                      key={item.value}
+                      className={
+                        trendPeriod === item.value ? 'active' : ''
+                      }
+                      onClick={() => setTrendPeriod(item.value)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {trend.length > 0 ? (
                 <div
-                  className="admin-chart-transition"
-                  key={JSON.stringify(trend)}
+                  className="admin-chart-stage"
+                  aria-busy={trendLoading}
                 >
-                  <AdminReportTrendChart data={trend} />
+                  <div className="admin-chart-status" aria-live="polite">
+                    {trendLoading && (
+                      <span className="admin-chart-updating">
+                        <span className="admin-chart-spinner" />
+                        Memperbarui grafik...
+                      </span>
+                    )}
+
+                    {!trendLoading && trendError && (
+                      <span className="admin-chart-error">
+                        Gagal memperbarui grafik. Data sebelumnya tetap ditampilkan
+                      </span>
+                    )}
+                  </div>
+
+                  <div
+                    className="admin-chart-transition"
+                    key={JSON.stringify(trend)}
+                  >
+                    <AdminReportTrendChart data={trend} />
+                  </div>
+                </div>
+              ) : trendError ? (
+                <div className="notice error">
+                  <AlertTriangle size={18} />
+                  <span>{trendError}</span>
+                </div>
+              ) : (
+                <div className="admin-chart-initial-loading">
+                  <span className="admin-chart-spinner" />
+                  Memuat grafik laporan...
+                </div>
+              )}
+            </section>
+
+            {/* DISTRIBUSI STATUS LAPORAN */}
+            <section className="panel admin-panel admin-status-panel">
+              <div className="panel-heading admin-status-heading">
+                <div>
+                  <h2>
+                    <PieChart size={19} />
+                    Status laporan
+                  </h2>
+
+                  <p>
+                    Distribusi laporan berdasarkan progres penanganan
+                  </p>
                 </div>
               </div>
-            ) : trendError ? (
-              <div className="notice error">
-                <AlertTriangle size={18} />
-                <span>{trendError}</span>
-              </div>
-            ) : (
-              <div className="admin-chart-initial-loading">
-                <span className="admin-chart-spinner" />
-                Memuat grafik laporan...
-              </div>
-            )}
+
+              <AdminReportStatusDonut reports={reports} />
+            </section>
 
           </div>
 
@@ -547,7 +860,7 @@ useEffect(() => {
                       <b>{request.name}</b>
 
                       <span>
-                        {request.agency} · {request.unit_name}
+                        {request.agency} | {request.unit_name}
                       </span>
 
                       <small>

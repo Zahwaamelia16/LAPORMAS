@@ -172,10 +172,10 @@ export default function StaffReportDetailPage({ admin = false }) {
 
   return (
     <Layout
-      title={admin ? 'Kelola laporan' : ''}
+      title={admin ? 'Detail laporan' : ''}
       subtitle={
         admin
-          ? 'Tinjau laporan dan perbarui status penanganan lintas wilayah.'
+          ? 'Lihat informasi dan riwayat penanganan laporan dari seluruh wilayah.'
           : ''
       }
     >
@@ -187,6 +187,7 @@ export default function StaffReportDetailPage({ admin = false }) {
       {admin ? (
         <>
           <button
+            type="button"
             className="text-link back-inline"
             onClick={() => navigate('/admin/laporan')}
           >
@@ -195,7 +196,7 @@ export default function StaffReportDetailPage({ admin = false }) {
           </button>
 
           {error && (
-            <div className="notice error" role="status">
+            <div className="notice error" role="alert">
               <AlertTriangle size={18} />
               <span>{error}</span>
             </div>
@@ -206,34 +207,44 @@ export default function StaffReportDetailPage({ admin = false }) {
               Memuat laporan...
             </div>
           ) : (
-            <div className="detail-work-grid">
+            <div className="admin-report-readonly">
+
               <section className="panel">
                 <div className="detail-status-row">
                   <StatusBadge value={report.status_name} />
                   <span>
-                    {report.report_code} · {formatDate(report.created_at)}
+                    {report.report_code} | {formatDate(report.created_at)}
                   </span>
                 </div>
 
                 <h2>{report.title}</h2>
-                <p>{report.description}</p>
+                <p>
+                  {report.description || 'Tidak ada deskripsi laporan.'}
+                </p>
 
                 <div className="detail-info-grid">
                   <div>
                     <span>Kategori</span>
-                    <b>{report.category_name}</b>
+                    <b>{report.category_name || '-'}</b>
                   </div>
 
                   <div>
                     <span>Lokasi</span>
-                    <b>{report.location}</b>
+                    <b>{report.location || '-'}</b>
                   </div>
 
                   <div>
                     <span>Area kejadian</span>
                     <b>
-                      {report.village_name}, {report.district_name}
+                      {[report.village_name, report.district_name]
+                        .filter(Boolean)
+                        .join(', ') || '-'}
                     </b>
+                  </div>
+
+                  <div>
+                    <span>Tanggal laporan</span>
+                    <b>{formatDate(report.created_at)}</b>
                   </div>
                 </div>
 
@@ -241,67 +252,30 @@ export default function StaffReportDetailPage({ admin = false }) {
                   <div className="detail-images">
                     {reportImages.map((img, index) => (
                       <img
-                        key={index}
+                        key={img.image_id || index}
                         src={imageUrl(img.image_url)}
-                        alt={`Bukti ${index + 1}`}
+                        alt={`Bukti laporan ${index + 1}`}
                       />
                     ))}
                   </div>
                 )}
               </section>
 
-              <aside className="panel update-panel">
-                <h3>Perbarui penanganan</h3>
-
-                {success && (
-                  <div className="notice success" role="status">
-                    <CheckCircle2 size={18} />
-                    <span>{success}</span>
-                  </div>
-                )}
-
-                <label>
-                  Status terbaru
-                  <CustomSelect
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                  >
-                    {statusOptions.map((item) => (
-                      <option key={item}>{item}</option>
-                    ))}
-                  </CustomSelect>
-                </label>
-
-                <label>
-                  Catatan penanganan
-                  <textarea
-                    rows="5"
-                    maxLength={1000}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Tuliskan hasil verifikasi atau perkembangan..."
-                  />
-                </label>
-
-                <button
-                  className="btn btn-primary btn-block"
-                  disabled={busy}
-                  onClick={save}
-                >
-                  {busy ? 'Menyimpan...' : 'Simpan pembaruan'}
-                </button>
+              <section className="panel admin-report-readonly-history">
+                <h3>Riwayat penanganan</h3>
+                <p>
+                  Riwayat perubahan status dan catatan dari pengelola.
+                </p>
 
                 <div className="timeline compact-timeline">
-                  <b>Riwayat penanganan</b>
-
                   {!reportUpdates.length && (
                     <small>
-                      Belum ada pembaruan. Laporan masih berstatus awal.
+                      Belum ada pembaruan penanganan.
                     </small>
                   )}
 
                   {reportUpdates.map((item, index) => (
-                    <div className="timeline-item" key={index}>
+                    <div className="timeline-item" key={item.update_id || index}>
                       <span className="timeline-dot" />
                       <div>
                         <b>{item.new_status}</b>
@@ -316,12 +290,12 @@ export default function StaffReportDetailPage({ admin = false }) {
                     </div>
                   ))}
                 </div>
-              </aside>
+              </section>
+
             </div>
           )}
         </>
       ) : (
-
         /* =====================================
            TAMPILAN BARU DETAIL PENGELOLA
            ===================================== */

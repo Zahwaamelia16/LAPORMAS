@@ -11,6 +11,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '../auth';
+import { imageUrl } from '../api';
 
 const adminLinks = [
   ['/admin', 'Dashboard', LayoutDashboard],
@@ -19,9 +20,10 @@ const adminLinks = [
   ['/admin/pengguna', 'Manajemen pengguna', Users],
 ];
 
-export default function AdminLayout({ title, subtitle, children }) {
+export default function AdminLayout({ title, subtitle, heroContent, children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem('lapormas-admin-sidebar') === 'collapsed';
@@ -30,7 +32,10 @@ export default function AdminLayout({ title, subtitle, children }) {
     }
   });
 
+  const [sidebarTransitioning, setSidebarTransitioning] = useState(false);
+
   const toggleSidebar = () => {
+    setSidebarTransitioning(true);
     setCollapsed((current) => {
       const next = !current;
 
@@ -47,6 +52,17 @@ export default function AdminLayout({ title, subtitle, children }) {
     });
   };
 
+  const positionSidebarTooltip = (event) => {
+    if (!collapsed) return;
+
+    const rect = event.currentTarget.getBoundingClientRect();
+
+    event.currentTarget.style.setProperty(
+      '--admin-tooltip-top',
+      `${rect.top + rect.height / 2}px`
+    );
+  };
+
   const handleLogout = () => {
     logout();
     navigate('/');
@@ -56,10 +72,28 @@ export default function AdminLayout({ title, subtitle, children }) {
     <div
       className={`workspace admin-workspace ${
         collapsed ? 'admin-sidebar-collapsed' : ''
-      }`}
+      } ${sidebarTransitioning ? 'admin-sidebar-transitioning' : ''}`}
     >
       {/* SIDEBAR ADMIN */}
-      <aside className="workspace-sidebar admin-sidebar">
+      <aside
+        className="workspace-sidebar admin-sidebar"
+        onTransitionEnd={(event) => {
+          if (
+            event.target === event.currentTarget &&
+            event.propertyName === 'width'
+          ) {
+            setSidebarTransitioning(false);
+          }
+        }}
+        onTransitionCancel={(event) => {
+          if (
+            event.target === event.currentTarget &&
+            event.propertyName === 'width'
+          ) {
+            setSidebarTransitioning(false);
+          }
+        }}
+      >
 
         {/* LOGO DAN TOMBOL SIDEBAR */}
         <div className="admin-sidebar-header">
@@ -86,16 +120,30 @@ export default function AdminLayout({ title, subtitle, children }) {
         </div>
 
         {/* PROFIL ADMIN DI SIDEBAR */}
-        <div className="workspace-user admin-sidebar-profile">
+        <Link
+          to="/admin/profil"
+          className="workspace-user admin-sidebar-profile"
+          aria-label="Profil administrator"
+          data-sidebar-tooltip="Profil administrator"
+          onMouseEnter={positionSidebarTooltip}
+          onFocus={positionSidebarTooltip}
+        >
           <div className="avatar admin-profile-avatar">
-            <UserRound size={21} aria-hidden="true" />
+            {user?.avatar_url ? (
+              <img
+                src={imageUrl(user.avatar_url)}
+                alt="Foto profil administrator"
+              />
+            ) : (
+              <UserRound size={21} aria-hidden="true" />
+            )}
           </div>
 
           <div>
             <b>{user?.name || 'Admin LAPORMAS'}</b>
-            <span>{user?.email || 'Administrator'}</span>
+
           </div>
-        </div>
+        </Link>
 
         <div className="admin-nav-label">
           MENU UTAMA
@@ -110,7 +158,10 @@ export default function AdminLayout({ title, subtitle, children }) {
               end
               to={to}
               key={to}
-              title={collapsed ? label : undefined}
+              aria-label={label}
+              data-sidebar-tooltip={label}
+              onMouseEnter={positionSidebarTooltip}
+              onFocus={positionSidebarTooltip}
             >
               <Icon size={19} aria-hidden="true" />
               <span>{label}</span>
@@ -123,7 +174,10 @@ export default function AdminLayout({ title, subtitle, children }) {
           <button
             type="button"
             onClick={handleLogout}
-            title={collapsed ? 'Keluar' : undefined}
+            aria-label="Keluar"
+            data-sidebar-tooltip="Keluar"
+            onMouseEnter={positionSidebarTooltip}
+            onFocus={positionSidebarTooltip}
           >
             <LogOut size={18} aria-hidden="true" />
             <span>Keluar</span>
@@ -136,11 +190,23 @@ export default function AdminLayout({ title, subtitle, children }) {
       <main className="workspace-main admin-main">
 
         {/* HEADER DENGAN FOTO BACKGROUND */}
-        <header className="admin-hero">
+        <header
+          className={`admin-hero ${
+            heroContent ? 'admin-hero-with-content' : ''
+          }`}
+        >
           <div className="admin-hero-inner">
 
-            <h1>{title}</h1>
-            <p>{subtitle}</p>
+            <div className="admin-hero-copy">
+              <h1>{title}</h1>
+              <p>{subtitle}</p>
+            </div>
+
+            {heroContent && (
+              <div className="admin-hero-content">
+                {heroContent}
+              </div>
+            )}
 
           </div>
         </header>

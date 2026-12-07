@@ -33,7 +33,7 @@ router.get('/track/:code', wargaReportController.trackReport);
 // Harus ditulis SEBELUM /:id agar "assigned" tidak dianggap sebagai ID.
 router.get('/assigned', requireAuth, requireRole('pengelola', 'admin'), pengelolaReportController.getAssignedReports);
 router.get('/assigned/:id', requireAuth, requireRole('pengelola', 'admin'), pengelolaReportController.getAssignedReportById);
-router.patch('/:id/status', requireAuth, requireRole('pengelola', 'admin'), pengelolaReportController.updateReportStatus);
+router.patch('/:id/status', requireAuth, requireRole('pengelola'), pengelolaReportController.updateReportStatus);
 
 router.get('/:id', reportController.getReportById);           // GET berdasarkan ID
 
@@ -46,6 +46,6 @@ router.post(
     reportController.uploadReportImages
 );   // POST data baru
 router.put('/:id', requireAuth, reportController.updateReport);  // PUT perbarui data
-router.delete('/:id', requireAuth, reportController.deleteReport); // DELETE hapus data
+router.delete('/:id', requireAuth, requireRole('admin'), reportController.deleteReport); // Hanya admin yang dapat menghapus laporan
 
 module.exports = router;

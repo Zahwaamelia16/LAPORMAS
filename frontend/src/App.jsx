@@ -4,6 +4,7 @@ import AdminDashboardPage from './pages/admin/AdminDashboard';
 import AdminReportsPage from './pages/admin/AdminReports';
 import AdminStaffRequestsPage from './pages/admin/AdminStaffRequests';
 import AdminUsersPage from './pages/admin/AdminUsers';
+import AdminProfilePage from './pages/admin/AdminProfile';
 
 import CitizenDashboardPage from './pages/warga/WargaDashboard';
 import CitizenReportsPage from './pages/warga/WargaReports';
@@ -15,6 +16,7 @@ import StaffDashboardPage from './pages/pengelola/PengelolaDashboard';
 import StaffReportsPage from './pages/pengelola/PengelolaReports';
 import StaffReportDetailPage from './pages/pengelola/PengelolaReportDetail';
 import PengelolaPublicReportsPage from './pages/pengelola/PengelolaPublicReports';
+import PengelolaProfilePage from './pages/pengelola/PengelolaProfile';
 import StaffLayout from './layouts/PengelolaLayout';
 import PublicReportFilters from './pages/shared/PublicReportFilters';
 import { usePublicReports } from './pages/shared/usePublicReports';
@@ -1169,7 +1171,263 @@ function PublicReportDetail({ track = false, manager = false }) {
   );
 }
 
+
+function ManagerGuidePage() {
+  const [openFaq, setOpenFaq] = useState(0);
+
+  const steps = [
+    {
+      number: '1',
+      title: 'Terima dan periksa laporan',
+      description:
+        'Buka laporan di menu Laporan Masuk, lalu baca judul, deskripsi, foto, dan lokasi yang dilampirkan warga.',
+    },
+    {
+      number: '2',
+      title: 'Verifikasi data dan lokasi',
+      description:
+        'Pastikan laporan masuk area tugasmu, bukti jelas, dan bukan laporan ganda. Teruskan ke unit terkait atau tolak dengan alasan.',
+    },
+    {
+      number: '3',
+      title: 'Proses dan perbarui status',
+      description:
+        'Ubah status menjadi Diproses saat penanganan dimulai, lalu tulis catatan petugas agar warga bisa memantau.',
+    },
+    {
+      number: '4',
+      title: 'Selesaikan dan beri catatan',
+      description:
+        'Tandai laporan Selesai setelah masalah ditangani, sertakan catatan hasil dan foto bukti bila ada.',
+    },
+  ];
+
+  const statuses = [
+    {
+      name: 'Menunggu',
+      className: 'waiting',
+      description: 'Laporan baru masuk dan belum diperiksa petugas.',
+    },
+    {
+      name: 'Diverifikasi',
+      className: 'verified',
+      description: 'Data dan lokasi sudah valid, siap diteruskan ke unit terkait.',
+    },
+    {
+      name: 'Diproses',
+      className: 'processing',
+      description: 'Penanganan sedang berjalan. Wajib ada catatan petugas.',
+    },
+    {
+      name: 'Selesai',
+      className: 'completed',
+      description: 'Masalah sudah ditangani dan hasilnya dicatat.',
+    },
+  ];
+
+  const checklist = [
+    'Lokasi berada di area tugas',
+    'Bukan laporan ganda',
+    'Foto jelas dan sesuai kondisi',
+    'Deskripsi faktual dan sopan',
+    'Kategori masalah sudah tepat',
+    'Tidak memuat data pribadi orang lain',
+  ];
+
+  const faqs = [
+    {
+      question: 'Bagaimana jika laporan berada di luar area tugas?',
+      answer:
+        'Jangan ubah status. Beri catatan bahwa lokasi tidak sesuai dengan area tugas, lalu hubungi admin agar laporan dapat dialihkan ke pengelola wilayah yang tepat.',
+    },
+    {
+      question: 'Kapan sebuah laporan boleh ditolak?',
+      answer:
+        'Laporan dapat ditolak setelah diperiksa dan terbukti tidak memenuhi ketentuan, misalnya merupakan laporan ganda atau informasi yang disampaikan tidak valid. Pilih alasan yang sesuai dan sertakan penjelasan melalui catatan agar warga memahami keputusan tersebut.',
+    },
+    {
+      question: 'Bagaimana memperbarui progres penanganan?',
+      answer:
+        'Buka laporan melalui menu Laporan Masuk, kemudian perbarui status sesuai perkembangan penanganan. Sertakan catatan petugas setiap kali ada perubahan agar warga dapat mengikuti progres laporan.',
+    },
+    {
+      question: 'Siapa yang dihubungi jika ada kendala sistem?',
+      answer:
+        'Hubungi admin LAPORMAS melalui tombol Hubungi admin pada bagian bawah halaman ini. Sampaikan kendala yang dialami agar admin dapat membantu proses pemeriksaan.',
+    },
+  ];
+
+  return (
+    <StaffLayout
+      title="Panduan"
+      subtitle="Pegangan untuk memverifikasi, menangani, dan menyelesaikan laporan warga dengan tertib"
+    >
+      <main className="manager-guide-page">
+
+        {/* HERO PANDUAN */}
+        <section className="manager-guide-hero">
+          <div className="manager-guide-container manager-guide-hero-inner">
+            <h1>Panduan Pengelola</h1>
+            <p>
+              Pegangan untuk memverifikasi, menangani, dan menyelesaikan
+              laporan warga dengan tertib
+            </p>
+          </div>
+        </section>
+
+        <div className="manager-guide-container manager-guide-content">
+
+          {/* ALUR PENANGANAN LAPORAN */}
+          <section className="manager-guide-section">
+            <div className="manager-guide-section-heading">
+              <h2>Alur penanganan laporan</h2>
+              <p>Empat langkah dari laporan diterima sampai selesai</p>
+            </div>
+
+            <div className="manager-guide-steps">
+              {steps.map((step) => (
+                <article className="manager-guide-step" key={step.number}>
+                  <span className="manager-guide-step-number">
+                    {step.number}
+                  </span>
+
+                  <div>
+                    <h3>{step.title}</h3>
+                    <p>{step.description}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* ARTI SETIAP STATUS */}
+          <section className="manager-guide-section">
+            <div className="manager-guide-section-heading">
+              <h2>Arti setiap status</h2>
+              <p>Gunakan status secara konsisten agar warga tidak bingung</p>
+            </div>
+
+            <div className="manager-guide-status-grid">
+              {statuses.map((status) => (
+                <article
+                  className={`manager-guide-status-card ${status.className}`}
+                  key={status.name}
+                >
+                  <span className="manager-guide-status-label">
+                    {status.name}
+                  </span>
+                  <p>{status.description}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* CHECKLIST VERIFIKASI */}
+          <section className="manager-guide-section">
+            <div className="manager-guide-section-heading">
+              <h2>Checklist verifikasi</h2>
+              <p>
+                Periksa hal berikut sebelum mengubah status menjadi
+                Diverifikasi
+              </p>
+            </div>
+
+            <div className="manager-guide-checklist">
+              {checklist.map((item) => (
+                <div className="manager-guide-check-item" key={item}>
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="manager-guide-privacy">
+              <ShieldCheck size={19} aria-hidden="true" />
+              <div>
+                <b>Jaga kerahasiaan identitas pelapor</b>
+                <p>
+                  Nama dan kontak pelapor hanya untuk keperluan konfirmasi.
+                  Jangan membagikannya di luar sistem atau menuliskannya
+                  di catatan publik.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* PERTANYAAN UMUM */}
+          <section className="manager-guide-section">
+            <div className="manager-guide-section-heading">
+              <h2>Pertanyaan umum</h2>
+              <p>Jawaban singkat untuk situasi yang sering muncul</p>
+            </div>
+
+            <div className="manager-guide-faq">
+              {faqs.map((faq, index) => {
+                const isOpen = openFaq === index;
+                const answerId = `manager-guide-faq-answer-${index}`;
+
+                return (
+                  <article
+                    className={`manager-guide-faq-item ${isOpen ? 'is-open' : ''}`}
+                    key={faq.question}
+                  >
+                    <button
+                      type="button"
+                      className="manager-guide-faq-trigger"
+                      aria-expanded={isOpen}
+                      aria-controls={answerId}
+                      onClick={() => setOpenFaq(isOpen ? -1 : index)}
+                    >
+                      <span>{faq.question}</span>
+                      <span className="manager-guide-faq-toggle" aria-hidden="true">
+                        {isOpen ? '−' : '+'}
+                      </span>
+                    </button>
+
+                    <div
+                      className="manager-guide-faq-answer"
+                      id={answerId}
+                      hidden={!isOpen}
+                    >
+                      <p>{faq.answer}</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* BANTUAN ADMIN */}
+          <section className="manager-guide-help">
+            <div className="manager-guide-help-icon">
+              <span aria-hidden="true">✉</span>
+            </div>
+
+            <div className="manager-guide-help-copy">
+              <h3>Masih butuh bantuan?</h3>
+              <p>
+                Admin LAPORMAS siap membantu kendala verifikasi,
+                pembagian area, dan akun pengelola.
+              </p>
+            </div>
+
+            <a
+              href="mailto:bantuan@lapormas.id?subject=Bantuan%20Pengelola%20LAPORMAS"
+              className="manager-guide-help-button"
+            >
+              Hubungi admin
+              <ArrowRight size={14} />
+            </a>
+          </section>
+
+        </div>
+      </main>
+    </StaffLayout>
+  );
+}
+
 function HowPage({ manager = false }) {
+  if (manager) return <ManagerGuidePage />;
   const Layout = manager ? StaffLayout : PublicLayout;
   const steps = [
     {
@@ -2940,6 +3198,15 @@ function App() {
           }
         />
         <Route
+          path="/pengelola/profil"
+          element={
+            <Protected roles={['pengelola']}>
+              <PengelolaProfilePage />
+            </Protected>
+          }
+        />
+
+        <Route
           path="/pengelola/panduan"
           element={
             <Protected roles={['pengelola']}>
@@ -2986,6 +3253,15 @@ function App() {
           element={
             <Protected roles={['admin']}>
               <AdminUsersPage />
+            </Protected>
+          }
+        />
+
+        <Route
+          path="/admin/profil"
+          element={
+            <Protected roles={['admin']}>
+              <AdminProfilePage />
             </Protected>
           }
         />

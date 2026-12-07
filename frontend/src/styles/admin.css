@@ -2828,3 +2828,1981 @@
 }
 
 /* END ADMIN FILTER STANDARD FINAL */
+
+/* =====================================================
+   AKSI TABEL SEMUA LAPORAN ADMIN
+   ===================================================== */
+
+.admin-report-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.admin-report-action {
+  display: inline-flex;
+  min-height: 33px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color .2s ease,
+    background .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease,
+    transform .2s ease;
+}
+
+.admin-report-action svg {
+  flex: 0 0 auto;
+  stroke-width: 2;
+}
+
+/* DETAIL - HIJAU */
+.admin-report-action.detail {
+  border-color: #d5e8d9;
+  background: #eff7f0;
+  color: #17643a;
+}
+
+.admin-report-action.detail:hover {
+  transform: translateY(-2px);
+  border-color: #17643a;
+  background: #17643a;
+  color: #ffffff;
+  box-shadow: 0 4px 11px rgba(23, 100, 58, .19);
+}
+
+/* HAPUS - MERAH */
+.admin-report-action.delete {
+  border-color: #f1d9d6;
+  background: #fff3f1;
+  color: #c34d4d;
+}
+
+.admin-report-action.delete:hover {
+  transform: translateY(-2px);
+  border-color: #c34d4d;
+  background: #c34d4d;
+  color: #ffffff;
+  box-shadow: 0 4px 11px rgba(195, 77, 77, .16);
+}
+
+.admin-report-action:active {
+  transform: scale(.97);
+}
+
+.admin-report-action:focus-visible {
+  outline: 3px solid rgba(40, 122, 69, .2);
+  outline-offset: 2px;
+}
+
+/* NOTIFIKASI BERHASIL */
+.admin-report-notice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid #cde5d2;
+  border-radius: 10px;
+  background: #eff8f1;
+  color: #287448;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-report-notice > button {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  place-items: center;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.admin-report-notice > button:hover {
+  background: #dcefe0;
+}
+
+/* =====================================================
+   MODAL KONFIRMASI HAPUS
+   ===================================================== */
+
+.admin-report-delete-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(12, 37, 23, .53);
+  backdrop-filter: blur(4px);
+}
+
+.admin-report-delete-modal {
+  position: relative;
+  width: min(100%, 445px);
+  padding: 25px;
+  border: 1px solid #e9e8e6;
+  border-radius: 17px;
+  background: #ffffff;
+  box-shadow: 0 20px 65px rgba(13, 42, 25, .2);
+  animation: admin-report-modal-in .2s ease;
+}
+
+@keyframes admin-report-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.admin-report-delete-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 17px;
+}
+
+.admin-report-delete-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid #f3dfda;
+  border-radius: 50%;
+  background: #fff1ee;
+  color: #c45449;
+}
+
+.admin-report-delete-close {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f5f7f5;
+  color: #748279;
+  cursor: pointer;
+}
+
+.admin-report-delete-close:hover {
+  background: #edf3ed;
+  color: #17643a;
+}
+
+.admin-report-delete-eyebrow {
+  color: #b06c63;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+.admin-report-delete-modal h2 {
+  margin: 6px 0 8px;
+  color: #233b2b;
+  font-family: Manrope, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.admin-report-delete-description {
+  margin: 0 0 17px;
+  color: #78867d;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.admin-report-delete-preview {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 13px 14px;
+  border: 1px solid #e8ede8;
+  border-radius: 10px;
+  background: #f7faf7;
+}
+
+.admin-report-delete-preview span {
+  margin-top: 3px;
+  color: #87948a;
+  font-size: 9px;
+}
+
+.admin-report-delete-preview b {
+  color: #31583d;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-report-delete-error {
+  margin-top: 13px;
+}
+
+.admin-report-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 21px;
+}
+
+.admin-report-delete-cancel,
+.admin-report-delete-confirm {
+  display: inline-flex;
+  min-height: 37px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.admin-report-delete-cancel {
+  border-color: #dfe8e1;
+  background: #ffffff;
+  color: #56705d;
+}
+
+.admin-report-delete-cancel:hover:not(:disabled) {
+  background: #f0f6f1;
+  border-color: #bdd5c2;
+}
+
+.admin-report-delete-confirm {
+  border-color: #c34d4d;
+  background: #c34d4d;
+  color: #ffffff;
+}
+
+.admin-report-delete-confirm:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #a83b3b;
+  background: #a83b3b;
+  box-shadow: 0 4px 11px rgba(195, 77, 77, .18);
+}
+
+.admin-report-delete-actions button:disabled,
+.admin-report-delete-close:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   DETAIL LAPORAN ADMIN - MODE BACA SAJA
+   ===================================================== */
+
+.admin-report-readonly {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-report-readonly-history > h3 {
+  margin: 0 0 5px;
+  color: #193e2b;
+  font-family: Manrope, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.admin-report-readonly-history > p {
+  margin: 0 0 15px;
+  color: #849187;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .admin-report-actions {
+    gap: 6px;
+  }
+
+  .admin-report-action {
+    min-height: 31px;
+    padding: 6px 10px;
+    font-size: 9px;
+  }
+
+  .admin-report-delete-modal {
+    padding: 19px;
+  }
+
+  .admin-report-delete-actions {
+    flex-direction: column-reverse;
+  }
+
+  .admin-report-delete-actions button {
+    width: 100%;
+  }
+}
+
+
+
+/* ADMIN USER ACTIONS - MATCH ADMIN REPORTS */
+
+/* EDIT - KUNING */
+.admin-report-action.edit {
+  border-color: #f0e4cc;
+  background: #fcf7ed;
+  color: #a47725;
+}
+
+.admin-report-action.edit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #a47725;
+  background: #a47725;
+  color: #ffffff;
+  box-shadow: 0 4px 11px rgba(164, 119, 37, .16);
+}
+
+/* NONAKTIFKAN - MERAH */
+.admin-report-action.deactivate {
+  border-color: #f1d9d6;
+  background: #fff3f1;
+  color: #c34d4d;
+}
+
+.admin-report-action.deactivate:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #c34d4d;
+  background: #c34d4d;
+  color: #ffffff;
+  box-shadow: 0 4px 11px rgba(195, 77, 77, .16);
+}
+
+/* AKTIFKAN KEMBALI - HIJAU */
+.admin-report-action.activate {
+  border-color: #d5e8d9;
+  background: #eff7f0;
+  color: #17643a;
+}
+
+.admin-report-action.activate:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #17643a;
+  background: #17643a;
+  color: #ffffff;
+  box-shadow: 0 4px 11px rgba(23, 100, 58, .19);
+}
+
+/* STATUS TOMBOL SAAT SEDANG DIPROSES */
+.admin-report-action:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+
+
+/* ADMIN STAFF REQUEST CARD REDESIGN */
+
+.admin-workspace .admin-staff-requests-panel {
+  padding: 24px;
+}
+
+.admin-workspace .admin-staff-requests-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 13px;
+  margin-bottom: 20px;
+}
+
+.admin-workspace .admin-staff-requests-heading > div:first-child {
+  width: 100%;
+}
+
+.admin-workspace .admin-staff-requests-heading .admin-filter-select {
+  width: 100%;
+  max-width: none;
+}
+
+.admin-staff-request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-staff-request-card {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e4ece5;
+  border-left: 4px solid #b9c9bd;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(16, 59, 41, .035);
+  transition:
+    border-color .2s ease,
+    box-shadow .2s ease,
+    transform .2s ease;
+}
+
+.admin-staff-request-card:hover {
+  border-color: #ccddd0;
+  box-shadow: 0 7px 18px rgba(16, 59, 41, .065);
+  transform: translateY(-1px);
+}
+
+.admin-staff-request-card.status-pending {
+  border-left-color: #d6a13b;
+}
+
+.admin-staff-request-card.status-approved {
+  border-left-color: #4b9a66;
+}
+
+.admin-staff-request-card.status-rejected {
+  border-left-color: #cb7770;
+}
+
+.admin-staff-request-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.admin-staff-request-profile {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-staff-request-avatar {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  border: 1px solid #dcebdd;
+  border-radius: 50%;
+  background: #eaf4ec;
+  color: #17643a;
+  font-family: Manrope, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.admin-staff-request-identity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-staff-request-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.admin-staff-request-name-row h3 {
+  margin: 0;
+  color: #173b2a;
+  font-family: Manrope, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.admin-staff-request-status {
+  display: inline-flex;
+  min-height: 25px;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.admin-staff-request-status.pending {
+  border-color: #f0dfb8;
+  background: #fff6e3;
+  color: #966a16;
+}
+
+.admin-staff-request-status.approved {
+  border-color: #d5e9d9;
+  background: #edf7ef;
+  color: #287448;
+}
+
+.admin-staff-request-status.rejected {
+  border-color: #f0d9d7;
+  background: #fff2f1;
+  color: #b44f49;
+}
+
+.admin-staff-request-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #718477;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-staff-request-separator {
+  color: #b5c2b8;
+}
+
+.admin-staff-request-date {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+  color: #849187;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.admin-staff-request-date svg {
+  color: #81988a;
+}
+
+.admin-staff-request-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #edf2ee;
+  border-radius: 10px;
+  background: #f8fbf8;
+}
+
+.admin-staff-request-detail {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-staff-request-detail.full {
+  grid-column: 1 / -1;
+}
+
+.admin-staff-request-detail > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #819187;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.admin-staff-request-detail > span svg {
+  flex: 0 0 auto;
+  color: #6f927a;
+}
+
+.admin-staff-request-detail > b {
+  color: #385644;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.admin-staff-request-note {
+  padding: 11px 13px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+
+.admin-staff-request-note.approved {
+  border-color: #dcecdf;
+  background: #f3f9f4;
+}
+
+.admin-staff-request-note.rejected {
+  border-color: #f0ddda;
+  background: #fff6f5;
+}
+
+.admin-staff-request-note > b {
+  display: block;
+  margin-bottom: 5px;
+  color: #536e5c;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.admin-staff-request-note > p {
+  margin: 0;
+  color: #718477;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.admin-staff-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-staff-request-action {
+  display: inline-flex;
+  min-height: 35px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color .2s ease,
+    background .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease,
+    transform .2s ease;
+}
+
+.admin-staff-request-action svg {
+  flex: 0 0 auto;
+  stroke-width: 2;
+}
+
+/* LIHAT BUKTI */
+.admin-staff-request-action.evidence {
+  border-color: #d5e8d9;
+  background: #eff7f0;
+  color: #17643a;
+}
+
+.admin-staff-request-action.evidence:hover {
+  border-color: #17643a;
+  background: #17643a;
+  color: #ffffff;
+}
+
+/* SETUJUI */
+.admin-staff-request-action.approve {
+  border-color: #17643a;
+  background: #17643a;
+  color: #ffffff;
+}
+
+.admin-staff-request-action.approve:hover:not(:disabled) {
+  border-color: #0e4b2b;
+  background: #0e4b2b;
+}
+
+/* TOLAK */
+.admin-staff-request-action.reject {
+  border-color: #f1d9d6;
+  background: #fff3f1;
+  color: #c34d4d;
+}
+
+.admin-staff-request-action.reject:hover:not(:disabled) {
+  border-color: #c34d4d;
+  background: #c34d4d;
+  color: #ffffff;
+}
+
+.admin-staff-request-action:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 11px rgba(23, 63, 40, .12);
+}
+
+.admin-staff-request-action:focus-visible {
+  outline: 3px solid rgba(40, 122, 69, .2);
+  outline-offset: 2px;
+}
+
+.admin-staff-request-action:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .admin-workspace .admin-staff-requests-panel {
+    padding: 17px;
+  }
+
+  .admin-staff-request-card {
+    padding: 16px;
+  }
+
+  .admin-staff-request-top {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .admin-staff-request-date {
+    padding-left: 59px;
+  }
+
+  .admin-staff-request-details {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .admin-staff-request-detail.full {
+    grid-column: auto;
+  }
+
+  .admin-staff-request-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 460px) {
+  .admin-staff-request-name-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-staff-request-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-staff-request-action {
+    width: 100%;
+    padding: 8px 9px;
+    font-size: 9px;
+  }
+
+  .admin-staff-request-action.evidence {
+    grid-column: 1 / -1;
+  }
+}
+
+
+/* =====================================================
+   ADMIN DASHBOARD - ANALYTICS REDESIGN
+   ===================================================== */
+
+/* Dua panel analitik berdampingan */
+.admin-workspace .admin-analytics-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.55fr) minmax(310px, .9fr);
+  align-items: stretch;
+  gap: 18px;
+}
+
+.admin-workspace .admin-analytics-grid > .admin-panel {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 22px;
+  border: 1px solid #E3EBE4;
+  border-radius: 17px;
+  background: #FFFFFF;
+  box-shadow: 0 5px 19px rgba(16, 59, 41, .045);
+}
+
+/* Header grafik */
+.admin-workspace .admin-trend-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 17px !important;
+}
+
+.admin-workspace .admin-trend-heading h2,
+.admin-workspace .admin-status-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #143B2A;
+  font-family: Manrope, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.admin-workspace .admin-trend-heading h2 svg,
+.admin-workspace .admin-status-heading h2 svg {
+  flex: 0 0 auto;
+  color: #287A45;
+}
+
+.admin-workspace .admin-trend-heading p,
+.admin-workspace .admin-status-heading p {
+  margin-top: 5px;
+  color: #819087;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+/* Metrik grafik */
+.admin-workspace .admin-chart-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.admin-workspace .admin-chart-metrics > div {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #E8EFE9;
+  border-radius: 10px;
+  background: #F7FAF7;
+}
+
+.admin-workspace .admin-chart-metrics span {
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.admin-workspace .admin-chart-metrics strong {
+  font-size: 18px;
+}
+
+/* Grafik garis lebih proporsional */
+.admin-workspace .admin-chart-svg-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-workspace .admin-chart-svg {
+  width: 100%;
+  max-height: 250px;
+  height: auto;
+}
+
+/* Panel status */
+.admin-workspace .admin-status-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-workspace .admin-status-heading {
+  margin-bottom: 12px !important;
+}
+
+/* Komposisi donut dan legenda */
+.admin-workspace .admin-donut-layout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 17px;
+  min-width: 0;
+  padding: 4px 0;
+}
+
+.admin-workspace .admin-donut-chart {
+  position: relative;
+  width: 174px;
+  max-width: 100%;
+  flex: 0 0 auto;
+  aspect-ratio: 1;
+}
+
+.admin-workspace .admin-donut-chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.admin-workspace .admin-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.admin-workspace .admin-donut-center strong {
+  color: #143B2A;
+  font-family: Manrope, sans-serif;
+  font-size: 29px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.admin-workspace .admin-donut-center span {
+  margin-top: 4px;
+  color: #87958B;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+/* Legenda status */
+.admin-workspace .admin-donut-legend {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-workspace .admin-donut-legend-item {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.admin-workspace .admin-donut-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.admin-workspace .admin-donut-label {
+  min-width: 0;
+  color: #617568;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.admin-workspace .admin-donut-value {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.admin-workspace .admin-donut-value b {
+  color: #173B2A;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.admin-workspace .admin-donut-value small {
+  min-width: 32px;
+  color: #8A988E;
+  font-size: 9px;
+  text-align: right;
+}
+
+/* Kartu statistik utama sedikit diringkas */
+.admin-workspace .admin-content .admin-stat-card {
+  min-height: 105px;
+  padding: 18px;
+  border-radius: 15px;
+}
+
+.admin-workspace .admin-content .admin-stat-card .stat-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+/* Tablet dan layar sedang */
+@media (max-width: 1100px) {
+  .admin-workspace .admin-analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-workspace .admin-status-panel .admin-donut-layout {
+    flex-direction: row;
+    justify-content: center;
+    gap: 30px;
+  }
+
+  .admin-workspace .admin-donut-chart {
+    width: 190px;
+  }
+
+  .admin-workspace .admin-donut-legend {
+    max-width: 280px;
+  }
+}
+
+/* Ponsel */
+@media (max-width: 600px) {
+  .admin-workspace .admin-analytics-grid {
+    gap: 14px;
+  }
+
+  .admin-workspace .admin-analytics-grid > .admin-panel {
+    padding: 17px;
+  }
+
+  .admin-workspace .admin-trend-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-workspace .admin-chart-filters {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .admin-workspace .admin-chart-filters button {
+    flex: 1;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 9px;
+  }
+
+  .admin-workspace .admin-chart-metrics {
+    gap: 6px;
+  }
+
+  .admin-workspace .admin-chart-metrics > div {
+    padding: 9px;
+  }
+
+  .admin-workspace .admin-chart-metrics span {
+    font-size: 8px;
+  }
+
+  .admin-workspace .admin-chart-metrics strong {
+    font-size: 15px;
+  }
+
+  .admin-workspace .admin-status-panel .admin-donut-layout {
+    flex-direction: column;
+    gap: 19px;
+  }
+
+  .admin-workspace .admin-donut-chart {
+    width: 165px;
+  }
+
+  .admin-workspace .admin-donut-legend {
+    max-width: none;
+  }
+}
+
+
+/* =====================================================
+   ADMIN CHART - POLISHED INTERACTIVE LINE CHART
+   ===================================================== */
+
+.admin-workspace .admin-chart-content {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-workspace .admin-chart-metrics {
+  gap: 9px;
+  margin-bottom: 15px;
+}
+
+.admin-workspace .admin-chart-metrics > div {
+  min-height: 64px;
+  justify-content: center;
+  padding: 10px 12px;
+  border: 1px solid #E8EFE9;
+  border-radius: 11px;
+  background: #F8FAF8;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.admin-workspace .admin-chart-metrics > div:hover {
+  border-color: #D5E5D8;
+  background: #F2F8F3;
+}
+
+.admin-workspace .admin-chart-metrics span {
+  color: #87958B;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.admin-workspace .admin-chart-metrics strong {
+  color: #17643A;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.admin-workspace .admin-chart-svg-wrap {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 2px 0;
+  border-radius: 12px;
+  background: linear-gradient(
+    180deg,
+    #FFFFFF 0%,
+    #FCFEFC 100%
+  );
+}
+
+.admin-workspace .admin-chart-svg {
+  display: block;
+  width: 100%;
+  max-height: 270px;
+  height: auto;
+  overflow: visible;
+}
+
+.admin-workspace .admin-chart-svg text {
+  font-family: inherit;
+  user-select: none;
+}
+
+.admin-workspace .admin-chart-point-hit {
+  cursor: crosshair;
+  outline: none;
+}
+
+.admin-workspace .admin-chart-point-hit:focus-visible + .admin-chart-point-marker {
+  stroke: #A7CFB0;
+  stroke-width: 5;
+}
+
+.admin-workspace .admin-chart-point-marker {
+  transition:
+    r .15s ease,
+    fill .15s ease,
+    stroke-width .15s ease;
+}
+
+.admin-workspace .admin-chart-tooltip {
+  filter: drop-shadow(0 4px 8px rgba(14, 48, 30, .18));
+}
+
+@media (max-width: 600px) {
+  .admin-workspace .admin-chart-metrics {
+    gap: 6px;
+  }
+
+  .admin-workspace .admin-chart-metrics > div {
+    min-height: 58px;
+    padding: 8px;
+  }
+
+  .admin-workspace .admin-chart-metrics span {
+    font-size: 8px;
+  }
+
+  .admin-workspace .admin-chart-metrics strong {
+    font-size: 15px;
+  }
+
+  .admin-workspace .admin-chart-svg-wrap {
+    padding-top: 4px;
+  }
+}
+
+
+/* =====================================================
+   ADMIN PROFILE PAGE
+   ===================================================== */
+
+.admin-workspace .admin-profile-hero-account {
+  margin-top: 19px;
+  padding-bottom: 5px;
+}
+
+.admin-workspace .admin-profile-hero-account .profile-hero-avatar {
+  background: #EAF4EC;
+  color: #17643A;
+}
+
+.admin-workspace .admin-profile-hero-account .profile-hero-avatar img {
+  display: block;
+}
+
+.admin-workspace .admin-profile-page {
+  width: min(100%, 1000px);
+  gap: 16px;
+  margin: 0 auto;
+}
+
+.admin-workspace .admin-profile-page .profile-card,
+.admin-workspace .admin-profile-page .profile-security-card {
+  border-color: #E3EBE4;
+  border-radius: 15px;
+  box-shadow: 0 4px 16px rgba(16, 59, 41, .04);
+}
+
+.admin-workspace .admin-profile-page .profile-card {
+  padding: 24px;
+}
+
+.admin-workspace .admin-profile-page .profile-grid > div {
+  background: #F8FBF8;
+}
+
+.admin-workspace .admin-profile-page .profile-grid b {
+  color: #31583D;
+}
+
+.admin-workspace .admin-profile-info-note {
+  margin-bottom: 0 !important;
+}
+
+.admin-workspace .admin-sidebar-profile {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.admin-workspace .admin-sidebar-profile:hover {
+  background: #EAF3EC;
+}
+
+.admin-workspace .admin-sidebar-profile .admin-profile-avatar {
+  overflow: hidden;
+}
+
+.admin-workspace .admin-sidebar-profile .admin-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-workspace .admin-sidebar-profile:focus-visible {
+  outline: 3px solid rgba(40, 122, 69, .25);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .admin-workspace .admin-profile-page .profile-card {
+    padding: 17px;
+  }
+}
+
+
+
+/* =====================================================
+   ADMIN SIDEBAR PROFILE - SUBTLE HOVER
+   ===================================================== */
+
+/* Kondisi normal */
+.admin-workspace .admin-sidebar .admin-sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 11px 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent !important;
+  color: #ffffff !important;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color .2s ease,
+    border-color .2s ease;
+}
+
+/* Nama administrator */
+.admin-workspace .admin-sidebar .admin-sidebar-profile b {
+  display: block;
+  color: #ffffff !important;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Avatar tetap menggunakan desain semula */
+.admin-workspace .admin-sidebar .admin-sidebar-profile .admin-profile-avatar {
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #eaf4ec;
+  color: #17643a;
+}
+
+/* Hover lembut tanpa mengubah ukuran atau posisi */
+.admin-workspace .admin-sidebar .admin-sidebar-profile:hover {
+  background: rgba(255, 255, 255, .075) !important;
+  border-color: rgba(255, 255, 255, .09);
+  color: #ffffff !important;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Fokus keyboard */
+.admin-workspace .admin-sidebar .admin-sidebar-profile:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, .65);
+  outline-offset: 2px;
+}
+
+/* Jangan tampilkan email di kartu profil sidebar */
+.admin-workspace .admin-sidebar .admin-sidebar-profile > div:last-child > span {
+  display: none;
+}
+
+
+/* =====================================================
+   ADMIN SIDEBAR - STABLE COLLAPSE TRANSITION
+   Menjaga posisi profil tetap sama saat buka/tutup.
+   ===================================================== */
+
+@media (min-width: 761px) {
+
+  /* Jarak atas sidebar selalu konsisten */
+  .admin-workspace .admin-sidebar,
+  .admin-workspace.admin-sidebar-collapsed .admin-sidebar {
+    padding-top: 22px;
+  }
+
+  /* Header sidebar tidak berubah tinggi */
+  .admin-workspace .admin-sidebar .admin-sidebar-header {
+    box-sizing: border-box;
+    height: 52px;
+    min-height: 52px;
+    flex: 0 0 52px;
+  }
+
+  /* Area profil memiliki tinggi tetap */
+  .admin-workspace .admin-sidebar .admin-sidebar-profile {
+    box-sizing: border-box;
+    height: 66px;
+    min-height: 66px;
+    flex: 0 0 66px;
+    margin: 35px 10px 24px;
+    padding: 11px 10px;
+    align-items: center;
+    gap: 12px;
+    overflow: hidden;
+    transition:
+      background-color .2s ease,
+      border-color .2s ease;
+  }
+
+  /* Avatar tidak ikut berubah ukuran */
+  .admin-workspace .admin-sidebar .admin-profile-avatar {
+    box-sizing: border-box;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    flex: 0 0 42px;
+    margin: 0;
+  }
+
+  /* Nama admin tetap satu baris */
+  .admin-workspace .admin-sidebar .admin-sidebar-profile b {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Teks profil saat sidebar terbuka */
+  .admin-workspace .admin-sidebar .admin-sidebar-profile > div:last-child {
+    display: flex !important;
+    width: auto;
+    max-width: calc(100% - 54px);
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      max-width .25s ease,
+      opacity .16s ease;
+  }
+
+  /* Sidebar tertutup: posisi vertikal tetap sama */
+  .admin-workspace.admin-sidebar-collapsed
+  .admin-sidebar .admin-sidebar-profile {
+    box-sizing: border-box;
+    width: 100%;
+    height: 66px;
+    min-height: 66px;
+    flex: 0 0 66px;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    margin: 35px 0 24px;
+    padding: 11px 0;
+  }
+
+  /* Nama memudar tanpa mengubah tinggi kartu */
+  .admin-workspace.admin-sidebar-collapsed
+  .admin-sidebar .admin-sidebar-profile > div:last-child {
+    display: flex !important;
+    width: 0;
+    max-width: 0;
+    min-width: 0;
+    flex: 0 0 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+
+/* Jarak profil lebih dekat dengan header sidebar */
+@media (min-width: 761px) {
+  .admin-workspace .admin-sidebar .admin-sidebar-profile {
+    margin-top: 20px;
+  }
+
+  .admin-workspace.admin-sidebar-collapsed
+  .admin-sidebar .admin-sidebar-profile {
+    margin-top: 20px;
+  }
+}
+
+
+/* =====================================================
+   ADMIN SIDEBAR - COLLAPSED NAVIGATION TOOLTIP
+   ===================================================== */
+
+.admin-sidebar-tooltip {
+  position: fixed;
+  z-index: 3000;
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  padding: 8px 13px;
+
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 8px;
+  background: #17452F;
+
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  white-space: nowrap;
+
+  pointer-events: none;
+
+  box-shadow:
+    0 5px 16px rgba(11, 39, 24, .20),
+    0 1px 3px rgba(11, 39, 24, .10);
+
+  transform: translateY(-50%);
+  animation: adminSidebarTooltipIn .16s ease-out both;
+}
+
+/* Panah kecil di sebelah kiri */
+.admin-sidebar-tooltip::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -5px;
+
+  width: 8px;
+  height: 8px;
+
+  background: #17452F;
+  border-left: 1px solid rgba(255, 255, 255, .1);
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* Animasi muncul */
+@keyframes adminSidebarTooltipIn {
+  from {
+    opacity: 0;
+    margin-left: -5px;
+  }
+
+  to {
+    opacity: 1;
+    margin-left: 0;
+  }
+}
+
+/* Tooltip nonaktif pada layar mobile */
+@media (max-width: 760px) {
+  .admin-sidebar-tooltip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar-tooltip {
+    animation: none;
+  }
+}
+
+
+/* =====================================================
+   ADMIN SIDEBAR - STABLE CSS TOOLTIP
+   ===================================================== */
+
+/* Tooltip tersembunyi secara default */
+.admin-workspace.admin-sidebar-collapsed
+.admin-sidebar [data-sidebar-tooltip]::after {
+  content: attr(data-sidebar-tooltip);
+
+  position: fixed;
+  z-index: 5000;
+  left: 95px;
+  top: var(--admin-tooltip-top, 50vh);
+
+  display: block;
+  width: max-content;
+  max-width: 230px;
+  padding: 9px 13px;
+
+  border: 1px solid rgba(255, 255, 255, .10);
+  border-radius: 8px;
+  background: #17452F;
+  color: #FFFFFF;
+
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transform: translate(0, -50%) translateX(-5px);
+
+  box-shadow: 0 5px 16px rgba(11, 39, 24, .20);
+
+  transition:
+    opacity .14s ease,
+    transform .14s ease,
+    visibility 0s linear .14s;
+}
+
+/* Muncul hanya saat ikon di-hover atau difokuskan */
+.admin-workspace.admin-sidebar-collapsed
+.admin-sidebar [data-sidebar-tooltip]:hover::after,
+.admin-workspace.admin-sidebar-collapsed
+.admin-sidebar [data-sidebar-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%) translateX(0);
+
+  transition:
+    opacity .14s ease,
+    transform .14s ease,
+    visibility 0s;
+}
+
+/* Tooltip tidak muncul saat sidebar terbuka */
+.admin-workspace:not(.admin-sidebar-collapsed)
+.admin-sidebar [data-sidebar-tooltip]::after {
+  display: none;
+}
+
+/* Tooltip tidak digunakan di tampilan mobile */
+@media (max-width: 760px) {
+  .admin-sidebar [data-sidebar-tooltip]::after {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar [data-sidebar-tooltip]::after {
+    transition: none;
+  }
+}
+
+
+/* Profil tidak interaktif selama sidebar bergerak */
+.admin-workspace.admin-sidebar-transitioning
+.admin-sidebar .admin-sidebar-profile {
+  pointer-events: none !important;
+}
+
+/* Tampilan default tetap transparan */
+.admin-workspace .admin-sidebar .admin-sidebar-profile:not(:hover):not(:focus-visible):not(:active) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Highlight hanya saat benar-benar diarahkan kursor */
+.admin-workspace .admin-sidebar .admin-sidebar-profile:hover {
+  background: rgba(255, 255, 255, .075) !important;
+  border-color: rgba(255, 255, 255, .09) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Highlight saat ditekan */
+.admin-workspace .admin-sidebar .admin-sidebar-profile:active {
+  background: rgba(255, 255, 255, .13) !important;
+}
+
+
+/* Konten tambahan pada hero profil admin */
+.admin-workspace .admin-hero-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.admin-workspace .admin-profile-hero-account {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+}
+
+
+/* =====================================================
+   ADMIN PROFILE HERO - HORIZONTAL LAYOUT
+   ===================================================== */
+
+/* Hanya halaman yang memiliki heroContent */
+.admin-workspace .admin-hero.admin-hero-with-content {
+  min-height: 190px;
+}
+
+.admin-workspace .admin-hero-with-content .admin-hero-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+/* Judul tetap berada di sebelah kiri */
+.admin-workspace .admin-hero-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 11px;
+}
+
+.admin-workspace .admin-hero-copy h1 {
+  margin: 0;
+}
+
+.admin-workspace .admin-hero-copy p {
+  margin: 0;
+}
+
+/* Foto dan tombol berada di sebelah kanan */
+.admin-workspace .admin-hero-content {
+  display: flex;
+  width: auto;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.admin-workspace .admin-profile-hero-account {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-workspace .admin-profile-hero-account .profile-hero-avatar-wrap,
+.admin-workspace .admin-profile-hero-account .profile-hero-avatar {
+  width: 58px;
+  height: 58px;
+}
+
+.admin-workspace .admin-profile-hero-account .profile-hero-avatar-wrap {
+  flex: 0 0 58px;
+}
+
+.admin-workspace .admin-profile-hero-account .profile-hero-identity {
+  min-width: 0;
+  max-width: 175px;
+}
+
+.admin-workspace .admin-profile-hero-account .profile-hero-identity b {
+  font-size: 12px;
+}
+
+.admin-workspace .admin-profile-hero-account .profile-hero-identity span {
+  font-size: 9px;
+}
+
+.admin-workspace .admin-profile-hero-account .profile-photo-action {
+  margin-left: 3px;
+  white-space: nowrap;
+}
+
+/* Tablet dan layar kecil */
+@media (max-width: 760px) {
+  .admin-workspace .admin-hero.admin-hero-with-content {
+    min-height: 210px;
+  }
+
+  .admin-workspace .admin-hero-with-content .admin-hero-inner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .admin-workspace .admin-hero-content {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .admin-workspace .admin-profile-hero-account {
+    flex-wrap: wrap;
+  }
+}
+
+
+/* =====================================================
+   ADMIN PROFILE - SUCCESS TOAST NOTIFICATION
+   ===================================================== */
+
+.admin-workspace .admin-profile-toast {
+  position: fixed;
+  top: 22px;
+  right: 25px;
+  z-index: 6000;
+
+  display: flex;
+  width: min(390px, calc(100vw - 32px));
+  min-height: 66px;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+
+  padding: 13px 14px;
+  overflow: hidden;
+
+  border: 1px solid #D8EADC;
+  border-radius: 13px;
+  background: #FFFFFF;
+
+  box-shadow:
+    0 12px 35px rgba(16, 59, 41, .13),
+    0 3px 9px rgba(16, 59, 41, .045);
+
+  animation: adminToastEnter .35s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* Ikon centang */
+.admin-profile-toast-icon {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  place-items: center;
+
+  border-radius: 50%;
+  background: #EAF6ED;
+  color: #27834B;
+
+  animation: adminToastIconPop .45s cubic-bezier(.2, 1.5, .4, 1) .08s both;
+}
+
+.admin-profile-toast-icon svg circle {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: adminToastCircle .5s ease .12s forwards;
+}
+
+.admin-profile-toast-icon svg path {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: adminToastCheck .35s ease .38s forwards;
+}
+
+/* Tulisan */
+.admin-profile-toast-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-profile-toast-copy b {
+  color: #17643A;
+  font-family: Manrope, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.admin-profile-toast-copy small {
+  color: #718477;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Tombol tutup */
+.admin-profile-toast > button {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #91A096;
+  cursor: pointer;
+
+  transition: background .18s ease, color .18s ease;
+}
+
+.admin-profile-toast > button:hover {
+  background: #EFF6F0;
+  color: #17643A;
+}
+
+/* Garis durasi notifikasi */
+.admin-profile-toast::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+
+  background: #53A66A;
+  content: "";
+  transform: scaleX(1);
+  transform-origin: left;
+  animation: adminToastProgress 3.5s linear forwards;
+}
+
+@keyframes adminToastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes adminToastIconPop {
+  from {
+    opacity: 0;
+    transform: scale(.65);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes adminToastCircle {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes adminToastCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes adminToastProgress {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-workspace .admin-profile-toast {
+    top: 13px;
+    right: 12px;
+    width: calc(100vw - 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-workspace .admin-profile-toast,
+  .admin-profile-toast-icon,
+  .admin-profile-toast-icon svg circle,
+  .admin-profile-toast-icon svg path,
+  .admin-profile-toast::after {
+    animation: none;
+  }
+
+  .admin-profile-toast-icon svg circle,
+  .admin-profile-toast-icon svg path {
+    stroke-dashoffset: 0;
+  }
+}
+
+
+/* =====================================================
+   ADMIN TOAST - ERROR VARIANT
+   ===================================================== */
+
+.admin-workspace .admin-profile-toast.is-error {
+  border-color: #F0DAD8;
+}
+
+.admin-workspace .admin-profile-toast.is-error .admin-profile-toast-icon {
+  background: #FFF0EF;
+  color: #C34D4D;
+}
+
+.admin-workspace .admin-profile-toast.is-error .admin-profile-toast-copy b {
+  color: #B44848;
+}
+
+.admin-workspace .admin-profile-toast.is-error::after {
+  background: #C34D4D;
+  animation-duration: 5s;
+}
+
+.admin-workspace .admin-profile-toast.is-error > button:hover {
+  background: #FFF0EF;
+  color: #B44848;
+}
+

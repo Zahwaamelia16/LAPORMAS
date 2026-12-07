@@ -28,10 +28,19 @@ async function findUserProfile(whereSql, params) {
             p.area_verification_status,
             COALESCE(a.village_name, p.village_name) AS village_name,
             a.district_name,
-            a.regency_name
+            a.regency_name,
+            staff.agency,
+            staff.unit_name
         FROM users u
         LEFT JOIN user_profiles p ON p.user_id = u.user_id
         LEFT JOIN areas a ON a.area_id = p.area_id
+        LEFT JOIN LATERAL (
+            SELECT sr.agency, sr.unit_name
+            FROM staff_requests sr
+            WHERE sr.user_id = u.user_id
+            ORDER BY sr.created_at DESC NULLS LAST, sr.request_id DESC
+            LIMIT 1
+        ) staff ON TRUE
         WHERE ${whereSql}
         LIMIT 1
     `, params);
@@ -407,13 +416,13 @@ async function updateMe(req, res) {
 // POST /api/auth/me/avatar
 // Upload foto profil warga.
 async function uploadProfilePhoto(req, res) {
-    if (req.user.role !== 'warga') {
+    if (!['warga', 'pengelola', 'admin'].includes(req.user.role)) {
         if (req.file) {
             await fs.promises.unlink(req.file.path).catch(() => {});
         }
 
         return res.status(403).json({
-            message: 'Upload foto profil hanya tersedia untuk warga.',
+            message: 'Upload foto profil tidak tersedia untuk role akun ini.',
         });
     }
 

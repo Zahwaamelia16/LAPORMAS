@@ -1,18 +1,32 @@
 import CustomSelect from '../../components/CustomSelect';
 import { useEffect, useState } from 'react';
-import { ShieldCheck, AlertTriangle } from 'lucide-react';
+import {
+  AlertTriangle,
+  Building2,
+  Briefcase,
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  Eye,
+  FileText,
+  MapPin,
+  ShieldCheck,
+  XCircle,
+} from 'lucide-react';
 
-import { api, imageUrl } from '../../api';
+import { api, formatDate, imageUrl } from '../../api';
 import AdminLayout from '../../layouts/AdminLayout';
 import AdminActionModal from '../../components/AdminActionModal';
 
 export default function AdminStaffRequestsPage() {
   const [requests, setRequests] = useState([]);
-  const [status, setStatus] = useState('pending');
+  const [status, setStatus] = useState('semua');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [actionModal, setActionModal] = useState(null);
+  const [actionBusy, setActionBusy] = useState(false);
 
-  // Mengambil data pengajuan
+  // Mengambil data pengajuan sesuai filter.
   const load = async () => {
     setLoading(true);
     setError('');
@@ -22,29 +36,62 @@ export default function AdminStaffRequestsPage() {
         `/admin/staff-requests?status=${status}`
       );
 
-      setRequests(data.requests || []);
+      setRequests(Array.isArray(data.requests) ? data.requests : []);
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError.message || 'Gagal memuat pengajuan.');
     } finally {
       setLoading(false);
     }
   };
 
-  const [actionModal, setActionModal] = useState(null);
-  const [actionBusy, setActionBusy] = useState(false);
-
-  // Memuat ulang data saat filter berubah
   useEffect(() => {
     load();
   }, [status]);
 
-  // Membuka modal persetujuan atau penolakan
+  // Prioritas status: pengajuan yang belum diperiksa selalu di atas.
+  const statusPriority = {
+    pending: 0,
+    approved: 1,
+    rejected: 2,
+  };
+
+  const sortedRequests = [...requests].sort((a, b) => {
+    const priorityA = statusPriority[a.status] ?? 99;
+    const priorityB = statusPriority[b.status] ?? 99;
+
+    if (priorityA !== priorityB) {
+      return priorityA - priorityB;
+    }
+
+    const dateA = Date.parse(a.created_at || '') || 0;
+    const dateB = Date.parse(b.created_at || '') || 0;
+
+    return dateB - dateA;
+  });
+
+  const getStatusLabel = (value) => {
+    if (value === 'pending') return 'Menunggu';
+    if (value === 'approved') return 'Disetujui';
+    if (value === 'rejected') return 'Ditolak';
+
+    return value || 'Tidak diketahui';
+  };
+
+  const getStatusIcon = (value) => {
+    if (value === 'pending') return <Clock3 size={13} />;
+    if (value === 'approved') return <CheckCircle2 size={13} />;
+    if (value === 'rejected') return <XCircle size={13} />;
+
+    return <FileText size={13} />;
+  };
+
+  // Membuka modal persetujuan atau penolakan.
   const decide = (id, decision) => {
     setError('');
     setActionModal({ id, decision });
   };
 
-  // Mengirim keputusan admin
+  // Mengirim keputusan admin.
   const confirmDecision = async (note) => {
     if (!actionModal) return;
 
@@ -72,26 +119,10 @@ export default function AdminStaffRequestsPage() {
       await load();
     } catch (requestError) {
       setActionModal(null);
-      setError(requestError.message);
+      setError(requestError.message || 'Gagal memproses pengajuan.');
     } finally {
       setActionBusy(false);
     }
-  };
-
-  // Label status pengajuan
-  const getStatusLabel = (value) => {
-    if (value === 'pending') return 'Menunggu verifikasi';
-    if (value === 'approved') return 'Disetujui';
-    if (value === 'rejected') return 'Ditolak';
-
-    return value;
-  };
-
-  const getStatusClass = (value) => {
-    if (value === 'rejected') return 'ditolak';
-    if (value === 'pending') return 'menunggu-verifikasi';
-
-    return 'disetujui';
   };
 
   return (
@@ -111,7 +142,7 @@ export default function AdminStaffRequestsPage() {
           <div>
             <h2>Daftar pengajuan</h2>
             <p>
-              Pengguna baru memperoleh role pengelola setelah disetujui
+              Pengajuan yang menunggu verifikasi ditampilkan lebih dahulu.
             </p>
           </div>
 
@@ -119,11 +150,12 @@ export default function AdminStaffRequestsPage() {
             className="select-compact admin-filter-select"
             value={status}
             onChange={(event) => setStatus(event.target.value)}
+            aria-label="Filter status pengajuan"
           >
+            <option value="semua">Semua</option>
             <option value="pending">Menunggu</option>
             <option value="approved">Disetujui</option>
             <option value="rejected">Ditolak</option>
-            <option value="semua">Semua</option>
           </CustomSelect>
         </div>
 
@@ -131,105 +163,176 @@ export default function AdminStaffRequestsPage() {
           <div className="screen-loading">
             Memuat pengajuan...
           </div>
-        ) : requests.length > 0 ? (
-          <div className="request-list">
-            {requests.map((request) => (
-              <div
-                className="request-item full"
-                key={request.request_id}
-              >
-                <div className="request-avatar">
-                  {(request.name || '?').slice(0, 1)}
-                </div>
+        ) : sortedRequests.length > 0 ? (
+          <div className="admin-staff-request-list">
+            {sortedRequests.map((request) => {
+              const isPending = request.status === 'pending';
 
-                <div className="request-info">
-                  <b>{request.name}</b>
+              const workplace = [
+                request.agency,
+                request.unit_name,
+              ].filter(Boolean).join(' / ');
 
-                  <span>
-                    {request.email} · {request.phone}
-                  </span>
+              const area = [
+                request.village_name,
+                request.district_name,
+                request.regency_name,
+              ].filter(Boolean).join(', ');
 
-                  <small>
-                    {request.unit_name
-                      ? `${request.agency} / ${request.unit_name}`
-                      : request.agency}
-                  </small>
+              return (
+                <article
+                  className={`admin-staff-request-card status-${request.status}`}
+                  key={request.request_id}
+                >
+                  <div className="admin-staff-request-top">
+                    <div className="admin-staff-request-profile">
+                      <div className="admin-staff-request-avatar">
+                        {(request.name || '?').slice(0, 1).toUpperCase()}
+                      </div>
 
-                  {request.jabatan && (
-                    <small>
-                      Jabatan: {request.jabatan}
-                    </small>
+                      <div className="admin-staff-request-identity">
+                        <div className="admin-staff-request-name-row">
+                          <h3>{request.name || 'Nama tidak tersedia'}</h3>
+
+                          <span
+                            className={`admin-staff-request-status ${request.status}`}
+                          >
+                            {getStatusIcon(request.status)}
+                            {getStatusLabel(request.status)}
+                          </span>
+                        </div>
+
+                        <div className="admin-staff-request-contact">
+                          <span>{request.email || '-'}</span>
+                          {request.phone && (
+                            <>
+                              <span className="admin-staff-request-separator">
+                                ·
+                              </span>
+                              <span>{request.phone}</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="admin-staff-request-date">
+                      <CalendarDays size={14} />
+                      <span>
+                        Diajukan {formatDate(request.created_at)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="admin-staff-request-details">
+                    <div className="admin-staff-request-detail">
+                      <span>
+                        <Building2 size={14} />
+                        Instansi / Unit kerja
+                      </span>
+                      <b>{workplace || '-'}</b>
+                    </div>
+
+                    <div className="admin-staff-request-detail">
+                      <span>
+                        <Briefcase size={14} />
+                        Jabatan
+                      </span>
+                      <b>{request.jabatan || '-'}</b>
+                    </div>
+
+                    <div className="admin-staff-request-detail">
+                      <span>
+                        <FileText size={14} />
+                        ID pegawai (NIP)
+                      </span>
+                      <b>{request.nip || '-'}</b>
+                    </div>
+
+                    <div className="admin-staff-request-detail">
+                      <span>
+                        <MapPin size={14} />
+                        Wilayah penugasan
+                      </span>
+                      <b>{area || '-'}</b>
+                    </div>
+
+                    {request.office_address && (
+                      <div className="admin-staff-request-detail full">
+                        <span>
+                          <MapPin size={14} />
+                          Alamat kantor
+                        </span>
+                        <b>{request.office_address}</b>
+                      </div>
+                    )}
+                  </div>
+
+                  {!isPending && request.admin_note && (
+                    <div
+                      className={`admin-staff-request-note ${request.status}`}
+                    >
+                      <b>Catatan keputusan admin</b>
+                      <p>{request.admin_note}</p>
+                    </div>
                   )}
 
-                  {request.nip && (
-                    <small>
-                      ID pegawai (NIP): {request.nip}
-                    </small>
-                  )}
+                  <div className="admin-staff-request-actions">
+                    <a
+                      href={imageUrl(request.proof_url)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="admin-staff-request-action evidence"
+                    >
+                      <Eye size={14} />
+                      Lihat bukti
+                    </a>
 
-                  {request.office_address && (
-                    <small>
-                      Alamat kantor: {request.office_address}
-                    </small>
-                  )}
+                    {isPending && (
+                      <>
+                        <button
+                          type="button"
+                          className="admin-staff-request-action approve"
+                          onClick={() =>
+                            decide(request.request_id, 'approved')
+                          }
+                          disabled={actionBusy}
+                        >
+                          <CheckCircle2 size={14} />
+                          Setujui
+                        </button>
 
-                  <small>
-                    {request.village_name}, {request.district_name},{' '}
-                    {request.regency_name}
-                  </small>
-
-                  <span
-                    className={`status status-${getStatusClass(request.status)}`}
-                  >
-                    {getStatusLabel(request.status)}
-                  </span>
-                </div>
-
-                <div className="request-actions">
-                  <a
-                    href={imageUrl(request.proof_url)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-outline btn-small"
-                  >
-                    Lihat bukti
-                  </a>
-
-                  {request.status === 'pending' && (
-                    <>
-                      <button
-                        className="btn btn-primary btn-small"
-                        onClick={() =>
-                          decide(request.request_id, 'approved')
-                        }
-                      >
-                        Setujui
-                      </button>
-
-                      <button
-                        className="btn btn-danger btn-small"
-                        onClick={() =>
-                          decide(request.request_id, 'rejected')
-                        }
-                      >
-                        Tolak
-                      </button>
-                    </>
-                  )}
-                </div>
-              </div>
-            ))}
+                        <button
+                          type="button"
+                          className="admin-staff-request-action reject"
+                          onClick={() =>
+                            decide(request.request_id, 'rejected')
+                          }
+                          disabled={actionBusy}
+                        >
+                          <XCircle size={14} />
+                          Tolak
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         ) : (
           <div className="empty-state">
             <ShieldCheck />
             <b>Tidak ada data pengajuan</b>
             <span>
-              Belum ada pengajuan pada kategori status ini
+              {status === 'semua'
+                ? 'Belum ada pengajuan pengelola yang tersedia.'
+                : `Belum ada pengajuan dengan status ${getStatusLabel(status).toLowerCase()}.`}
             </span>
           </div>
         )}
       </div>
+
       <AdminActionModal
         open={Boolean(actionModal)}
         title={

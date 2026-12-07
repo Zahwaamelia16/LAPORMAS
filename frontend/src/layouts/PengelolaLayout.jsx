@@ -11,10 +11,12 @@ import {
   LogOut,
   MapPin,
   Menu,
+  UserRound,
   X,
 } from 'lucide-react';
 
 import { useAuth } from '../auth';
+import { imageUrl } from '../api';
 import '../styles/pengelola.css';
 import SiteFooter from '../components/SiteFooter';
 
@@ -61,6 +63,7 @@ export default function PengelolaLayout({ title, subtitle, children }) {
     'dashboard pengelola',
     'laporan masuk',
     'panduan',
+    'profil saya',
   ].includes(String(title || '').toLowerCase());
 
   return (
@@ -132,7 +135,14 @@ export default function PengelolaLayout({ title, subtitle, children }) {
                 aria-label="Menu profil pengelola"
               >
                 <span className="nav-profile-avatar manager-account-avatar">
-                  {userInitial}
+                  {user?.avatar_url ? (
+                    <img
+                      src={imageUrl(user.avatar_url)}
+                      alt=""
+                    />
+                  ) : (
+                    userInitial
+                  )}
                 </span>
 
                 <span className="nav-profile-name manager-profile-name">
@@ -150,6 +160,16 @@ export default function PengelolaLayout({ title, subtitle, children }) {
                       {user?.email || 'Akun Pengelola LAPORMAS'}
                     </span>
                   </div>
+
+                  <Link
+                    to="/pengelola/profil"
+                    className="manager-profile-menu-link"
+                    role="menuitem"
+                    onClick={() => setProfileOpen(false)}
+                  >
+                    <UserRound size={16} />
+                    Profil Saya
+                  </Link>
 
                   <button
                     type="button"

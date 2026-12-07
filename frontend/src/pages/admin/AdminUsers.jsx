@@ -1,10 +1,11 @@
 import CustomSelect from '../../components/CustomSelect';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Ban,
   Check,
+  CheckCircle2,
   Eye,
   Pencil,
   RotateCcw,
@@ -15,12 +16,13 @@ import {
 
 import { api, formatDate } from '../../api';
 import AdminLayout from '../../layouts/AdminLayout';
+import AdminActionModal from '../../components/AdminActionModal';
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [toast, setToast] = useState(null);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('semua');
   const [statusFilter, setStatusFilter] = useState('semua');
@@ -33,7 +35,45 @@ export default function AdminUsersPage() {
   });
   const [saving, setSaving] = useState(false);
   const [busyUserId, setBusyUserId] = useState(null);
+  const [statusAction, setStatusAction] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+
+  const toastTimerRef = useRef(null);
+
+  const dismissToast = () => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+
+    setToast(null);
+  };
+
+  const showToast = (type, message) => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+
+    const cleanMessage = String(message || '')
+      .trim()
+      .replace(/[.!?…]+$/, '');
+
+    setToast({ type, message: cleanMessage });
+
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, type === 'error' ? 5000 : 3500);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
 
   useEffect(() => {
     let cancelled = false;
@@ -115,7 +155,7 @@ export default function AdminUsersPage() {
 
     setModal({ type: 'edit', user });
     setError('');
-    setNotice('');
+    dismissToast();
   }
 
   function closeModal() {
@@ -128,7 +168,7 @@ export default function AdminUsersPage() {
 
     setSaving(true);
     setError('');
-    setNotice('');
+    dismissToast();
 
     try {
       const data = await api(`/admin/users/${modal.user.user_id}`, {
@@ -141,31 +181,38 @@ export default function AdminUsersPage() {
         },
       });
 
-      setNotice(data.message || 'Data pengguna berhasil diperbarui.');
+      showToast('success', data.message || 'Data pengguna berhasil diperbarui.');
       setModal(null);
       setReloadKey((value) => value + 1);
     } catch (err) {
-      setError(err.message || 'Gagal memperbarui data pengguna.');
+      showToast('error', err.message || 'Gagal memperbarui data pengguna.');
     } finally {
       setSaving(false);
     }
   }
 
-  async function handleToggleStatus(user) {
+  // Membuka modal konfirmasi perubahan status akun.
+  function handleToggleStatus(user) {
     const isCurrentlyActive = user.is_active !== false;
-    const nextStatus = !isCurrentlyActive;
 
-    const confirmation = window.confirm(
-      nextStatus
-        ? `Aktifkan kembali akun ${user.name}?`
-        : `Nonaktifkan akun ${user.name}? Pengguna tidak akan bisa login, tetapi riwayat datanya tetap tersimpan.`
-    );
+    setError('');
+    dismissToast();
 
-    if (!confirmation) return;
+    setStatusAction({
+      user,
+      nextStatus: !isCurrentlyActive,
+    });
+  }
+
+  // Menjalankan perubahan status setelah dikonfirmasi.
+  async function confirmToggleStatus() {
+    if (!statusAction) return;
+
+    const { user, nextStatus } = statusAction;
 
     setBusyUserId(user.user_id);
     setError('');
-    setNotice('');
+    dismissToast();
 
     try {
       const data = await api(
@@ -176,10 +223,19 @@ export default function AdminUsersPage() {
         }
       );
 
-      setNotice(data.message || 'Status akun berhasil diperbarui.');
+      setStatusAction(null);
+      showToast(
+        'success',
+        data.message ||
+        (nextStatus
+          ? 'Akun berhasil diaktifkan kembali.'
+          : 'Akun berhasil dinonaktifkan.')
+      );
+
       setReloadKey((value) => value + 1);
     } catch (err) {
-      setError(err.message || 'Gagal mengubah status akun.');
+      setStatusAction(null);
+      showToast('error', err.message || 'Gagal mengubah status akun.');
     } finally {
       setBusyUserId(null);
     }
@@ -197,16 +253,33 @@ export default function AdminUsersPage() {
         </div>
       )}
 
-      {notice && (
-        <div className="admin-user-notice" role="status">
-          <Check size={18} />
-          <span>{notice}</span>
+      {toast && (
+        <div
+          className={`admin-profile-toast ${
+            toast.type === 'error' ? 'is-error' : 'is-success'
+          }`}
+          role={toast.type === 'error' ? 'alert' : 'status'}
+          aria-live="polite"
+        >
+          <span className="admin-profile-toast-icon">
+            {toast.type === 'error' ? (
+              <AlertTriangle size={21} />
+            ) : (
+              <CheckCircle2 size={21} />
+            )}
+          </span>
+
+          <span className="admin-profile-toast-copy">
+            <b>{toast.type === 'error' ? 'Gagal!' : 'Berhasil!'}</b>
+            <small>{toast.message}</small>
+          </span>
+
           <button
             type="button"
-            onClick={() => setNotice('')}
-            aria-label="Tutup pemberitahuan"
+            aria-label="Tutup notifikasi"
+            onClick={dismissToast}
           >
-            <X size={16} />
+            <X size={15} />
           </button>
         </div>
       )}
@@ -318,46 +391,46 @@ export default function AdminUsersPage() {
                       <td>{formatDate(user.created_at)}</td>
 
                       <td>
-                        <div className="admin-user-actions">
+                        <div className="admin-report-actions">
                           <button
                             type="button"
-                            className="admin-user-action view"
+                            className="admin-report-action detail"
                             onClick={() => openDetail(user)}
-                            title="Lihat detail"
-                            aria-label={`Lihat detail ${user.name}`}
+                            title="Lihat detail pengguna"
                           >
-                            <Eye size={16} />
+                            <Eye size={14} />
+                            Detail
                           </button>
 
                           <button
                             type="button"
-                            className="admin-user-action edit"
+                            className="admin-report-action edit"
                             onClick={() => openEdit(user)}
                             title="Edit pengguna"
-                            aria-label={`Edit ${user.name}`}
                           >
-                            <Pencil size={16} />
+                            <Pencil size={14} />
+                            Edit
                           </button>
 
                           <button
                             type="button"
-                            className={`admin-user-action ${
+                            className={`admin-report-action ${
                               isActive ? 'deactivate' : 'activate'
                             }`}
                             onClick={() => handleToggleStatus(user)}
                             disabled={busyUserId === user.user_id}
-                            title={isActive ? 'Nonaktifkan akun' : 'Aktifkan akun'}
-                            aria-label={
+                            title={
                               isActive
-                                ? `Nonaktifkan ${user.name}`
-                                : `Aktifkan ${user.name}`
+                                ? 'Nonaktifkan akun'
+                                : 'Aktifkan akun'
                             }
                           >
                             {isActive ? (
-                              <Ban size={16} />
+                              <Ban size={14} />
                             ) : (
-                              <RotateCcw size={16} />
+                              <RotateCcw size={14} />
                             )}
+                            {isActive ? 'Nonaktifkan' : 'Aktifkan'}
                           </button>
                         </div>
                       </td>
@@ -583,6 +656,39 @@ export default function AdminUsersPage() {
           </div>
         </div>
       )}
+      {/* MODAL KONFIRMASI STATUS AKUN */}
+      <AdminActionModal
+        open={Boolean(statusAction)}
+        title={
+          statusAction?.nextStatus
+            ? 'Aktifkan kembali akun?'
+            : 'Nonaktifkan akun pengguna?'
+        }
+        description={
+          statusAction?.nextStatus
+            ? `Akun ${statusAction?.user?.name || 'pengguna'} akan dapat login dan menggunakan LAPORMAS kembali.`
+            : `Akun ${statusAction?.user?.name || 'pengguna'} tidak akan bisa login, tetapi riwayat laporan dan datanya tetap tersimpan.`
+        }
+        tone={statusAction?.nextStatus ? 'success' : 'danger'}
+        confirmLabel={
+          statusAction?.nextStatus
+            ? 'Aktifkan akun'
+            : 'Nonaktifkan akun'
+        }
+        cancelLabel="Batal"
+        onConfirm={confirmToggleStatus}
+        onClose={() => {
+          if (busyUserId === null) {
+            setStatusAction(null);
+          }
+        }}
+        loading={
+          Boolean(
+            statusAction &&
+            busyUserId === statusAction.user.user_id
+          )
+        }
+      />
     </AdminLayout>
   );
 }
