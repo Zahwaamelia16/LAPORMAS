@@ -1,8 +1,8 @@
 import { demoApi } from './demoApi';
 
 export const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
-export const UPLOAD_URL = import.meta.env.VITE_UPLOAD_URL || 'http://localhost:4000';
+const API_URL = import.meta.env.VITE_API_URL || '/api';
+export const UPLOAD_URL = import.meta.env.VITE_UPLOAD_URL || '';
 
 export async function api(path, options = {}) {
   if (IS_DEMO_MODE) return demoApi(path, options);
