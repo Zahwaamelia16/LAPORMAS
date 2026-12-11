@@ -1,11 +1,10 @@
+import { useToast } from '../../components/ToastProvider';
 
 import CustomSelect from '../../components/CustomSelect';
 
 import { useEffect, useRef, useState } from 'react';
 import {
-  AlertTriangle,
   Camera,
-  CheckCircle2,
   KeyRound,
   MapPin,
   Pencil,
@@ -40,21 +39,9 @@ function normalizeUser(user) {
   };
 }
 
-function Message({ message }) {
-  if (!message) return null;
-
-  const Icon =
-    message.type === 'success' ? CheckCircle2 : AlertTriangle;
-
-  return (
-    <div className={`notice ${message.type}`} role="status">
-      <Icon size={17} />
-      <span>{message.text}</span>
-    </div>
-  );
-}
 
 export default function ProfilePageModule() {
+  const { showToast } = useToast();
   const { user, setUser } = useAuth();
 
   const avatarInputRef = useRef(null);
@@ -65,16 +52,10 @@ export default function ProfilePageModule() {
 
   const [form, setForm] = useState(() => profileFormFrom(user));
   const [saving, setSaving] = useState(false);
-  const [profileMessage, setProfileMessage] = useState(null);
-
   const [avatarPreview, setAvatarPreview] = useState('');
   const [avatarUploading, setAvatarUploading] = useState(false);
-  const [avatarMessage, setAvatarMessage] = useState(null);
-
   const [passwordForm, setPasswordForm] = useState(emptyPasswordForm);
   const [changingPassword, setChangingPassword] = useState(false);
-  const [passwordMessage, setPasswordMessage] = useState(null);
-
   const initial =
     user?.name?.trim()?.charAt(0)?.toUpperCase() || 'W';
 
@@ -160,8 +141,6 @@ export default function ProfilePageModule() {
 
     setProfileModalOpen(false);
     setPasswordModalOpen(false);
-    setProfileMessage(null);
-    setPasswordMessage(null);
   };
 
   const updateField = (key, value) => {
@@ -174,20 +153,14 @@ export default function ProfilePageModule() {
   // Membuka modal edit profil.
   const startEdit = () => {
     setForm(profileFormFrom(user));
-    setProfileMessage(null);
     setProfileModalOpen(true);
   };
 
   // Menyimpan perubahan data profil.
   const saveProfile = async (event) => {
     event.preventDefault();
-    setProfileMessage(null);
-
     if (!form.name.trim()) {
-      setProfileMessage({
-        type: 'error',
-        text: 'Nama lengkap wajib diisi.',
-      });
+      showToast('Nama lengkap wajib diisi.', 'error');
       return;
     }
 
@@ -209,15 +182,9 @@ export default function ProfilePageModule() {
       setUser(normalizeUser(data.user));
       setProfileModalOpen(false);
 
-      setProfileMessage({
-        type: 'success',
-        text: data.message || 'Profil berhasil diperbarui.',
-      });
+      showToast(data.message || 'Profil berhasil diperbarui.', 'success');
     } catch (error) {
-      setProfileMessage({
-        type: 'error',
-        text: error.message,
-      });
+      showToast(error.message, 'error');
     } finally {
       setSaving(false);
     }
@@ -238,25 +205,18 @@ export default function ProfilePageModule() {
     ];
 
     if (!allowedTypes.includes(file.type)) {
-      setAvatarMessage({
-        type: 'error',
-        text: 'Foto harus berformat JPG, PNG, atau WEBP.',
-      });
+      showToast('Foto harus berformat JPG, PNG, atau WEBP.', 'error');
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setAvatarMessage({
-        type: 'error',
-        text: 'Ukuran foto maksimal 5 MB.',
-      });
+      showToast('Ukuran foto maksimal 5 MB.', 'error');
       return;
     }
 
     const previewUrl = URL.createObjectURL(file);
 
     setAvatarPreview(previewUrl);
-    setAvatarMessage(null);
     setAvatarUploading(true);
 
     try {
@@ -270,15 +230,9 @@ export default function ProfilePageModule() {
 
       setUser(normalizeUser(data.user));
 
-      setAvatarMessage({
-        type: 'success',
-        text: data.message || 'Foto profil berhasil diperbarui.',
-      });
+      showToast(data.message || 'Foto profil berhasil diperbarui.', 'success');
     } catch (error) {
-      setAvatarMessage({
-        type: 'error',
-        text: error.message,
-      });
+      showToast(error.message, 'error');
     } finally {
       setAvatarPreview('');
       setAvatarUploading(false);
@@ -288,28 +242,19 @@ export default function ProfilePageModule() {
   // Membuka modal ganti kata sandi.
   const openPasswordModal = () => {
     setPasswordForm(emptyPasswordForm);
-    setPasswordMessage(null);
     setPasswordModalOpen(true);
   };
 
   // Menyimpan kata sandi baru.
   const savePassword = async (event) => {
     event.preventDefault();
-    setPasswordMessage(null);
-
     if (!passwordForm.current_password) {
-      setPasswordMessage({
-        type: 'error',
-        text: 'Masukkan kata sandi lama.',
-      });
+      showToast('Masukkan kata sandi lama.', 'error');
       return;
     }
 
     if (passwordForm.new_password.length < 8) {
-      setPasswordMessage({
-        type: 'error',
-        text: 'Kata sandi baru minimal 8 karakter.',
-      });
+      showToast('Kata sandi baru minimal 8 karakter.', 'error');
       return;
     }
 
@@ -317,10 +262,7 @@ export default function ProfilePageModule() {
       passwordForm.new_password !==
       passwordForm.confirm_password
     ) {
-      setPasswordMessage({
-        type: 'error',
-        text: 'Konfirmasi kata sandi baru belum sama.',
-      });
+      showToast('Konfirmasi kata sandi baru belum sama.', 'error');
       return;
     }
 
@@ -337,15 +279,9 @@ export default function ProfilePageModule() {
 
       setPasswordForm(emptyPasswordForm);
 
-      setPasswordMessage({
-        type: 'success',
-        text: data.message || 'Kata sandi berhasil diganti.',
-      });
+      showToast(data.message || 'Kata sandi berhasil diganti.', 'success');
     } catch (error) {
-      setPasswordMessage({
-        type: 'error',
-        text: error.message,
-      });
+      showToast(error.message, 'error');
     } finally {
       setChangingPassword(false);
     }
@@ -396,9 +332,6 @@ export default function ProfilePageModule() {
       }
     >
       <div className="profile-page">
-
-        <Message message={avatarMessage} />
-
         {/* INFORMASI AKUN */}
         <section className="profile-card profile-information-card">
 
@@ -422,9 +355,6 @@ export default function ProfilePageModule() {
               Ubah Profil
             </button>
           </div>
-
-          <Message message={profileMessage} />
-
           <div className="profile-grid">
             <div>
               <span>Nama lengkap</span>
@@ -542,9 +472,6 @@ export default function ProfilePageModule() {
                 <X size={19} />
               </button>
             </div>
-
-            <Message message={profileMessage} />
-
             <form
               className="form-stack profile-modal-form"
               onSubmit={saveProfile}
@@ -681,9 +608,6 @@ export default function ProfilePageModule() {
                 <X size={19} />
               </button>
             </div>
-
-            <Message message={passwordMessage} />
-
             <form
               className="form-stack profile-modal-form"
               onSubmit={savePassword}

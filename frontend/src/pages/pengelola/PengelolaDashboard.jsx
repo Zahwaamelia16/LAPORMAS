@@ -1,3 +1,4 @@
+import { useToast } from '../../components/ToastProvider';
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -59,6 +60,7 @@ function getActivityText(activity) {
 }
 
 export default function StaffDashboardPage() {
+  const { showToast } = useToast();
   const { user } = useAuth();
 
   const [reports, setReports] = useState([]);

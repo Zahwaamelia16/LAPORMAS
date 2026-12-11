@@ -1,3 +1,4 @@
+import { useToast } from '../../components/ToastProvider';
 import CustomSelect from '../../components/CustomSelect';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -274,6 +275,7 @@ function ManagerReportCard({ report }) {
 
 // Halaman Laporan Masuk Pengelola
 export default function StaffReportsPage() {
+  const { showToast } = useToast();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

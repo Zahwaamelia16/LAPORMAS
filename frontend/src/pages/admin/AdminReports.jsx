@@ -1,3 +1,4 @@
+import { useToast } from '../../components/ToastProvider';
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -105,6 +106,7 @@ function AdminReportsTable({
 
 // Halaman Semua Laporan Admin
 export default function AdminReportsPage() {
+  const { showToast } = useToast();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

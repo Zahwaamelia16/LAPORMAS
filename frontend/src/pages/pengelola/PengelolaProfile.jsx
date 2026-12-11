@@ -1,13 +1,12 @@
+import { useToast } from '../../components/ToastProvider';
+
 import { useEffect, useRef, useState } from 'react';
 import {
-  AlertTriangle,
   Camera,
-  CheckCircle2,
   KeyRound,
   MapPin,
   Pencil,
   ShieldCheck,
-  UserRound,
   X,
 } from 'lucide-react';
 
@@ -29,21 +28,8 @@ function profileFormFrom(user) {
   };
 }
 
-function ProfileMessage({ message }) {
-  if (!message) return null;
-
-  const Icon =
-    message.type === 'success' ? CheckCircle2 : AlertTriangle;
-
-  return (
-    <div className={`notice ${message.type}`} role="status">
-      <Icon size={17} />
-      <span>{message.text}</span>
-    </div>
-  );
-}
-
 export default function PengelolaProfilePage() {
+  const { showToast } = useToast();
   const { user, setUser } = useAuth();
   const avatarInputRef = useRef(null);
 
@@ -54,9 +40,6 @@ export default function PengelolaProfilePage() {
   const [saving, setSaving] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
 
-  const [profileMessage, setProfileMessage] = useState(null);
-  const [avatarMessage, setAvatarMessage] = useState(null);
-  const [passwordMessage, setPasswordMessage] = useState(null);
 
   const [avatarPreview, setAvatarPreview] = useState('');
   const [avatarUploading, setAvatarUploading] = useState(false);
@@ -69,6 +52,8 @@ export default function PengelolaProfilePage() {
   const avatarSrc =
     avatarPreview ||
     (user?.avatar_url ? imageUrl(user.avatar_url) : '');
+
+
 
   const organization =
     user?.unit_name || user?.agency || '-';
@@ -91,10 +76,10 @@ export default function PengelolaProfilePage() {
       })
       .catch((error) => {
         if (active) {
-          setProfileMessage({
-            type: 'error',
-            text: error.message || 'Gagal memuat profil pengelola.',
-          });
+          showToast(
+            error.message || 'Gagal memuat profil pengelola.',
+            'error'
+          );
         }
       });
 
@@ -131,8 +116,6 @@ export default function PengelolaProfilePage() {
       ) {
         setProfileModalOpen(false);
         setPasswordModalOpen(false);
-        setProfileMessage(null);
-        setPasswordMessage(null);
       }
     };
 
@@ -157,8 +140,6 @@ export default function PengelolaProfilePage() {
 
     setProfileModalOpen(false);
     setPasswordModalOpen(false);
-    setProfileMessage(null);
-    setPasswordMessage(null);
   };
 
   const updateField = (key, value) => {
@@ -170,20 +151,15 @@ export default function PengelolaProfilePage() {
 
   const startEdit = () => {
     setForm(profileFormFrom(user));
-    setProfileMessage(null);
     setProfileModalOpen(true);
   };
 
   // Memperbarui nama dan nomor telepon.
   const saveProfile = async (event) => {
     event.preventDefault();
-    setProfileMessage(null);
 
     if (!form.name.trim()) {
-      setProfileMessage({
-        type: 'error',
-        text: 'Nama lengkap wajib diisi.',
-      });
+      showToast('Nama lengkap wajib diisi.', 'error');
       return;
     }
 
@@ -201,15 +177,15 @@ export default function PengelolaProfilePage() {
       setUser(data.user);
       setProfileModalOpen(false);
 
-      setProfileMessage({
-        type: 'success',
-        text: data.message || 'Profil berhasil diperbarui.',
-      });
+      showToast(
+        data.message || 'Profil berhasil diperbarui.',
+        'success'
+      );
     } catch (error) {
-      setProfileMessage({
-        type: 'error',
-        text: error.message || 'Gagal memperbarui profil.',
-      });
+      showToast(
+        error.message || 'Gagal memperbarui profil.',
+        'error'
+      );
     } finally {
       setSaving(false);
     }
@@ -229,23 +205,22 @@ export default function PengelolaProfilePage() {
     ];
 
     if (!allowedTypes.includes(file.type)) {
-      setAvatarMessage({
-        type: 'error',
-        text: 'Foto harus berformat JPG, PNG, atau WEBP.',
-      });
+      showToast(
+        'Foto harus berformat JPG, PNG, atau WEBP.',
+        'error'
+      );
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setAvatarMessage({
-        type: 'error',
-        text: 'Ukuran foto maksimal 5 MB.',
-      });
+      showToast(
+        'Ukuran foto maksimal 5 MB.',
+        'error'
+      );
       return;
     }
 
     setAvatarPreview(URL.createObjectURL(file));
-    setAvatarMessage(null);
     setAvatarUploading(true);
 
     try {
@@ -259,15 +234,15 @@ export default function PengelolaProfilePage() {
 
       setUser(data.user);
 
-      setAvatarMessage({
-        type: 'success',
-        text: data.message || 'Foto profil berhasil diperbarui.',
-      });
+      showToast(
+        data.message || 'Foto profil berhasil diperbarui.',
+        'success'
+      );
     } catch (error) {
-      setAvatarMessage({
-        type: 'error',
-        text: error.message || 'Gagal mengunggah foto profil.',
-      });
+      showToast(
+        error.message || 'Gagal mengunggah foto profil.',
+        'error'
+      );
     } finally {
       setAvatarPreview('');
       setAvatarUploading(false);
@@ -276,28 +251,23 @@ export default function PengelolaProfilePage() {
 
   const openPasswordModal = () => {
     setPasswordForm(emptyPasswordForm);
-    setPasswordMessage(null);
     setPasswordModalOpen(true);
   };
 
   // Mengganti kata sandi akun.
   const savePassword = async (event) => {
     event.preventDefault();
-    setPasswordMessage(null);
 
     if (!passwordForm.current_password) {
-      setPasswordMessage({
-        type: 'error',
-        text: 'Masukkan kata sandi lama.',
-      });
+      showToast('Masukkan kata sandi lama.', 'error');
       return;
     }
 
     if (passwordForm.new_password.length < 8) {
-      setPasswordMessage({
-        type: 'error',
-        text: 'Kata sandi baru minimal 8 karakter.',
-      });
+      showToast(
+        'Kata sandi baru minimal 8 karakter.',
+        'error'
+      );
       return;
     }
 
@@ -305,10 +275,10 @@ export default function PengelolaProfilePage() {
       passwordForm.new_password !==
       passwordForm.confirm_password
     ) {
-      setPasswordMessage({
-        type: 'error',
-        text: 'Konfirmasi kata sandi baru belum sama.',
-      });
+      showToast(
+        'Konfirmasi kata sandi baru belum sama.',
+        'error'
+      );
       return;
     }
 
@@ -326,15 +296,15 @@ export default function PengelolaProfilePage() {
       setPasswordForm(emptyPasswordForm);
       setPasswordModalOpen(false);
 
-      setProfileMessage({
-        type: 'success',
-        text: data.message || 'Kata sandi berhasil diganti.',
-      });
+      showToast(
+        data.message || 'Kata sandi berhasil diganti.',
+        'success'
+      );
     } catch (error) {
-      setPasswordMessage({
-        type: 'error',
-        text: error.message || 'Gagal mengganti kata sandi.',
-      });
+      showToast(
+        error.message || 'Gagal mengganti kata sandi.',
+        'error'
+      );
     } finally {
       setChangingPassword(false);
     }
@@ -345,6 +315,7 @@ export default function PengelolaProfilePage() {
       title="Profil Saya"
       subtitle="Kelola informasi dan identitas akun pengelola LAPORMAS"
     >
+
       <main className="manager-profile-page">
 
         {/* HERO PROFIL */}
@@ -402,8 +373,6 @@ export default function PengelolaProfilePage() {
         {/* INFORMASI PROFIL */}
         <div className="profile-page manager-profile-content">
 
-          <ProfileMessage message={avatarMessage} />
-
           <section className="profile-card profile-information-card">
             <div className="profile-card-heading">
               <div>
@@ -425,8 +394,6 @@ export default function PengelolaProfilePage() {
                 Ubah Profil
               </button>
             </div>
-
-            <ProfileMessage message={profileMessage} />
 
             <div className="profile-grid">
               <div>
@@ -547,8 +514,6 @@ export default function PengelolaProfilePage() {
               </button>
             </div>
 
-            <ProfileMessage message={profileMessage} />
-
             <form
               className="form-stack profile-modal-form"
               onSubmit={saveProfile}
@@ -657,8 +622,6 @@ export default function PengelolaProfilePage() {
                 <X size={19} />
               </button>
             </div>
-
-            <ProfileMessage message={passwordMessage} />
 
             <form
               className="form-stack profile-modal-form"

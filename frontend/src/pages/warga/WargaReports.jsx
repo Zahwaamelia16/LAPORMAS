@@ -1,10 +1,10 @@
+import { useToast } from '../../components/ToastProvider';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import {
   Plus,
   ClipboardList,
-  AlertTriangle,
   FilePlus2,
 } from 'lucide-react';
 
@@ -91,17 +91,16 @@ function MyReportsTable({ reports = [] }) {
 
 // Halaman riwayat laporan warga
 export default function CitizenReportsPage() {
+  const { showToast } = useToast();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
   useEffect(() => {
     api('/reports/mine')
       .then((data) => {
         setReports(data.reports || []);
       })
       .catch((err) => {
-        setError(err.message || 'Gagal memuat riwayat laporan.');
+        showToast(err.message || 'Gagal memuat riwayat laporan.', 'error');
       })
       .finally(() => {
         setLoading(false);
@@ -131,18 +130,11 @@ export default function CitizenReportsPage() {
           </Link>
         </div>
 
-        {error && (
-          <div className="notice error" role="alert">
-            <AlertTriangle size={18} />
-            <span>{error}</span>
-          </div>
-        )}
-
         {loading ? (
           <div className="screen-loading">
             Memuat riwayat laporan...
           </div>
-        ) : error ? null : (
+        ) : (
           <MyReportsTable reports={reports} />
         )}
       </div>

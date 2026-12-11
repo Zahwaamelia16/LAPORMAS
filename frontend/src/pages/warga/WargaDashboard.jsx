@@ -340,7 +340,7 @@ export default function CitizenDashboardPage() {
   const filteredReports = useMemo(() => {
     const keyword = searchQuery.trim().toLowerCase();
 
-    return reports.filter((report) => {
+    const result = reports.filter((report) => {
       const matchesStatus =
         activeStatus === 'Semua' ||
         normalizeStatus(report.status_name) === normalizeStatus(activeStatus);
@@ -360,6 +360,22 @@ export default function CitizenDashboardPage() {
         );
 
       return matchesStatus && matchesCategory && matchesSearch;
+    });
+
+    return result.sort((a, b) => {
+      const aCompleted = normalizeStatus(a.status_name) === 'selesai';
+      const bCompleted = normalizeStatus(b.status_name) === 'selesai';
+
+      // Laporan selesai selalu ditempatkan paling bawah.
+      if (aCompleted !== bCompleted) {
+        return aCompleted ? 1 : -1;
+      }
+
+      // Laporan terbaru ditampilkan lebih dahulu.
+      const difference =
+        new Date(b.created_at) - new Date(a.created_at);
+
+      return difference || Number(b.report_id) - Number(a.report_id);
     });
   }, [reports, activeStatus, categoryFilter, searchQuery]);
 

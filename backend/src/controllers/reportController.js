@@ -53,6 +53,48 @@ const BASE_SELECT = `
     JOIN areas a ON a.area_id = r.area_id
 `;
 
+
+// Query laporan khusus publik.
+// Tidak menyertakan identitas pelapor maupun koordinat GPS.
+const PUBLIC_REPORT_SELECT = `
+    SELECT
+        r.report_id,
+        'LPM-' || LPAD(r.report_id::text, 5, '0') AS report_code,
+        r.category_id,
+        c.category_name,
+        r.status_id,
+        s.status_name,
+        r.area_id,
+        a.village_name,
+        a.district_name,
+        a.regency_name,
+        r.title,
+        r.description,
+        r.location,
+        r.latitude,
+        r.longitude,
+        r.created_at,
+        COALESCE(
+            (
+                SELECT json_agg(
+                    json_build_object(
+                        'image_id', ri.image_id,
+                        'image_url', ri.image_url,
+                        'uploaded_at', ri.uploaded_at
+                    )
+                    ORDER BY ri.uploaded_at
+                )
+                FROM report_images ri
+                WHERE ri.report_id = r.report_id
+            ),
+            '[]'::json
+        ) AS images
+    FROM reports r
+    JOIN report_categories c ON c.category_id = r.category_id
+    JOIN report_statuses s ON s.status_id = r.status_id
+    JOIN areas a ON a.area_id = r.area_id
+`;
+
 // Validasi ID
 function parseId(value) {
     const id = Number(value);
@@ -207,6 +249,167 @@ async function getAllReports(req, res) {
     }
 }
 
+
+// GET /api/reports/public
+// Mengambil daftar laporan dengan data yang aman untuk publik.
+async function getPublicReports(req, res) {
+    try {
+        const {
+            regency,
+            district,
+            village,
+            category,
+            status,
+            search,
+        } = req.query;
+
+        const conditions = [];
+        const values = [];
+
+        if (regency && regency.trim()) {
+            values.push(regency.trim());
+            conditions.push(`LOWER(a.regency_name) = LOWER($${values.length})`);
+        }
+
+        if (district && district.trim()) {
+            values.push(district.trim());
+            conditions.push(`LOWER(a.district_name) = LOWER($${values.length})`);
+        }
+
+        if (village && village.trim()) {
+            values.push(village.trim());
+            conditions.push(`LOWER(a.village_name) = LOWER($${values.length})`);
+        }
+
+        if (category) {
+            const categoryId = parseId(category);
+
+            if (!categoryId) {
+                return res.status(400).json({
+                    message: 'ID kategori tidak valid.',
+                });
+            }
+
+            values.push(categoryId);
+            conditions.push(`r.category_id = $${values.length}`);
+        }
+
+        if (status) {
+            const statusId = parseId(status);
+
+            if (!statusId) {
+                return res.status(400).json({
+                    message: 'ID status tidak valid.',
+                });
+            }
+
+            values.push(statusId);
+            conditions.push(`r.status_id = $${values.length}`);
+        }
+
+        if (search && search.trim()) {
+            values.push(`%${search.trim()}%`);
+
+            conditions.push(`
+                (
+                    r.title ILIKE $${values.length}
+                    OR r.location ILIKE $${values.length}
+                    OR CAST(r.report_id AS TEXT) ILIKE $${values.length}
+                )
+            `);
+        }
+
+        const whereClause = conditions.length
+            ? `WHERE ${conditions.join(' AND ')}`
+            : '';
+
+        const result = await pool.query(
+            `${PUBLIC_REPORT_SELECT}
+             ${whereClause}
+             ORDER BY r.created_at DESC`,
+            values
+        );
+
+        return res.status(200).json({
+            message: 'Berhasil mengambil data laporan publik.',
+            total: result.rows.length,
+            reports: result.rows,
+        });
+    } catch (error) {
+        handleDbError(res, error);
+    }
+}
+
+// GET /api/reports/public/:id
+// Detail laporan publik tanpa identitas pelapor, koordinat presisi,
+// atau isi catatan internal pengelola.
+async function getPublicReportById(req, res) {
+    const id = parseId(req.params.id);
+
+    if (!id) {
+        return res.status(400).json({
+            message: 'ID laporan harus berupa angka positif.',
+        });
+    }
+
+    try {
+        const result = await pool.query(
+            `${PUBLIC_REPORT_SELECT} WHERE r.report_id = $1`,
+            [id]
+        );
+
+        if (!result.rows.length) {
+            return res.status(404).json({
+                message: 'Laporan publik tidak ditemukan.',
+            });
+        }
+
+        const updates = await pool.query(`
+            SELECT
+                old_s.status_name AS old_status,
+                new_s.status_name AS new_status,
+                (
+                    NULLIF(BTRIM(ru.notes), '') IS NOT NULL
+                ) AS has_note,
+                COALESCE(
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'image_id', rui.image_id,
+                                'image_url', rui.image_url,
+                                'uploaded_at', rui.uploaded_at
+                            )
+                            ORDER BY rui.uploaded_at
+                        )
+                        FROM report_update_images rui
+                        WHERE rui.update_id = ru.update_id
+                    ),
+                    '[]'::json
+                ) AS after_images,
+                ru.updated_at
+            FROM report_updates ru
+            LEFT JOIN report_statuses old_s
+                ON old_s.status_id = ru.old_status_id
+            JOIN report_statuses new_s
+                ON new_s.status_id = ru.new_status_id
+            WHERE ru.report_id = $1
+            ORDER BY ru.updated_at DESC, ru.update_id DESC
+        `, [id]);
+
+        const report = {
+            ...result.rows[0],
+            updates: updates.rows,
+        };
+
+        return res.status(200).json({
+            message: 'Berhasil mengambil detail laporan publik.',
+            report,
+        });
+    } catch (error) {
+        handleDbError(res, error);
+    }
+}
+
 // GET /api/reports/:id
 // Mengambil detail laporan
 async function getReportById(req, res) {
@@ -236,6 +439,21 @@ async function getReportById(req, res) {
                 old_s.status_name AS old_status,
                 new_s.status_name AS new_status,
                 ru.notes,
+                COALESCE(
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'image_id', rui.image_id,
+                                'image_url', rui.image_url,
+                                'uploaded_at', rui.uploaded_at
+                            )
+                            ORDER BY rui.uploaded_at
+                        )
+                        FROM report_update_images rui
+                        WHERE rui.update_id = ru.update_id
+                    ),
+                    '[]'::json
+                ) AS after_images,
                 ru.updated_at
             FROM report_updates ru
             LEFT JOIN report_statuses old_s ON old_s.status_id = ru.old_status_id
@@ -553,6 +771,8 @@ async function uploadReportImages(req, res) {
 // Ekspor seluruh fungsi controller
 module.exports = {
     getAllReports,
+    getPublicReports,
+    getPublicReportById,
     getReportById,
     getReportsByTitle,
     createReport,

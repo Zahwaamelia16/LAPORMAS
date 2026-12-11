@@ -1,16 +1,18 @@
+import { useToast } from '../../components/ToastProvider';
 
 import CustomSelect from '../../components/CustomSelect';
 
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
-  AlertTriangle,
   ArrowLeft,
   CalendarDays,
   CheckCircle2,
   FileImage,
   FileText,
+  ImagePlus,
   MapPin,
+  X,
   Tag,
   UserRound,
 } from 'lucide-react';
@@ -28,6 +30,7 @@ const DEFAULT_STATUS_OPTIONS = [
 ];
 
 export default function StaffReportDetailPage({ admin = false }) {
+  const { showToast } = useToast();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -37,8 +40,8 @@ export default function StaffReportDetailPage({ admin = false }) {
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   const [notes, setNotes] = useState('');
+  const [afterPhotos, setAfterPhotos] = useState([]);
   const [busy, setBusy] = useState(false);
-  const [success, setSuccess] = useState('');
   const [statusOptions, setStatusOptions] = useState(
     DEFAULT_STATUS_OPTIONS
   );
@@ -54,6 +57,20 @@ export default function StaffReportDetailPage({ admin = false }) {
   const reportUpdates = Array.isArray(report?.updates)
     ? report.updates
     : [];
+
+  // Foto sesudah yang sudah tersimpan pada riwayat laporan.
+  const existingAfterImages = reportUpdates.flatMap((item) =>
+    Array.isArray(item.after_images) ? item.after_images : []
+  );
+
+  const isCompleting = String(status || '').toLowerCase() === 'selesai';
+
+  // Menentukan status saat ini dan tahap berikutnya.
+  const currentReportStatusIndex = statusOptions.findIndex(
+    (item) =>
+      item.toLowerCase() ===
+      String(report?.status_name || '').toLowerCase()
+  );
 
   const reportLocation =
     report?.location ||
@@ -94,7 +111,10 @@ export default function StaffReportDetailPage({ admin = false }) {
           });
         }
       })
-      .catch((err) => setError(err.message));
+      .catch((err) => {
+        setError(err.message || 'Gagal memuat laporan.');
+        showToast(err.message || 'Gagal memuat laporan.', 'error');
+      });
 
   useEffect(() => {
     load();
@@ -130,24 +150,43 @@ export default function StaffReportDetailPage({ admin = false }) {
   // Menyimpan pembaruan penanganan.
   const save = async () => {
     if (!notes.trim()) {
-      setError(
-        'Catatan penanganan wajib diisi sebelum menyimpan pembaruan.'
-      );
-      setSuccess('');
+      showToast('Catatan penanganan wajib diisi sebelum menyimpan pembaruan.', 'error');
+
+      return;
+    }
+
+    const firstCompletion =
+      isCompleting &&
+      String(report?.status_name || '').toLowerCase() !== 'selesai';
+
+    if (
+      firstCompletion &&
+      existingAfterImages.length === 0 &&
+      afterPhotos.length === 0
+    ) {
+      showToast('Unggah minimal satu foto hasil penanganan sebelum menyelesaikan laporan.', 'error');
+
       return;
     }
 
     setBusy(true);
-    setError('');
-    setSuccess('');
+
+
 
     try {
+      const formData = new FormData();
+      formData.append('status_name', status);
+      formData.append('notes', notes);
+
+      if (isCompleting) {
+        afterPhotos.forEach((file) => {
+          formData.append('after_photos', file);
+        });
+      }
+
       const data = await api(`/reports/${id}/status`, {
         method: 'PATCH',
-        body: {
-          status_name: status,
-          notes,
-        },
+        body: formData,
       });
 
       if (data?.report) {
@@ -158,12 +197,11 @@ export default function StaffReportDetailPage({ admin = false }) {
       }
 
       setNotes('');
-      setSuccess(
-        data?.message || 'Status laporan berhasil diperbarui.'
-      );
+      setAfterPhotos([]);
+      showToast(data?.message || 'Status laporan berhasil diperbarui.', 'success');
 
     } catch (err) {
-      setError(err.message);
+      showToast(err.message, 'error');
 
     } finally {
       setBusy(false);
@@ -194,13 +232,6 @@ export default function StaffReportDetailPage({ admin = false }) {
             <ArrowLeft size={15} aria-hidden="true" />
             Kembali ke daftar laporan
           </button>
-
-          {error && (
-            <div className="notice error" role="alert">
-              <AlertTriangle size={18} />
-              <span>{error}</span>
-            </div>
-          )}
 
           {!report ? (
             <div className="screen-loading">
@@ -278,7 +309,15 @@ export default function StaffReportDetailPage({ admin = false }) {
                     <div className="timeline-item" key={item.update_id || index}>
                       <span className="timeline-dot" />
                       <div>
-                        <b>{item.new_status}</b>
+                        <b>
+                              {item.old_status &&
+                              String(item.old_status).trim().toLowerCase() ===
+                                String(item.new_status).trim().toLowerCase()
+                                ? item.notes
+                                  ? 'Catatan perkembangan'
+                                  : 'Dokumentasi tambahan'
+                                : item.new_status}
+                            </b>
                         <small>
                           {formatDate(item.updated_at)}
                           {item.updated_by_name
@@ -330,12 +369,7 @@ export default function StaffReportDetailPage({ admin = false }) {
           </div>
 
           {!report ? (
-            error ? (
-              <div className="manager-detail-notice error" role="alert">
-                <AlertTriangle size={17} />
-                <span>{error}</span>
-              </div>
-            ) : (
+            error ? null : (
               <div className="manager-detail-loading">
                 <span />
                 Memuat informasi laporan...
@@ -500,34 +534,40 @@ export default function StaffReportDetailPage({ admin = false }) {
                       </p>
                     </div>
                   </div>
-
-                  {success && (
-                    <div
-                      className="manager-detail-notice success"
-                      role="status"
-                    >
-                      <CheckCircle2 size={17} />
-                      <span>{success}</span>
-                    </div>
-                  )}
-                  {error && (
-                    <div className="manager-detail-notice error" role="alert">
-                      <AlertTriangle size={17} />
-                      <span>{error}</span>
-                    </div>
-                  )}
                   <label className="manager-detail-field">
                     Status terbaru
 
                     <CustomSelect
                       value={status}
-                      onChange={(e) => setStatus(e.target.value)}
+                      onChange={(e) => {
+                        const nextStatus = e.target.value;
+                        setStatus(nextStatus);
+
+                        if (String(nextStatus).toLowerCase() !== 'selesai') {
+                          setAfterPhotos([]);
+                        }
+                      }}
                     >
-                      {statusOptions.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
+                      {statusOptions.map((item, index) => {
+                        const isCurrentStatus =
+                          index === currentReportStatusIndex;
+
+                        const isNextStatus =
+                          currentReportStatusIndex >= 0 &&
+                          index === currentReportStatusIndex + 1;
+
+                        return (
+                          <option
+                            key={item}
+                            value={item}
+                            disabled={!isCurrentStatus && !isNextStatus}
+                          >
+                            {isCurrentStatus
+                              ? `${item} (catatan saja)`
+                              : item}
+                          </option>
+                        );
+                      })}
                     </CustomSelect>
                   </label>
 
@@ -546,6 +586,100 @@ export default function StaffReportDetailPage({ admin = false }) {
                       {notes.length}/1000 karakter
                     </span>
                   </label>
+
+                  {isCompleting && (
+                    <div className="manager-detail-photo-upload">
+                      <div className="manager-detail-photo-upload-heading">
+                        <b>Foto hasil penanganan</b>
+                        <small>
+                          Unggah dokumentasi kondisi setelah masalah ditangani.
+                        </small>
+                      </div>
+
+                      <label className="manager-detail-upload-box">
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          multiple
+                          disabled={busy}
+                          onChange={(event) => {
+                            const selected = Array.from(
+                              event.target.files || []
+                            );
+
+                            const allowedTypes = [
+                              'image/jpeg',
+                              'image/png',
+                              'image/webp',
+                            ];
+
+                            const valid = selected.filter(
+                              (file) =>
+                                allowedTypes.includes(file.type) &&
+                                file.size <= 5 * 1024 * 1024
+                            );
+
+                            if (valid.length !== selected.length) {
+                              showToast('Format foto harus JPG, PNG, atau WEBP dengan ukuran maksimal 5 MB per foto.', 'error');
+                            }
+
+                            if (afterPhotos.length + valid.length > 5) {
+                              showToast('Maksimal 5 foto hasil penanganan.', 'error');
+                            }
+
+                            if (
+                              valid.length === selected.length &&
+                              afterPhotos.length + valid.length <= 5
+                            ) {
+
+                            }
+
+                            setAfterPhotos((previous) =>
+                              [...previous, ...valid].slice(0, 5)
+                            );
+
+                            event.target.value = '';
+                          }}
+                        />
+                        <ImagePlus size={23} />
+                        <b>Pilih foto sesudah</b>
+                        <small>JPG, PNG, WEBP · Maksimal 5 foto</small>
+                      </label>
+
+                      {afterPhotos.length > 0 && (
+                        <div className="manager-detail-selected-photos">
+                          {afterPhotos.map((file, index) => (
+                            <div
+                              className="manager-detail-selected-photo"
+                              key={`${file.name}-${file.lastModified}-${index}`}
+                            >
+                              <FileImage size={15} />
+                              <span title={file.name}>{file.name}</span>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                aria-label={`Hapus ${file.name}`}
+                                onClick={() => {
+                                  setAfterPhotos((previous) =>
+                                    previous.filter((_, i) => i !== index)
+                                  );
+                                }}
+                              >
+                                <X size={14} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {existingAfterImages.length > 0 && (
+                        <small className="manager-detail-existing-photos">
+                          {existingAfterImages.length} foto hasil penanganan
+                          sudah tersimpan pada riwayat laporan.
+                        </small>
+                      )}
+                    </div>
+                  )}
 
                   <button
                     type="button"
@@ -605,7 +739,15 @@ export default function StaffReportDetailPage({ admin = false }) {
                           <span className="manager-detail-timeline-dot" />
 
                           <div className="manager-detail-timeline-content">
-                            <b>{item.new_status}</b>
+                            <b>
+                              {item.old_status &&
+                              String(item.old_status).trim().toLowerCase() ===
+                                String(item.new_status).trim().toLowerCase()
+                                ? item.notes
+                                  ? 'Catatan perkembangan'
+                                  : 'Dokumentasi tambahan'
+                                : item.new_status}
+                            </b>
 
                             <small>
                               {formatDate(item.updated_at)}

@@ -1,3 +1,4 @@
+import { useToast } from '../../components/ToastProvider';
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -42,6 +43,7 @@ function ProfileMessage({ message }) {
 }
 
 export default function AdminProfilePage() {
+  const { showToast } = useToast();
   const { user, setUser } = useAuth();
   const avatarInputRef = useRef(null);
 

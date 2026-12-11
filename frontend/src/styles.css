@@ -2324,8 +2324,8 @@ tbody tr:hover {background: #f8fbf8;}
   margin-bottom: 11px;
   place-items: center;
   border-radius: 50%;
-  background: #f3a51b;
-  color: #173b2a;
+  background: var(--green);
+  color: #ffffff;
   font-family: Manrope, sans-serif;
   font-size: 12px;
   font-weight: 800;
@@ -5553,11 +5553,7 @@ body select:focus-visible {
   color: #789783;
 }
 
-/* HILANGKAN LINK DETAIL YANG TIDAK ADA DI FIGMA */
-
-.public-report-detail {
-  display: none;
-}
+/* Tombol Lihat Detail pada kartu laporan publik */
 
 /* MUAT LEBIH BANYAK */
 
@@ -8558,5 +8554,165 @@ body select:focus-visible {
   .public-detail-layout {
     width: calc(100% - 32px);
     padding-top: 13px;
+  }
+}
+
+
+/* ==========================================
+   GALERI DOKUMENTASI SEBELUM DAN SESUDAH
+   ========================================== */
+
+.public-detail-photo-group {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #edf1ed;
+}
+
+.public-detail-photo-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 11px;
+}
+
+.public-detail-photo-group-heading h4 {
+  margin: 0;
+  color: #244b33;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.public-detail-photo-group-heading > span {
+  color: #87958b;
+  font-size: 9px;
+}
+
+.public-detail-photo-empty {
+  display: flex;
+  min-height: 95px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 7px;
+  border: 1px dashed #dce8dd;
+  border-radius: 9px;
+  background: #fafcfa;
+  color: #8a9b8e;
+  font-size: 10px;
+  text-align: center;
+}
+
+.public-detail-after-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.public-detail-after-image {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #e5ece5;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.public-detail-after-image img {
+  display: block;
+  width: 100%;
+  height: 155px;
+  object-fit: cover;
+}
+
+.public-detail-after-image figcaption {
+  padding: 8px 9px;
+  color: #728578;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+  .public-detail-after-images {
+    grid-template-columns: 1fr;
+  }
+
+  .public-detail-after-image img {
+    height: 190px;
+  }
+}
+
+
+
+/* PUBLIC DETAIL LOCATION - PRIVACY SAFE */
+.public-detail-map-card.public-detail-location-card {
+  display: flex;
+  min-height: 260px;
+  height: 100%;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 25px;
+  overflow: visible;
+  border: 1px solid #e2ece4;
+  border-radius: 16px;
+  background: #f6faf7;
+}
+
+.public-detail-location-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  border-radius: 13px;
+  background: #e4f1e7;
+  color: #17643a;
+}
+
+.public-detail-location-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.public-detail-location-eyebrow {
+  color: #568066;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.public-detail-location-copy h3 {
+  margin: 0;
+  color: #193e2b;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.public-detail-location-copy p {
+  margin: 0;
+  color: #496250;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.public-detail-location-copy small {
+  color: #819187;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+@media (max-width: 600px) {
+  .public-detail-map-card.public-detail-location-card {
+    min-height: auto;
+    padding: 18px;
+  }
+
+  .public-detail-location-copy h3 {
+    font-size: 14px;
   }
 }

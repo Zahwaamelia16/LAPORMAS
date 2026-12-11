@@ -1,0 +1,213 @@
+
+/* =====================================================
+   LAPORMAS - GLOBAL TOAST NOTIFICATION
+   ===================================================== */
+
+.app-toast {
+  position: fixed;
+  top: 22px;
+  right: 25px;
+  z-index: 10000;
+
+  display: flex;
+  width: min(390px, calc(100vw - 32px));
+  min-height: 66px;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+
+  padding: 13px 14px;
+  overflow: hidden;
+
+  border: 1px solid #D8EADC;
+  border-radius: 13px;
+  background: #FFFFFF;
+
+  box-shadow:
+    0 12px 35px rgba(16, 59, 41, .13),
+    0 3px 9px rgba(16, 59, 41, .045);
+
+  animation: appToastEnter .35s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.app-toast-icon {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  place-items: center;
+  border-radius: 50%;
+  background: #EAF6ED;
+  color: #27834B;
+
+  animation: appToastIconPop .45s cubic-bezier(.2, 1.5, .4, 1) .08s both;
+}
+
+.app-toast-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.app-toast-copy b {
+  color: #17643A;
+  font-family: Manrope, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.app-toast-copy small {
+  color: #718477;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.app-toast > button {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #91A096;
+  cursor: pointer;
+
+  transition: background .18s ease, color .18s ease;
+}
+
+.app-toast > button:hover {
+  background: #EFF6F0;
+  color: #17643A;
+}
+
+.app-toast::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: #53A66A;
+  content: "";
+  transform: scaleX(1);
+  transform-origin: left;
+  animation: appToastProgress var(--toast-duration) linear forwards;
+}
+
+/* ERROR */
+.app-toast--error {
+  border-color: #F0DAD8;
+}
+
+.app-toast--error .app-toast-icon {
+  background: #FFF0EF;
+  color: #C34D4D;
+}
+
+.app-toast--error .app-toast-copy b {
+  color: #B44848;
+}
+
+.app-toast--error::after {
+  background: #C34D4D;
+}
+
+/* WARNING */
+.app-toast--warning {
+  border-color: #F2E3C4;
+}
+
+.app-toast--warning .app-toast-icon {
+  background: #FFF6E5;
+  color: #B7791F;
+}
+
+.app-toast--warning .app-toast-copy b {
+  color: #9A6516;
+}
+
+.app-toast--warning::after {
+  background: #D99A2B;
+}
+
+.app-toast--warning > button:hover {
+  background: #FFF6E5;
+  color: #9A6516;
+}
+
+/* INFO */
+.app-toast--info {
+  border-color: #D9E6F2;
+}
+
+.app-toast--info .app-toast-icon {
+  background: #EDF5FC;
+  color: #3976AB;
+}
+
+.app-toast--info .app-toast-copy b {
+  color: #315F8A;
+}
+
+.app-toast--info::after {
+  background: #5795C9;
+}
+
+.app-toast--info > button:hover {
+  background: #EDF5FC;
+  color: #315F8A;
+}
+
+/* ANIMASI */
+@keyframes appToastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes appToastIconPop {
+  from {
+    opacity: 0;
+    transform: scale(.65);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes appToastProgress {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .app-toast {
+    top: 13px;
+    right: 12px;
+    width: calc(100vw - 24px);
+  }
+}
+
+/* AKSESIBILITAS */
+@media (prefers-reduced-motion: reduce) {
+  .app-toast,
+  .app-toast-icon,
+  .app-toast::after {
+    animation: none;
+  }
+}

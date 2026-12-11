@@ -1,3 +1,4 @@
+import { useToast } from '../../components/ToastProvider';
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -594,6 +595,7 @@ function AdminReportStatusDonut({ reports = [] }) {
 
 // Dashboard Admin
 export default function AdminDashboardPage() {
+  const { showToast } = useToast();
   const [summary, setSummary] = useState(null);
   const [requests, setRequests] = useState([]);
   const [reports, setReports] = useState([]);

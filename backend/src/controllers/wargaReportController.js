@@ -53,6 +53,21 @@ async function getUpdates(reportId) {
             old_s.status_name AS old_status,
             new_s.status_name AS new_status,
             ru.notes,
+            COALESCE(
+                (
+                    SELECT json_agg(
+                        json_build_object(
+                            'image_id', rui.image_id,
+                            'image_url', rui.image_url,
+                            'uploaded_at', rui.uploaded_at
+                        )
+                        ORDER BY rui.uploaded_at
+                    )
+                    FROM report_update_images rui
+                    WHERE rui.update_id = ru.update_id
+                ),
+                '[]'::json
+            ) AS after_images,
             ru.updated_at
         FROM report_updates ru
         LEFT JOIN report_statuses old_s ON old_s.status_id = ru.old_status_id

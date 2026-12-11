@@ -572,16 +572,15 @@
   background: #dfe9e1;
 }
 
-.manager-category-fill {
+.manager-category-fill,
+.manager-category-fill.tone-2,
+.manager-category-fill.tone-3,
+.manager-category-fill.tone-4 {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #247444;
+  background: #17643a;
 }
-
-.manager-category-fill.tone-2 { background: #528c68; }
-.manager-category-fill.tone-3 { background: #79a888; }
-.manager-category-fill.tone-4 { background: #9abda2; }
 
 /* Aktivitas terbaru */
 
@@ -614,8 +613,8 @@
 }
 
 .manager-activity-dot.tone-diproses {
-  border-color: #2d6fb2;
-  background: #8eb8de;
+  border-color: #17643a;
+  background: #91c49e;
 }
 
 .manager-activity-dot.tone-selesai {
@@ -4114,13 +4113,25 @@
   color: #36764b;
 }
 
-/* FOTO PROFIL DI NAVBAR */
-.manager-navbar .manager-account-avatar img {
+/* FOTO PROFIL NAVBAR DAN HERO PENGELOLA */
+.manager-navbar .manager-account-avatar,
+.manager-profile-hero .profile-hero-avatar {
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+/* GAMBAR PROFIL */
+.manager-navbar .manager-account-avatar img,
+.manager-profile-hero .profile-hero-avatar img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  max-width: none;
   object-fit: cover;
+  object-position: center;
 }
 
 /* LINK PROFIL DI DROPDOWN */
@@ -4185,81 +4196,6 @@
   }
 }
 
-
-/* FIX: UKURAN HERO PROFIL PENGELOLA SAMA DENGAN PROFIL WARGA */
-.manager-profile-hero {
-  height: 255px;
-  min-height: 255px;
-  max-height: 255px;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-@media (max-width: 600px) {
-  .manager-profile-hero {
-    height: 230px;
-    min-height: 230px;
-    max-height: 230px;
-  }
-}
-
-
-/* FIX: UKURAN HERO PROFIL PENGELOLA SAMA DENGAN PROFIL WARGA */
-.manager-profile-hero {
-  height: 255px;
-  min-height: 255px;
-  max-height: 255px;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-@media (max-width: 600px) {
-  .manager-profile-hero {
-    height: 230px;
-    min-height: 230px;
-    max-height: 230px;
-  }
-}
-
-
-/* =====================================================
-   FINAL FIX HERO PROFIL PENGELOLA
-   TINGGI HARUS SAMA DENGAN PROFIL WARGA
-   ===================================================== */
-
-.manager-shell .manager-main .manager-profile-page .manager-profile-hero {
-  display: block !important;
-  width: 100% !important;
-  height: 255px !important;
-  min-height: 255px !important;
-  max-height: 255px !important;
-  padding: 0 !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important;
-}
-
-.manager-shell .manager-main .manager-profile-page .manager-profile-hero-inner {
-  width: min(100% - 80px, 1120px);
-  height: 100%;
-  min-height: 0;
-  box-sizing: border-box;
-  padding: 25px 0 28px;
-}
-
-@media (max-width: 600px) {
-  .manager-shell .manager-main .manager-profile-page .manager-profile-hero {
-    height: 230px !important;
-    min-height: 230px !important;
-    max-height: 230px !important;
-  }
-
-  .manager-shell .manager-main .manager-profile-page .manager-profile-hero-inner {
-    width: calc(100% - 36px);
-    padding: 22px 0 24px;
-  }
-}
-
-
 /* FINAL: SAMAKAN TINGGI HERO PENGELOLA DENGAN PROFIL WARGA */
 
 @media (min-width: 601px) {
@@ -4280,3 +4216,311 @@
   }
 }
 
+
+/* ==========================================
+   UPLOAD FOTO HASIL PENANGANAN
+   ========================================== */
+
+.manager-detail-photo-upload {
+  margin-bottom: 17px;
+}
+
+.manager-detail-photo-upload-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 9px;
+  color: #31583d;
+  font-size: 10px;
+}
+
+.manager-detail-photo-upload-heading small,
+.manager-detail-existing-photos {
+  color: #89988d;
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.manager-detail-upload-box {
+  position: relative;
+  display: flex;
+  min-height: 112px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 7px;
+  padding: 15px;
+  overflow: hidden;
+  border: 1px dashed #a8c5ac;
+  border-radius: 9px;
+  background: #f7faf7;
+  color: #477653;
+  text-align: center;
+  cursor: pointer;
+}
+
+.manager-detail-upload-box:hover {
+  border-color: #478258;
+  background: #f0f7f0;
+}
+
+.manager-detail-upload-box input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.manager-detail-upload-box input:disabled {
+  cursor: not-allowed;
+}
+
+.manager-detail-upload-box b {
+  font-size: 10px;
+}
+
+.manager-detail-upload-box small {
+  color: #87978b;
+  font-size: 9px;
+}
+
+.manager-detail-selected-photos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.manager-detail-selected-photo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #e1ebe2;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #477653;
+}
+
+.manager-detail-selected-photo span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #496550;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manager-detail-selected-photo button {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: #fff0ef;
+  color: #bb5149;
+  cursor: pointer;
+}
+
+.manager-detail-selected-photo button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.manager-detail-existing-photos {
+  display: block;
+  margin-top: 8px;
+}
+/* =====================================================
+   PENGELOLA PROFILE - SUCCESS TOAST
+   ===================================================== */
+
+.manager-shell .manager-profile-toast {
+  position: fixed;
+  top: 22px;
+  right: 25px;
+  z-index: 6000;
+
+  display: flex;
+  width: min(390px, calc(100vw - 32px));
+  min-height: 66px;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+
+  padding: 13px 14px;
+  overflow: hidden;
+
+  border: 1px solid #D8EADC;
+  border-radius: 13px;
+  background: #FFFFFF;
+  box-shadow:
+    0 12px 35px rgba(16, 59, 41, .13),
+    0 3px 9px rgba(16, 59, 41, .045);
+
+  animation: managerToastEnter .35s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.manager-profile-toast-icon {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  place-items: center;
+  border-radius: 50%;
+  background: #EAF6ED;
+  color: #27834B;
+  animation: managerToastIconPop .45s cubic-bezier(.2, 1.5, .4, 1) .08s both;
+}
+
+.manager-profile-toast-icon svg circle {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: managerToastCircle .5s ease .12s forwards;
+}
+
+.manager-profile-toast-icon svg path {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: managerToastCheck .35s ease .38s forwards;
+}
+
+.manager-profile-toast-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.manager-profile-toast-copy b {
+  color: #17643A;
+  font-family: Manrope, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.manager-profile-toast-copy small {
+  color: #718477;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.manager-profile-toast > button {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #91A096;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+
+.manager-profile-toast > button:hover {
+  background: #EFF6F0;
+  color: #17643A;
+}
+
+.manager-profile-toast::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: #53A66A;
+  content: "";
+  transform: scaleX(1);
+  transform-origin: left;
+  animation: managerToastProgress 3.5s linear forwards;
+}
+
+@keyframes managerToastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes managerToastIconPop {
+  from {
+    opacity: 0;
+    transform: scale(.65);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes managerToastCircle {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes managerToastCheck {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes managerToastProgress {
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 600px) {
+  .manager-shell .manager-profile-toast {
+    top: 13px;
+    right: 12px;
+    width: calc(100vw - 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manager-shell .manager-profile-toast,
+  .manager-profile-toast-icon,
+  .manager-profile-toast-icon svg circle,
+  .manager-profile-toast-icon svg path,
+  .manager-profile-toast::after {
+    animation: none;
+  }
+
+  .manager-profile-toast-icon svg circle,
+  .manager-profile-toast-icon svg path {
+    stroke-dashoffset: 0;
+  }
+}
+/* ERROR TOAST PENGELOLA */
+.manager-shell .manager-profile-toast.is-error {
+  border-color: #F0DAD8;
+}
+
+.manager-profile-toast.is-error .manager-profile-toast-icon {
+  background: #FFF0EF;
+  color: #C34D4D;
+}
+
+.manager-profile-toast.is-error .manager-profile-toast-copy b {
+  color: #B44848;
+}
+
+.manager-profile-toast.is-error::after {
+  background: #C34D4D;
+  animation-duration: 5s;
+}
+
+.manager-profile-toast.is-error > button:hover {
+  background: #FFF0EF;
+  color: #B44848;
+}

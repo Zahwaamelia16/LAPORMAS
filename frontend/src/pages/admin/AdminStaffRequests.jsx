@@ -1,3 +1,4 @@
+import { useToast } from '../../components/ToastProvider';
 import CustomSelect from '../../components/CustomSelect';
 import { useEffect, useState } from 'react';
 import {
@@ -19,6 +20,7 @@ import AdminLayout from '../../layouts/AdminLayout';
 import AdminActionModal from '../../components/AdminActionModal';
 
 export default function AdminStaffRequestsPage() {
+  const { showToast } = useToast();
   const [requests, setRequests] = useState([]);
   const [status, setStatus] = useState('semua');
   const [error, setError] = useState('');

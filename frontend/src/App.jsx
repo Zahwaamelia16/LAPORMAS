@@ -1,3 +1,4 @@
+import { useToast } from './components/ToastProvider';
 import CustomSelect from './components/CustomSelect';
 import AdminLayout from './layouts/AdminLayout';
 import AdminDashboardPage from './pages/admin/AdminDashboard';
@@ -949,7 +950,9 @@ function PublicReportDetail({ track = false, manager = false }) {
   useEffect(() => {
     const endpoint = track
       ? `/reports/track/${encodeURIComponent(code)}`
-      : `/reports/${id}`;
+      : manager
+        ? `/reports/${id}`
+        : `/reports/public/${id}`;
 
     api(endpoint)
       .then((data) => setReport(data.report))
@@ -965,6 +968,17 @@ function PublicReportDetail({ track = false, manager = false }) {
     : 'Informasi laporan dan riwayat penanganan.';
 
   const Layout = manager ? StaffLayout : PublicLayout;
+
+  // Gabungkan foto sesudah dari seluruh riwayat penanganan.
+  const afterImages = (report?.updates || []).flatMap((update) =>
+    (Array.isArray(update.after_images) ? update.after_images : []).map(
+      (image) => ({
+        ...image,
+        updateStatus: update.new_status,
+        updateDate: image.uploaded_at || update.updated_at,
+      })
+    )
+  );
 
   return (
     <Layout
@@ -993,7 +1007,7 @@ function PublicReportDetail({ track = false, manager = false }) {
             <h1>Detail Laporan</h1>
 
             <p>
-              Pantau status dan perkembangan laporan yang kamu kirim
+              Pantau status dan perkembangan laporan ini
             </p>
 
             <small>{subtitle}</small>
@@ -1094,36 +1108,82 @@ function PublicReportDetail({ track = false, manager = false }) {
                     />
                   </section>
 
-                  {/* CARD FOTO */}
+                  {/* DOKUMENTASI SEBELUM DAN SESUDAH */}
                   <section className="public-detail-gallery-card">
 
                     <div className="public-detail-gallery-heading">
                       <div>
-                        <h3>Bukti Foto Laporan</h3>
-                        <p>Dokumentasi kondisi yang dilaporkan warga.</p>
+                        <h3>Dokumentasi Sebelum & Sesudah</h3>
+                        <p>
+                          Lihat perbandingan kondisi awal dan hasil penanganan.
+                        </p>
                       </div>
 
                       <span>
-                        {report.images?.length || 0} foto
+                        {(report.images?.length || 0) + afterImages.length} foto
                       </span>
                     </div>
 
-                    {report.images?.length > 0 ? (
-                      <div className="public-detail-images">
-                        {report.images.map((image, index) => (
-                          <img
-                            key={index}
-                            src={imageUrl(image.image_url)}
-                            alt={`Foto laporan ${index + 1}`}
-                          />
-                        ))}
+                    <div className="public-detail-photo-group">
+                      <div className="public-detail-photo-group-heading">
+                        <h4>Sebelum Penanganan</h4>
+                        <span>Foto yang diunggah warga</span>
                       </div>
-                    ) : (
-                      <div className="public-detail-no-image">
-                        <FileImage size={25} />
-                        <span>Belum ada foto bukti laporan.</span>
+
+                      {report.images?.length > 0 ? (
+                        <div className="public-detail-images">
+                          {report.images.map((image, index) => (
+                            <img
+                              key={image.image_id || index}
+                              src={imageUrl(image.image_url)}
+                              alt={`Foto sebelum penanganan ${index + 1}`}
+                              loading="lazy"
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="public-detail-photo-empty">
+                          <FileImage size={23} />
+                          <span>Belum ada foto awal dari warga.</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="public-detail-photo-group">
+                      <div className="public-detail-photo-group-heading">
+                        <h4>Sesudah Penanganan</h4>
+                        <span>Foto hasil penanganan pengelola</span>
                       </div>
-                    )}
+
+                      {afterImages.length > 0 ? (
+                        <div className="public-detail-after-images">
+                          {afterImages.map((image, index) => (
+                            <figure
+                              className="public-detail-after-image"
+                              key={image.image_id || index}
+                            >
+                              <img
+                                src={imageUrl(image.image_url)}
+                                alt={`Foto sesudah penanganan ${index + 1}`}
+                                loading="lazy"
+                              />
+                              <figcaption>
+                                {image.updateStatus || 'Hasil penanganan'}
+                                {' · '}
+                                {formatDate(image.updateDate)}
+                              </figcaption>
+                            </figure>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="public-detail-photo-empty">
+                          <FileImage size={23} />
+                          <span>
+                            Foto hasil penanganan belum diunggah pengelola.
+                          </span>
+                        </div>
+                      )}
+                    </div>
 
                   </section>
 
@@ -1156,9 +1216,21 @@ function PublicReportDetail({ track = false, manager = false }) {
                   <div className="timeline-item" key={index}>
                     <span className="timeline-dot" />
                     <div>
-                      <b>{update.new_status}</b>
+                      <b>
+                        {update.old_status &&
+                        String(update.old_status).trim().toLowerCase() ===
+                          String(update.new_status).trim().toLowerCase()
+                          ? (update.has_note || update.notes
+                              ? 'Catatan perkembangan'
+                              : 'Dokumentasi tambahan')
+                          : update.new_status}
+                      </b>
+
                       <small>{formatDate(update.updated_at)}</small>
-                      {update.notes && <p>{update.notes}</p>}
+
+                      {(manager || track) && update.notes && (
+                        <p>{update.notes}</p>
+                      )}
                     </div>
                   </div>
                 ))}

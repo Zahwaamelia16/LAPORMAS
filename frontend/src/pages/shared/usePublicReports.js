@@ -38,7 +38,7 @@ export function usePublicReports() {
     let active = true;
     setLoading(true);
     const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
-    api(`/reports?${params}`)
+    api(`/reports/public?${params}`)
       .then((data) => {
         if (active) setReports(data.reports || []);
       })

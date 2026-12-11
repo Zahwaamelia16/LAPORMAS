@@ -1,3 +1,4 @@
+import { useToast } from '../../components/ToastProvider';
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -19,16 +20,6 @@ import CustomSelect from '../../components/CustomSelect';
 import ReportLocationPicker from '../../components/ReportLocationPicker';
 
 // Notifikasi error
-function Notice({ children }) {
-  if (!children) return null;
-
-  return (
-    <div className="notice error" role="alert">
-      <AlertTriangle size={17} />
-      <span>{children}</span>
-    </div>
-  );
-}
 
 // Preview foto lokal
 function LocalImagePreview({ file }) {
@@ -51,6 +42,7 @@ function LocalImagePreview({ file }) {
 }
 
 export default function NewReportPage() {
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -69,13 +61,9 @@ export default function NewReportPage() {
 
   const [areaLookup, setAreaLookup] = useState(null);
   const [areaLookupBusy, setAreaLookupBusy] = useState(false);
-  const [areaLookupError, setAreaLookupError] = useState('');
-
   const [files, setFiles] = useState([]);
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
   // Mengambil kategori laporan dari database
   useEffect(() => {
     let active = true;
@@ -86,7 +74,7 @@ export default function NewReportPage() {
       })
       .catch((err) => {
         if (active) {
-          setError(err.message || 'Gagal memuat kategori laporan.');
+          showToast(err.message || 'Gagal memuat kategori laporan.', 'error');
         }
       })
       .finally(() => {
@@ -112,7 +100,7 @@ export default function NewReportPage() {
 
     // Area lama tidak boleh dipakai setelah pin dipindahkan
     setAreaLookup(null);
-    setAreaLookupError('');
+
     setAreaLookupBusy(true);
 
     setForm((current) => ({
@@ -147,23 +135,19 @@ export default function NewReportPage() {
             area_id: String(result.matchedArea.area_id),
           }));
 
-          setAreaLookupError('');
+
         } else {
           setForm((current) => ({
             ...current,
             area_id: '',
           }));
 
-          setAreaLookupError(
-            'Titik ini belum cocok dengan wilayah layanan LAPORMAS. Coba pilih titik lain.'
-          );
+          showToast('Titik ini belum cocok dengan wilayah layanan LAPORMAS. Coba pilih titik lain.', 'error');
         }
       } catch (err) {
         if (active) {
           setAreaLookup(null);
-          setAreaLookupError(
-            err.message || 'Gagal mendeteksi wilayah dari titik peta.'
-          );
+          showToast(err.message || 'Gagal mendeteksi wilayah dari titik peta.', 'error');
 
           setForm((current) => ({
             ...current,
@@ -184,13 +168,13 @@ export default function NewReportPage() {
   // Menggunakan GPS sebagai titik awal peta
   const detectMyLocation = async () => {
     setLocBusy(true);
-    setError('');
+
 
     try {
       const gpsPosition = await getPosition();
       changePosition(gpsPosition);
     } catch (err) {
-      setError(err.message || 'Gagal mendapatkan lokasi GPS.');
+      showToast(err.message || 'Gagal mendapatkan lokasi GPS.', 'error');
     } finally {
       setLocBusy(false);
     }
@@ -201,13 +185,13 @@ export default function NewReportPage() {
     const selected = Array.from(event.target.files || []);
 
     if (files.length + selected.length > 3) {
-      setError('Maksimal 3 foto untuk setiap laporan.');
+      showToast('Maksimal 3 foto untuk setiap laporan.', 'error');
       event.target.value = '';
       return;
     }
 
     if (selected.some((file) => file.size > 5 * 1024 * 1024)) {
-      setError('Ukuran setiap foto maksimal 5 MB.');
+      showToast('Ukuran setiap foto maksimal 5 MB.', 'error');
       event.target.value = '';
       return;
     }
@@ -217,13 +201,13 @@ export default function NewReportPage() {
         (file) => !['image/jpeg', 'image/png'].includes(file.type)
       )
     ) {
-      setError('Format foto harus JPG atau PNG.');
+      showToast('Format foto harus JPG atau PNG.', 'error');
       event.target.value = '';
       return;
     }
 
     setFiles((current) => [...current, ...selected]);
-    setError('');
+
     event.target.value = '';
   };
 
@@ -244,40 +228,40 @@ export default function NewReportPage() {
   // Mengirim laporan
   const submit = async (event) => {
     event.preventDefault();
-    setError('');
+
 
     if (!form.title.trim()) {
-      setError('Judul laporan wajib diisi.');
+      showToast('Judul laporan wajib diisi.', 'error');
       return;
     }
 
     if (!form.category_id) {
-      setError('Pilih kategori masalah terlebih dahulu.');
+      showToast('Pilih kategori masalah terlebih dahulu.', 'error');
       return;
     }
 
     if (!position) {
-      setError('Tentukan titik lokasi kejadian pada peta terlebih dahulu.');
+      showToast('Tentukan titik lokasi kejadian pada peta terlebih dahulu.', 'error');
       return;
     }
 
     if (areaLookupBusy) {
-      setError('Sedang mendeteksi wilayah. Tunggu sampai proses selesai.');
+      showToast('Sedang mendeteksi wilayah. Tunggu sampai proses selesai.', 'error');
       return;
     }
 
     if (!areaLookup?.isAreaMatched || !areaLookup?.matchedArea?.area_id) {
-      setError('Titik lokasi belum cocok dengan wilayah layanan LAPORMAS. Pilih titik lain.');
+      showToast('Titik lokasi belum cocok dengan wilayah layanan LAPORMAS. Pilih titik lain.', 'error');
       return;
     }
 
     if (!form.location.trim()) {
-      setError('Alamat atau patokan lokasi kejadian wajib diisi.');
+      showToast('Alamat atau patokan lokasi kejadian wajib diisi.', 'error');
       return;
     }
 
     if (!form.description.trim()) {
-      setError('Deskripsi kejadian wajib diisi.');
+      showToast('Deskripsi kejadian wajib diisi.', 'error');
       return;
     }
 
@@ -311,11 +295,13 @@ export default function NewReportPage() {
         throw new Error('Nomor laporan tidak diterima dari server.');
       }
 
+      showToast('Laporan berhasil dikirim', 'success');
+
       navigate(`/laporan-terkirim/${reportCode}`, {
         state: { report },
       });
     } catch (err) {
-      setError(err.message || 'Gagal mengirim laporan.');
+      showToast(err.message || 'Gagal mengirim laporan.', 'error');
     } finally {
       setBusy(false);
     }
@@ -437,11 +423,6 @@ export default function NewReportPage() {
                         </div>
                       </div>
                     </div>
-                  </div>
-                ) : position && areaLookupError ? (
-                  <div className="report-area-error">
-                    <AlertTriangle size={17} />
-                    <span>{areaLookupError}</span>
                   </div>
                 ) : position && areaLookup?.administrative ? (
                   <div className="report-area-error">
@@ -595,8 +576,6 @@ export default function NewReportPage() {
             </span>
           </div>
         </section>
-
-        {error && <Notice>{error}</Notice>}
 
         {/* KIRIM LAPORAN */}
         <section className="citizen-form-submit">
