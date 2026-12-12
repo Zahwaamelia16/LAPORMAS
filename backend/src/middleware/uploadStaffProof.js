@@ -1,9 +1,9 @@
-
 const fs = require('fs');
 const multer = require('multer');
 const path = require('path');
+const { getUploadPath } = require('../config/storage');
 
-const uploadDir = path.resolve(__dirname, '../../uploads/staff-proofs');
+const uploadDir = getUploadPath('staff-proofs');
 
 fs.mkdirSync(uploadDir, { recursive: true });
 
@@ -13,7 +13,8 @@ const storage = multer.diskStorage({
     },
     filename: (req, file, cb) => {
         const extension = path.extname(file.originalname).toLowerCase();
-        const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`;
+        const uniqueName =
+            `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`;
 
         cb(null, uniqueName);
     },

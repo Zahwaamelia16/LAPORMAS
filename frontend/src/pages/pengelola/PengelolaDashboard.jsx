@@ -214,6 +214,18 @@ export default function StaffDashboardPage() {
               </span>
             </div>
 
+
+          </div>
+
+          <div className="manager-hero-stat-row">
+            <div className="manager-stat-grid">
+              <StatCard label="Total" value={counts.total} tone="total" icon={ClipboardList} />
+              <StatCard label="Menunggu" value={counts.menunggu} tone="waiting" icon={Clock3} />
+              <StatCard label="Diverifikasi" value={counts.diverifikasi} tone="verified" icon={ShieldCheck} />
+              <StatCard label="Diproses" value={counts.diproses} tone="processing" icon={Settings} />
+              <StatCard label="Selesai" value={counts.selesai} tone="completed" icon={CheckCircle2} />
+            </div>
+
             <Link
               to="/pengelola/laporan"
               className="manager-primary-button"
@@ -221,14 +233,6 @@ export default function StaffDashboardPage() {
               <ClipboardList size={16} />
               Tinjau Laporan Baru
             </Link>
-          </div>
-
-          <div className="manager-stat-grid">
-            <StatCard label="Total" value={counts.total} tone="total" icon={ClipboardList} />
-            <StatCard label="Menunggu" value={counts.menunggu} tone="waiting" icon={Clock3} />
-            <StatCard label="Diverifikasi" value={counts.diverifikasi} tone="verified" icon={ShieldCheck} />
-            <StatCard label="Diproses" value={counts.diproses} tone="processing" icon={Settings} />
-            <StatCard label="Selesai" value={counts.selesai} tone="completed" icon={CheckCircle2} />
           </div>
         </div>
       </section>

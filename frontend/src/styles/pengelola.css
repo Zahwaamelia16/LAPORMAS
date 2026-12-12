@@ -3373,62 +3373,7 @@
   width: 100%;
 }
 
-.manager-public-reports-page .public-report-content {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  flex-direction: column;
-  justify-content: center;
-  padding: 15px 17px 12px;
-  overflow: hidden;
-}
 
-/* Badge status disesuaikan dengan kartu website utama */
-.manager-public-report-card .manager-status {
-  position: static;
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  min-height: 23px;
-  padding: 5px 10px;
-  border: 0;
-  border-radius: 20px;
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-/* Warna status */
-.manager-public-report-card .manager-status[class*="menunggu"] {
-  background: #fff4d9;
-  color: #9a6a0c;
-}
-
-.manager-public-report-card .manager-status[class*="diverifikasi"] {
-  background: #f0eaf8;
-  color: #68478f;
-}
-
-.manager-public-report-card .manager-status[class*="diproses"] {
-  background: #e8f2fb;
-  color: #28639b;
-}
-
-.manager-public-report-card .manager-status[class*="selesai"] {
-  background: #e7f5ea;
-  color: #237542;
-}
-
-/* Judul laporan tetap dapat diklik untuk membuka detail pengelola */
-.manager-public-report-card .public-report-content h3 a {
-  text-decoration: none;
-}
-
-.manager-public-report-card .public-report-content h3 a:hover {
-  color: #17643a;
-}
 
 /* Responsif */
 @media (max-width: 760px) {
@@ -3447,13 +3392,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .manager-public-reports-page .public-report-content {
-    padding: 16px;
-  }
 
-  .manager-public-report-card .public-report-topline {
-    align-items: flex-start;
-  }
+
+
 }
 
 
@@ -4523,4 +4464,140 @@
 .manager-profile-toast.is-error > button:hover {
   background: #FFF0EF;
   color: #B44848;
+}
+
+/* TOMBOL TINJAU SEJAJAR DENGAN CARD STATISTIK */
+.manager-hero-stat-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 18px;
+}
+
+.manager-hero-stat-row .manager-stat-grid {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+
+.manager-hero-stat-row .manager-primary-button {
+  min-height: 48px;
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #ffffff;
+}
+
+.manager-hero-stat-row .manager-primary-button:hover {
+  color: #ffffff;
+}
+
+/* RESPONSIVE TOMBOL DAN STATISTIK */
+@media (max-width: 760px) {
+  .manager-hero-stat-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .manager-hero-stat-row .manager-stat-grid {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .manager-hero-stat-row .manager-primary-button {
+    align-self: flex-end;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .manager-hero-stat-row .manager-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .manager-hero-stat-row .manager-primary-button {
+    width: auto;
+    min-height: 42px;
+    align-self: flex-end;
+  }
+}
+
+
+/* =====================================================
+   FINAL DASHBOARD PENGELOLA
+   TOMBOL SETARA DENGAN BTN PRIMARY WEBSITE
+   ===================================================== */
+
+.manager-hero-stat-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 25px;
+}
+
+.manager-hero-stat-row .manager-stat-grid {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 850px;
+}
+
+.manager-hero-stat-row .manager-primary-button {
+  min-height: 43px;
+  padding: 13px 19px;
+  margin-left: auto;
+  border-radius: 10px;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  box-sizing: border-box;
+}
+
+.manager-hero-stat-row .manager-primary-button:hover,
+.manager-hero-stat-row .manager-primary-button:focus-visible {
+  color: #ffffff;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .manager-hero-stat-row {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .manager-hero-stat-row .manager-stat-grid {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .manager-hero-stat-row .manager-primary-button {
+    margin-left: auto;
+  }
+}
+
+/* Mobile */
+@media (max-width: 760px) {
+  .manager-hero-stat-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .manager-hero-stat-row .manager-stat-grid {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .manager-hero-stat-row .manager-primary-button {
+    width: auto;
+    min-height: 43px;
+    align-self: flex-end;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .manager-hero-stat-row .manager-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

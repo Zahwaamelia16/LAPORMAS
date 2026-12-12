@@ -8716,3 +8716,272 @@ body select:focus-visible {
     font-size: 14px;
   }
 }
+
+
+/* GALERI DOKUMENTASI BEFORE-AFTER UNTUK SEMUA ROLE */
+.report-photo-comparison {
+  width: 100%;
+  min-width: 0;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid #edf1ed;
+}
+
+.report-photo-comparison-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.report-photo-comparison-heading h3 {
+  margin: 0 0 5px;
+  color: #244b33;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.report-photo-comparison-heading p {
+  margin: 0;
+  color: #8b998f;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.report-photo-comparison-heading > span {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #edf6ee;
+  color: #477653;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.report-photo-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.report-photo-group {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e3ebe4;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.report-photo-group-heading {
+  margin-bottom: 12px;
+}
+
+.report-photo-group-heading h4 {
+  margin: 0 0 4px;
+  color: #244b33;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.report-photo-group-heading > span {
+  color: #87958b;
+  font-size: 9px;
+}
+
+.report-photo-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.report-photo-item {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #e5ece5;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.report-photo-item img {
+  display: block;
+  width: 100%;
+  height: 145px;
+  object-fit: cover;
+}
+
+.report-photo-item figcaption {
+  padding: 8px;
+  color: #728578;
+  font-size: 9px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.report-photo-empty {
+  display: flex;
+  min-height: 120px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed #dce8dd;
+  border-radius: 9px;
+  background: #fafcfa;
+  color: #8a9b8e;
+  font-size: 10px;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .report-photo-comparison-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .report-photo-items {
+    grid-template-columns: 1fr;
+  }
+
+  .report-photo-item img {
+    height: 190px;
+  }
+}
+
+
+/* IKON CARD STATISTIK WARGA - SERAGAM DENGAN PENGELOLA */
+.citizen-hero-stat-top {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.citizen-hero-stat-top > span {
+  overflow: hidden;
+  color: #4e6355;
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.citizen-hero-stat-top > svg {
+  flex: 0 0 auto;
+  color: #829788;
+  stroke-width: 2;
+}
+
+
+/* =====================================================
+   STANDAR CARD STATISTIK LAPORMAS
+   Digunakan pada seluruh dashboard dan laporan publik
+   ===================================================== */
+
+.manager-stat-card,
+.citizen-hero-stat,
+.public-report-stats > div,
+.admin-workspace .admin-content .admin-stat-card {
+  box-sizing: border-box;
+  height: 76px;
+  min-height: 76px;
+  max-height: 76px;
+  padding: 10px 13px;
+  border-radius: 8px;
+}
+
+/* STATISTIK LAPORAN PUBLIK */
+.public-report-stats {
+  display: grid;
+  width: 100%;
+  max-width: 580px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+  padding: 0;
+  border: 0;
+}
+
+.public-report-stats > div {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  border: 1px solid #c6cdc9;
+  background: #ffffff;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, .06);
+}
+
+.public-report-stat-total {
+  border-color: #afcbb8 !important;
+}
+
+.public-report-stat-processing {
+  border-color: #b4d0e6 !important;
+}
+
+.public-report-stat-completed {
+  border-color: #a9cfb2 !important;
+}
+
+.public-report-stat-top {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.public-report-stat-top span {
+  overflow: hidden;
+  color: #4e6355;
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.public-report-stat-top svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  color: #829788;
+  stroke-width: 2;
+}
+
+.public-report-stats > div > strong {
+  color: #252b27;
+  font-family: Manrope, sans-serif;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.public-report-stat-total > strong {
+  color: #252b27 !important;
+}
+
+.public-report-stat-processing > strong {
+  color: #2d6fb2 !important;
+}
+
+.public-report-stat-completed > strong {
+  color: #27834a !important;
+}
+
+/* MOBILE */
+@media (max-width: 520px) {
+  .public-report-stats {
+    gap: 8px;
+  }
+
+  .public-report-stats > div {
+    padding: 10px;
+  }
+}

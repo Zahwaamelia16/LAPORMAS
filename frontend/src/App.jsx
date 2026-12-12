@@ -62,8 +62,11 @@ import {
   Users,
   Waves,
   X,
+  ClipboardList,
+  Settings,
 } from 'lucide-react';
 import { api, formatDate, getPosition, imageUrl, IS_DEMO_MODE } from './api';
+import PublicReportCards from './components/PublicReportCards';
 import { useAuth } from './auth';
 
 const DEMO_PHOTOS = {
@@ -624,147 +627,6 @@ function HomePage() {
 }
 
 
-function ReportCards({ reports = [] }) {
-  if (!reports.length) {
-    return (
-      <div className="public-report-empty">
-        <FileCheck2 size={34} />
-        <b>Belum ada laporan yang ditampilkan</b>
-        <span>
-          Laporan akan muncul di sini setelah tersedia
-        </span>
-      </div>
-    );
-  }
-
-  const categoryIcons = {
-    'Sampah Menumpuk': Trash2,
-    'Jalan Rusak': Construction,
-    'Pohon Tumbang': TreePine,
-    'Lampu Jalan Mati': Lightbulb,
-    'Saluran Tersumbat': Waves,
-    Banjir: Waves,
-    'Fasilitas Umum Rusak': House,
-    Lainnya: MapPin,
-  };
-
-  return (
-    <div className="public-report-list">
-      {reports.map((report) => {
-        const reportImage =
-          report.images?.[0]?.image_url || report.image_url;
-
-        const CategoryIcon =
-          categoryIcons[report.category_name] || MapPin;
-
-        const attachmentCount =
-          report.images?.length || (reportImage ? 1 : 0);
-
-        const reportCode =
-          report.report_code ||
-          `LPM-${String(report.report_id).padStart(5, '0')}`;
-
-        const location = [
-          report.village_name
-            ? `Desa ${report.village_name}`
-            : '',
-          report.district_name
-            ? `Kec. ${report.district_name}`
-            : '',
-        ]
-          .filter(Boolean)
-          .join(', ');
-
-        return (
-          <article
-            className="public-report-card"
-            key={report.report_id}
-          >
-            {/* FOTO LAPORAN */}
-            <div className="public-report-media">
-              {reportImage ? (
-                <img
-                  src={imageUrl(reportImage)}
-                  alt={`Foto laporan ${report.title}`}
-                  loading="lazy"
-                />
-              ) : (
-                <div className="public-report-placeholder">
-                  <CategoryIcon size={37} />
-                  <span>Foto belum tersedia</span>
-                  <small>{report.category_name}</small>
-                </div>
-              )}
-
-              <div className="public-report-attachment">
-                <FileImage size={13} />
-                {attachmentCount} foto lampiran
-              </div>
-            </div>
-
-            {/* INFORMASI LAPORAN */}
-            <div className="public-report-content">
-
-              <div className="public-report-topline">
-              <div className="public-report-identity">
-
-                <span className="public-report-category-icon">
-                  <CategoryIcon size={15} />
-                </span>
-
-                <div className="public-report-identity-text">
-                  <span className="public-report-category">
-                    {report.category_name}
-                  </span>
-
-                  <span className="public-report-code">
-                    {reportCode}
-                  </span>
-                </div>
-
-              </div>
-
-                <Status value={report.status_name} />
-              </div>
-
-              <h3>
-                <Link to={`/laporan/${report.report_id}`}>
-                  {report.title}
-                </Link>
-              </h3>
-
-              <p className="public-report-description">
-                {report.description || 'Tidak ada deskripsi laporan.'}
-              </p>
-
-              <div className="public-report-meta">
-                <span>
-                  <MapPin size={14} />
-                  {location || report.location || 'Lokasi belum dicantumkan'}
-                </span>
-
-                <span>
-                  Dilaporkan {formatDate(report.created_at)}
-                </span>
-              </div>
-
-              <Link
-                to={`/laporan/${report.report_id}`}
-                className="public-report-detail"
-              >
-                Lihat detail
-                <ArrowRight size={14} />
-              </Link>
-
-            </div>
-          </article>
-        );
-      })}
-    </div>
-  );
-}
-
-
 function TrackSummary({ report }) {
   return <div className="track-result">
     <div><span className="eyebrow">{report.report_code}</span><Status value={report.status_name} /></div>
@@ -848,22 +710,31 @@ function PublicReportsPage() {
 
             <div className="public-report-stats">
 
-              <div>
-                <span>Total</span>
+              <div className="public-report-stat-total">
+                <div className="public-report-stat-top">
+                  <span>Total</span>
+                  <ClipboardList size={18} />
+                </div>
                 <strong>
                   {stats.total.toLocaleString('id-ID')}
                 </strong>
               </div>
 
-              <div>
-                <span>Diproses</span>
+              <div className="public-report-stat-processing">
+                <div className="public-report-stat-top">
+                  <span>Diproses</span>
+                  <Settings size={18} />
+                </div>
                 <strong>
                   {stats.processing.toLocaleString('id-ID')}
                 </strong>
               </div>
 
-              <div>
-                <span>Selesai</span>
+              <div className="public-report-stat-completed">
+                <div className="public-report-stat-top">
+                  <span>Selesai</span>
+                  <CheckCircle2 size={18} />
+                </div>
                 <strong>
                   {stats.completed.toLocaleString('id-ID')}
                 </strong>
@@ -896,7 +767,7 @@ function PublicReportsPage() {
             </div>
           ) : (
             <>
-              <ReportCards reports={visibleReports} />
+              <PublicReportCards reports={visibleReports} detailBasePath="/laporan" />
 
               {hasMore && (
                 <div className="public-report-load-more">
@@ -981,13 +852,7 @@ function PublicReportDetail({ track = false, manager = false }) {
   );
 
   return (
-    <Layout
-      {...(manager ? {
-        title: report?.title || 'Detail laporan publik',
-        subtitle,
-      } : {})}
-    >
-    {!manager && (
+    <Layout title="" subtitle="">
       <section className="public-detail-hero">
         <div className="container public-detail-hero-inner">
 
@@ -1015,30 +880,16 @@ function PublicReportDetail({ track = false, manager = false }) {
 
         </div>
       </section>
-    )}
 
-      {manager && (
-        <Link to="/pengelola/laporan-publik" className="text-link back-inline">
-          Kembali ke laporan publik
-        </Link>
-      )}
 
-      <main
-        className={`container section detail-layout ${
-          manager ? '' : 'public-detail-layout'
-        }`}
-      >
+      <main className="container section detail-layout public-detail-layout">
         {error ? (
           <Notice type="error">{error}</Notice>
         ) : !report ? (
           <div className="screen-loading">Memuat detail laporan...</div>
         ) : (
           <>
-            <section
-              className={`detail-main ${
-                manager ? '' : 'public-detail-overview'
-              }`}
-            >
+            <section className="detail-main public-detail-overview">
               <div className="detail-status-row">
                 <Status value={report.status_name} />
                 <span>Dikirim {formatDate(report.created_at)}</span>
@@ -1047,11 +898,7 @@ function PublicReportDetail({ track = false, manager = false }) {
               <h2>{report.title}</h2>
               <p>{report.description}</p>
 
-              <div
-                className={`detail-info-grid ${
-                  manager ? '' : 'public-detail-info-grid'
-                }`}
-              >
+              <div className="detail-info-grid public-detail-info-grid">
                 <div>
                   <span>Kategori</span>
                   <b>{report.category_name}</b>
@@ -1076,27 +923,6 @@ function PublicReportDetail({ track = false, manager = false }) {
 
 
               {/* PETA DAN FOTO BUKTI LAPORAN */}
-              {manager ? (
-                <>
-                  <ReportLocationMap
-                    latitude={report.latitude}
-                    longitude={report.longitude}
-                    location={report.location}
-                  />
-
-                  {report.images?.length > 0 && (
-                    <div className="detail-images">
-                      {report.images.map((image, index) => (
-                        <img
-                          key={index}
-                          src={imageUrl(image.image_url)}
-                          alt={`Foto laporan ${index + 1}`}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </>
-              ) : (
                 <div className="public-detail-visual-grid">
 
                   {/* CARD LOKASI */}
@@ -1188,14 +1014,9 @@ function PublicReportDetail({ track = false, manager = false }) {
                   </section>
 
                 </div>
-              )}
             </section>
 
-            <aside
-              className={`timeline-panel ${
-                manager ? '' : 'public-detail-timeline'
-              }`}
-            >
+            <aside className="timeline-panel public-detail-timeline">
               <div className="public-detail-timeline-heading">
                 <span>RIWAYAT LAPORAN</span>
                 <h3>Riwayat Penanganan</h3>

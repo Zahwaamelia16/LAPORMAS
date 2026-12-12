@@ -1,13 +1,15 @@
 const fs = require('fs');
 const multer = require('multer');
 const path = require('path');
+const { getUploadPath } = require('../config/storage');
 
-// Pastikan folder penyimpanan foto sudah ada
-fs.mkdirSync(path.join('uploads', 'reports'), { recursive: true });
+const uploadDir = getUploadPath('reports');
+
+fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, 'uploads/reports');
+        cb(null, uploadDir);
     },
     filename: (req, file, cb) => {
         const uniqueName =

@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const pool = require('../config/db');
 const { createToken } = require('../middleware/auth');
 const path = require('path');
+const { getUploadPath } = require('../config/storage');
 
 // Frontend memakai nama role 'petugas', database memakai 'pengelola'
 function normalizeRole(role) {
@@ -460,12 +461,7 @@ async function uploadProfilePhoto(req, res) {
             oldAvatar.startsWith('/uploads/profiles/')
         ) {
             const oldFilename = path.basename(oldAvatar);
-            const oldPath = path.join(
-                process.cwd(),
-                'uploads',
-                'profiles',
-                oldFilename
-            );
+            const oldPath = getUploadPath('profiles', oldFilename);
 
             await fs.promises.unlink(oldPath).catch(() => {});
         }

@@ -5,6 +5,10 @@ import {
   ArrowRight,
   Bell,
   CheckCircle2,
+  ClipboardList,
+  Clock3,
+  ShieldCheck,
+  Settings,
   FilePlus2,
   FileText,
   Image as ImageIcon,
@@ -48,12 +52,15 @@ function StatusBadge({ value }) {
   );
 }
 
-function StatCard({ label, value }) {
+function StatCard({ label, value, icon: Icon }) {
   const key = normalizeStatus(label).replaceAll(' ', '-');
 
   return (
     <div className={`citizen-hero-stat citizen-stat-${key}`}>
-      <span>{label}</span>
+      <div className="citizen-hero-stat-top">
+        <span>{label}</span>
+        {Icon && <Icon size={18} />}
+      </div>
       <strong>{value}</strong>
     </div>
   );
@@ -402,11 +409,11 @@ export default function CitizenDashboardPage() {
       subtitle={`Halo ${user?.name?.split(' ')[0] || 'Warga'}! Pantau laporan yang pernah kamu kirim dan ikuti perkembangan penanganannya`}
       heroContent={
         <div className="citizen-hero-stats">
-          <StatCard label="Total" value={counts.total} />
-          <StatCard label="Menunggu" value={counts.Menunggu} />
-          <StatCard label="Diverifikasi" value={counts.Diverifikasi} />
-          <StatCard label="Diproses" value={counts.Diproses} />
-          <StatCard label="Selesai" value={counts.Selesai} />
+          <StatCard label="Total" value={counts.total} icon={ClipboardList} />
+          <StatCard label="Menunggu" value={counts.Menunggu} icon={Clock3} />
+          <StatCard label="Diverifikasi" value={counts.Diverifikasi} icon={ShieldCheck} />
+          <StatCard label="Diproses" value={counts.Diproses} icon={Settings} />
+          <StatCard label="Selesai" value={counts.Selesai} icon={CheckCircle2} />
         </div>
       }
     >

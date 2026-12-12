@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 
 import { api, formatDate, imageUrl } from '../../api';
+import ReportPhotoGallery from '../../components/ReportPhotoGallery';
 import AdminLayout from '../../layouts/AdminLayout';
 import StaffLayout from '../../layouts/PengelolaLayout';
 import { StatusBadge } from './PengelolaReports';
@@ -279,17 +280,10 @@ export default function StaffReportDetailPage({ admin = false }) {
                   </div>
                 </div>
 
-                {reportImages.length > 0 && (
-                  <div className="detail-images">
-                    {reportImages.map((img, index) => (
-                      <img
-                        key={img.image_id || index}
-                        src={imageUrl(img.image_url)}
-                        alt={`Bukti laporan ${index + 1}`}
-                      />
-                    ))}
-                  </div>
-                )}
+                <ReportPhotoGallery
+                  images={reportImages}
+                  updates={reportUpdates}
+                />
               </section>
 
               <section className="panel admin-report-readonly-history">
@@ -463,50 +457,10 @@ export default function StaffReportDetailPage({ admin = false }) {
 
                 </div>
 
-                {/* FOTO LAMPIRAN */}
-                <div className="manager-detail-gallery">
-
-                  <div className="manager-detail-section-heading">
-                    <div>
-                      <h3>Bukti Foto Laporan</h3>
-                      <p>
-                        Dokumentasi kondisi yang dilaporkan warga.
-                      </p>
-                    </div>
-
-                    <span className="manager-detail-photo-count">
-                      <FileImage size={13} />
-                      {reportImages.length} foto
-                    </span>
-                  </div>
-
-                  {reportImages.length > 0 ? (
-                    <div className="manager-detail-image-grid">
-                      {reportImages.map((img, index) => (
-                        <div
-                          className="manager-detail-image"
-                          key={index}
-                        >
-                          <img
-                            src={imageUrl(img.image_url)}
-                            alt={`Bukti laporan ${index + 1}`}
-                            loading="lazy"
-                          />
-
-                          <span>
-                            Foto {index + 1}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="manager-detail-no-image">
-                      <FileImage size={22} />
-                      <span>Belum ada foto lampiran.</span>
-                    </div>
-                  )}
-
-                </div>
+                <ReportPhotoGallery
+                  images={reportImages}
+                  updates={reportUpdates}
+                />
               </section>
 
               {/* =================================

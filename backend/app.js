@@ -8,10 +8,12 @@ const statsRoutes = require('./src/routes/statsRoutes');
 const authRoutes = require('./src/routes/authRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 
+const { uploadRoot } = require('./src/config/storage');
+
 const app = express();
 
 app.use(express.json());
-app.use('/uploads', express.static('uploads'));
+app.use('/uploads', express.static(uploadRoot));
 app.use('/api', referenceRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/auth', authRoutes);
