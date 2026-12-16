@@ -60,6 +60,8 @@ export default function StaffReportDetailPage({ admin = false }) {
   );
 
   const isCompleting = String(status || '').toLowerCase() === 'selesai';
+  const isRejected =
+    String(report?.status_name || '').toLowerCase() === 'ditolak';
 
   // Menentukan status saat ini dan tahap berikutnya.
   const currentReportStatusIndex = statusOptions.findIndex(
@@ -102,9 +104,11 @@ export default function StaffReportDetailPage({ admin = false }) {
 
     api('/statuses')
       .then((data) => {
-        const names = (data.statuses || []).map(
-          (item) => item.status_name
-        );
+        const names = (data.statuses || [])
+          .map((item) => item.status_name)
+          .filter(
+            (name) => String(name || '').toLowerCase() !== 'ditolak'
+          );
 
         if (names.length) {
           setStatusOptions(names);
@@ -254,11 +258,22 @@ export default function StaffReportDetailPage({ admin = false }) {
                   </div>
                 </div>
 
+                {isRejected && (
+                  <div className="manager-detail-rejected-notice">
+                    <b>Laporan sudah ditolak</b>
+                    <span>
+                      Status ini merupakan status akhir. Laporan tidak
+                      dapat diperbarui atau diproses kembali.
+                    </span>
+                  </div>
+                )}
+
                 <label className="manager-detail-field">
                   Status terbaru
 
                   <CustomSelect
                     value={status}
+                    disabled={isRejected}
                     onChange={(e) => {
                       const nextStatus = e.target.value;
                       setStatus(nextStatus);
@@ -268,6 +283,10 @@ export default function StaffReportDetailPage({ admin = false }) {
                       }
                     }}
                   >
+                    {isRejected && (
+                      <option value="Ditolak">Ditolak</option>
+                    )}
+
                     {statusOptions.map((item, index) => {
                       const isCurrentStatus =
                         index === currentReportStatusIndex;
@@ -298,6 +317,7 @@ export default function StaffReportDetailPage({ admin = false }) {
                     rows={5}
                     maxLength={1000}
                     value={notes}
+                    disabled={isRejected}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Tuliskan hasil verifikasi atau perkembangan penanganan laporan..."
                   />
@@ -397,7 +417,7 @@ export default function StaffReportDetailPage({ admin = false }) {
                 <button
                   type="button"
                   className="manager-detail-save"
-                  disabled={busy}
+                  disabled={busy || isRejected}
                   onClick={save}
                 >
                   {busy ? (
@@ -411,8 +431,9 @@ export default function StaffReportDetailPage({ admin = false }) {
                 </button>
 
                 <p className="manager-detail-form-hint">
-                  Pastikan status dan catatan penanganan sudah sesuai
-                  sebelum menyimpan.
+                  {isRejected
+                    ? 'Laporan yang sudah ditolak tidak dapat diperbarui lagi.'
+                    : 'Pastikan status dan catatan penanganan sudah sesuai sebelum menyimpan.'}
                 </p>
               </section>
             )}
