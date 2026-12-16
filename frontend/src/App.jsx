@@ -5,6 +5,7 @@ import AdminDashboardPage from './pages/admin/AdminDashboard';
 import AdminReportsPage from './pages/admin/AdminReports';
 import AdminStaffRequestsPage from './pages/admin/AdminStaffRequests';
 import AdminUsersPage from './pages/admin/AdminUsers';
+import AdminMasterDataPage from './pages/admin/AdminMasterData';
 import AdminProfilePage from './pages/admin/AdminProfile';
 
 import CitizenDashboardPage from './pages/warga/WargaDashboard';
@@ -3146,6 +3147,15 @@ function App() {
           element={
             <Protected roles={['admin']}>
               <AdminUsersPage />
+            </Protected>
+          }
+        />
+
+        <Route
+          path="/admin/data-master"
+          element={
+            <Protected roles={['admin']}>
+              <AdminMasterDataPage />
             </Protected>
           }
         />

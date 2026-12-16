@@ -3134,17 +3134,35 @@ tbody tr:hover {background: #f8fbf8;}
 
 .public-report-detail {
   display: inline-flex;
+  min-height: 28px;
+  box-sizing: border-box;
   align-items: center;
   align-self: flex-end;
+  justify-content: center;
   gap: 6px;
   margin-top: 10px;
+  padding: 6px 12px;
+  border: 1px solid #17643a;
+  border-radius: 9999px;
+  background: #ffffff;
   color: #17643a;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
 }
 
 .public-report-detail:hover {
+  border-color: #17643a;
+  background: #eef6ef;
   color: #0e8a45;
+  transform: translateY(-1px);
+}
+
+.public-report-detail:focus-visible {
+  outline: 3px solid rgba(36, 132, 74, .25);
+  outline-offset: 2px;
 }
 
 /* =========================
@@ -9133,3 +9151,385 @@ body .auth-page-v2 .auth-register-role-switch > a {
 body .auth-page-v2 .role-switch {
   border-radius: 9999px !important;
 }
+
+/* =====================================================
+   PUBLIC REPORT CARD - FINAL FOOTER ALIGNMENT
+   Berlaku untuk website utama dan dashboard pengelola
+   ===================================================== */
+
+/* Tinggi kartu mengikuti konten */
+.public-report-card {
+  height: auto;
+  min-height: 194px;
+  align-items: stretch;
+}
+
+/* Foto mengikuti tinggi kartu */
+.public-report-media {
+  height: auto;
+  min-height: 194px;
+}
+
+.public-report-media > img {
+  height: 100%;
+  min-height: 194px;
+}
+
+.public-report-placeholder {
+  min-height: 194px;
+}
+
+/* Konten tidak lagi terpotong */
+.public-report-content {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: visible;
+}
+
+/* Deskripsi memiliki ruang sebelum garis pemisah */
+.public-report-description {
+  display: block;
+  overflow: visible;
+  margin: 0 0 12px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #edf1ed;
+  line-height: 1.65;
+  -webkit-line-clamp: unset;
+}
+
+/* Lokasi, tanggal, dan tombol dalam satu baris */
+.public-report-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.public-report-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Ukuran tombol sama dengan Lihat Detail di Laporan Masuk */
+.public-report-detail {
+  display: inline-flex;
+  min-height: 30px;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  padding: 7px 12px;
+  border: 1px solid #17643a;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #28613c;
+  font-size: 8px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .18s ease, color .18s ease;
+}
+
+.public-report-detail:hover {
+  border-color: #17643a;
+  background: #eef6ef;
+  color: #28613c;
+  transform: none;
+}
+
+.public-report-detail svg {
+  flex: 0 0 auto;
+}
+
+/* Tablet */
+@media (max-width: 760px) {
+  .public-report-card {
+    height: auto;
+    min-height: 180px;
+  }
+
+  .public-report-media {
+    height: auto;
+    min-height: 180px;
+  }
+
+  .public-report-media > img,
+  .public-report-placeholder {
+    min-height: 180px;
+  }
+}
+
+/* Mobile: footer boleh turun baris jika ruang tidak cukup */
+@media (max-width: 520px) {
+  .public-report-card {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+  }
+
+  .public-report-media {
+    width: 100%;
+    height: 185px;
+    min-height: 185px;
+  }
+
+  .public-report-media > img,
+  .public-report-placeholder {
+    height: 185px;
+    min-height: 185px;
+  }
+
+  .public-report-content {
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .public-report-footer {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .public-report-meta {
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .public-report-detail {
+    margin-left: auto;
+  }
+}
+
+
+/* =====================================================
+   FINAL PUBLIC REPORT CARD - UNIFORM HEIGHT
+   Semua kartu seragam dan deskripsi menggunakan ellipsis
+   ===================================================== */
+
+/* Tinggi semua kartu desktop harus sama */
+.public-report-card {
+  height: 194px;
+  min-height: 194px;
+  max-height: 194px;
+  overflow: hidden;
+  align-items: stretch;
+  box-sizing: border-box;
+}
+
+/* Foto mengikuti tinggi kartu */
+.public-report-media {
+  height: 194px;
+  min-height: 194px;
+}
+
+.public-report-media > img,
+.public-report-placeholder {
+  height: 194px;
+  min-height: 194px;
+  max-height: 194px;
+}
+
+/* Area informasi kartu */
+.public-report-content {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 12px 19px;
+}
+
+/* Kategori dan status */
+.public-report-topline {
+  flex: 0 0 auto;
+  margin-bottom: 8px;
+}
+
+/* Judul maksimal dua baris */
+.public-report-content h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 5px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Deskripsi maksimal dua baris dengan ... */
+.public-report-description {
+  display: -webkit-box;
+  flex: 0 0 auto;
+  overflow: hidden;
+  margin: 0 0 7px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #edf1ed;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Footer selalu berada di bagian bawah */
+.public-report-footer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.public-report-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Tablet */
+@media (max-width: 760px) {
+  .public-report-card {
+    height: 180px;
+    min-height: 180px;
+    max-height: 180px;
+  }
+
+  .public-report-media,
+  .public-report-media > img,
+  .public-report-placeholder {
+    height: 180px;
+    min-height: 180px;
+    max-height: 180px;
+  }
+}
+
+/* Mobile: konten boleh menyesuaikan tinggi */
+@media (max-width: 520px) {
+  .public-report-card {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .public-report-media,
+  .public-report-media > img,
+  .public-report-placeholder {
+    height: 185px;
+    min-height: 185px;
+    max-height: 185px;
+  }
+
+  .public-report-content {
+    min-height: 0;
+    padding: 15px;
+  }
+
+  .public-report-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .public-report-meta {
+    flex-basis: 100%;
+  }
+
+  .public-report-detail {
+    margin-left: auto;
+  }
+}
+
+
+/* =====================================================
+   RAPATKAN DESKRIPSI DAN FOOTER LAPORAN PUBLIK
+   ===================================================== */
+
+.public-report-description {
+  margin-bottom: 5px;
+  padding-bottom: 7px;
+}
+
+.public-report-footer {
+  margin-top: 6px;
+  padding-top: 0;
+  align-items: center;
+}
+/* =====================================================
+   FINAL: POSISI DESKRIPSI PUBLIC REPORT
+   Geser deskripsi ke bawah, footer tetap
+   ===================================================== */
+
+.public-report-content {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* Deskripsi mengisi ruang kosong di atas footer */
+.public-report-description {
+  margin-top: auto;
+  margin-bottom: 5px;
+  padding-bottom: 7px;
+
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  line-height: 1.5;
+}
+
+/* Footer tetap pada posisi sebelumnya */
+.public-report-footer {
+  flex: 0 0 auto;
+  margin-top: 6px;
+  padding-top: 0;
+}
+
+/* =====================================================
+   TOMBOL LIHAT DETAIL DASHBOARD WARGA
+   Disamakan dengan Laporan Publik
+   ===================================================== */
+
+.citizen-detail-link {
+  display: inline-flex;
+  min-height: 30px;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  padding: 7px 12px;
+  border: 1px solid #17643a;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #28613c;
+  font-size: 8px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .18s ease, color .18s ease;
+}
+
+.citizen-detail-link:hover {
+  border-color: #17643a;
+  background: #eef6ef;
+  color: #28613c;
+}
+
+.citizen-detail-link svg {
+  flex: 0 0 auto;
+}
+
+.citizen-detail-link:focus-visible {
+  outline: 3px solid rgba(36, 132, 74, .25);
+  outline-offset: 2px;
+}
+

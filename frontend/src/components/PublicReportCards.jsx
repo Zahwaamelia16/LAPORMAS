@@ -117,18 +117,20 @@ export default function PublicReportCards({
                 {report.description || 'Tidak ada deskripsi laporan.'}
               </p>
 
-              <div className="public-report-meta">
-                <span>
-                  <MapPin size={14} />
-                  {location || report.location || 'Lokasi belum dicantumkan'}
-                </span>
-                <span>Dilaporkan {formatDate(report.created_at)}</span>
-              </div>
+              <div className="public-report-footer">
+                <div className="public-report-meta">
+                  <span>
+                    <MapPin size={14} />
+                    {location || report.location || 'Lokasi belum dicantumkan'}
+                  </span>
+                  <span>Dilaporkan {formatDate(report.created_at)}</span>
+                </div>
 
-              <Link to={detailPath} className="public-report-detail">
-                Lihat detail
-                <ArrowRight size={14} />
-              </Link>
+                <Link to={detailPath} className="public-report-detail">
+                  Lihat detail
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
             </div>
           </article>
         );

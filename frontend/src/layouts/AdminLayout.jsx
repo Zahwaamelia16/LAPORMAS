@@ -5,6 +5,7 @@ import {
   ClipboardList,
   ShieldCheck,
   Users,
+  Database,
   UserRound,
   LogOut,
   ChevronLeft,
@@ -18,6 +19,7 @@ const adminLinks = [
   ['/admin/laporan', 'Manajemen laporan', ClipboardList],
   ['/admin/verifikasi', 'Verifikasi pengelola', ShieldCheck],
   ['/admin/pengguna', 'Manajemen pengguna', Users],
+  ['/admin/data-master', 'Data Master', Database],
 ];
 
 export default function AdminLayout({ title, subtitle, heroContent, children }) {
