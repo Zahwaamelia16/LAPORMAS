@@ -4601,3 +4601,18 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* =====================================================
+   UKURAN BUTTON TINJAU LAPORAN BARU
+   Disamakan dengan tombol Masuk ke Dashboard
+   ===================================================== */
+
+.manager-hero-stat-row .manager-primary-button {
+  min-height: 39px;
+  padding: 10px 19px;
+  gap: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  box-sizing: border-box;
+}

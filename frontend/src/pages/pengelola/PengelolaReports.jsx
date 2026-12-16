@@ -86,6 +86,26 @@ export function StatusBadge({ value }) {
   );
 }
 
+// Tombol aksi tabel mengikuti status laporan.
+function ManagerTableAction({ report }) {
+  const status = canonicalStatus(report.status_name);
+  const targetStatus = getActionStatus(status);
+
+  return (
+    <Link
+      to={`/pengelola/laporan/${report.report_id}`}
+      state={targetStatus ? { targetStatus } : undefined}
+      className={
+        targetStatus
+          ? 'manager-action-primary'
+          : 'manager-action-outline'
+      }
+    >
+      {getActionLabel(status)}
+    </Link>
+  );
+}
+
 // Tabel ringkas untuk bagian Dashboard Pengelola
 export function StaffReportsTable({ reports = [] }) {
   if (!reports.length) {
@@ -141,12 +161,7 @@ export function StaffReportsTable({ reports = [] }) {
               </td>
 
               <td>
-                <Link
-                  to={`/pengelola/laporan/${report.report_id}`}
-                  className="manager-table-action"
-                >
-                  Tinjau <ArrowRight size={13} />
-                </Link>
+                <ManagerTableAction report={report} />
               </td>
             </tr>
           ))}

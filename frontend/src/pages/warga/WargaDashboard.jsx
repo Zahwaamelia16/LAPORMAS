@@ -52,17 +52,15 @@ function StatusBadge({ value }) {
   );
 }
 
-function StatCard({ label, value, icon: Icon }) {
-  const key = normalizeStatus(label).replaceAll(' ', '-');
-
+function StatCard({ label, value, tone, icon: Icon }) {
   return (
-    <div className={`citizen-hero-stat citizen-stat-${key}`}>
-      <div className="citizen-hero-stat-top">
+    <article className={`citizen-stat-card citizen-stat-tone-${tone}`}>
+      <div className="citizen-stat-top">
         <span>{label}</span>
-        {Icon && <Icon size={18} />}
+        {Icon && <Icon size={17} />}
       </div>
-      <strong>{value}</strong>
-    </div>
+      <strong>{Number(value || 0).toLocaleString('id-ID')}</strong>
+    </article>
   );
 }
 
@@ -409,11 +407,11 @@ export default function CitizenDashboardPage() {
       subtitle={`Halo ${user?.name?.split(' ')[0] || 'Warga'}! Pantau laporan yang pernah kamu kirim dan ikuti perkembangan penanganannya`}
       heroContent={
         <div className="citizen-hero-stats">
-          <StatCard label="Total" value={counts.total} icon={ClipboardList} />
-          <StatCard label="Menunggu" value={counts.Menunggu} icon={Clock3} />
-          <StatCard label="Diverifikasi" value={counts.Diverifikasi} icon={ShieldCheck} />
-          <StatCard label="Diproses" value={counts.Diproses} icon={Settings} />
-          <StatCard label="Selesai" value={counts.Selesai} icon={CheckCircle2} />
+          <StatCard label="Total" value={counts.total} tone="total" icon={ClipboardList} />
+          <StatCard label="Menunggu" value={counts.Menunggu} tone="waiting" icon={Clock3} />
+          <StatCard label="Diverifikasi" value={counts.Diverifikasi} tone="verified" icon={ShieldCheck} />
+          <StatCard label="Diproses" value={counts.Diproses} tone="processing" icon={Settings} />
+          <StatCard label="Selesai" value={counts.Selesai} tone="completed" icon={CheckCircle2} />
         </div>
       }
     >
