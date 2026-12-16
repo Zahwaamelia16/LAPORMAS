@@ -28,6 +28,9 @@ router.patch('/users/:id', adminUserController.updateUser);
 router.patch('/users/:id/status', adminUserController.setUserStatus);
 
 
+// Data master: pencarian peta, wilayah dan kategori laporan
+router.get('/master/geocode', adminMasterController.searchAreaLocation);
+router.get('/master/areas/:id', adminMasterController.getAreaById);
 // Data master: wilayah dan kategori laporan
 router.get('/master/areas', adminMasterController.getAreas);
 router.post('/master/areas', adminMasterController.createArea);

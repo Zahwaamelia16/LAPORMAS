@@ -12,7 +12,7 @@ const { uploadRoot } = require('./src/config/storage');
 
 const app = express();
 
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
 app.use('/uploads', express.static(uploadRoot));
 app.use('/api', referenceRoutes);
 app.use('/api/stats', statsRoutes);

@@ -1,5 +1,11 @@
 const pool = require('../config/db');
 
+const MAX_GEOJSON_SIZE = 1500000;
+const nominatimCache = new Map();
+
+let nominatimQueue = Promise.resolve();
+let lastNominatimRequest = 0;
+
 function getId(req, res) {
   const id = Number(req.params.id);
 
@@ -31,6 +37,153 @@ function handleDatabaseError(res, error, label) {
   });
 }
 
+function validateBoundary(boundary) {
+  if (boundary == null) {
+    return { valid: true, value: null };
+  }
+
+  if (
+    typeof boundary !== 'object' ||
+    Array.isArray(boundary) ||
+    !['Polygon', 'MultiPolygon'].includes(boundary.type) ||
+    !Array.isArray(boundary.coordinates) ||
+    boundary.coordinates.length === 0
+  ) {
+    return {
+      valid: false,
+      message: 'Batas wilayah harus berupa GeoJSON Polygon atau MultiPolygon.',
+    };
+  }
+
+  let serialized;
+
+  try {
+    serialized = JSON.stringify(boundary);
+  } catch {
+    return {
+      valid: false,
+      message: 'Format GeoJSON tidak valid.',
+    };
+  }
+
+  if (serialized.length > MAX_GEOJSON_SIZE) {
+    return {
+      valid: false,
+      message: 'Ukuran batas wilayah terlalu besar. Cari ulang batas wilayah dengan geometri yang lebih sederhana.',
+    };
+  }
+
+  return {
+    valid: true,
+    value: serialized,
+  };
+}
+
+// Antrian global pada proses backend: maksimal satu request tiap 1,1 detik.
+function requestNominatim(url) {
+  const task = nominatimQueue.then(async () => {
+    const elapsed = Date.now() - lastNominatimRequest;
+    const wait = Math.max(0, 1100 - elapsed);
+
+    if (wait > 0) {
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+
+    lastNominatimRequest = Date.now();
+
+    const response = await fetch(url, {
+      headers: {
+        'User-Agent': 'LAPORMAS/1.0 (+https://lapormasofficial.vercel.app/)',
+        'Accept-Language': 'id,en',
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Layanan pencarian lokasi merespons ${response.status}.`);
+    }
+
+    return response.json();
+  });
+
+  nominatimQueue = task.catch(() => {});
+  return task;
+}
+
+// ==========================================
+// PENCARIAN LOKASI DAN BATAS WILAYAH
+// ==========================================
+
+exports.searchAreaLocation = async (req, res) => {
+  const query = typeof req.query.q === 'string'
+    ? req.query.q.trim()
+    : '';
+
+  if (query.length < 5 || query.length > 300) {
+    return res.status(400).json({
+      message: 'Kata pencarian harus berisi 5 sampai 300 karakter.',
+    });
+  }
+
+  const cacheKey = query.toLowerCase();
+  const cached = nominatimCache.get(cacheKey);
+
+  if (cached && cached.expiresAt > Date.now()) {
+    return res.json({
+      message: 'Hasil pencarian lokasi berhasil dimuat.',
+      results: cached.results,
+      cached: true,
+    });
+  }
+
+  try {
+    const params = new URLSearchParams({
+      q: query,
+      format: 'jsonv2',
+      polygon_geojson: '1',
+      polygon_threshold: '0.0001',
+      addressdetails: '1',
+      limit: '5',
+      countrycodes: 'id',
+    });
+
+    const url = `https://nominatim.openstreetmap.org/search?${params}`;
+    const data = await requestNominatim(url);
+
+    const results = (Array.isArray(data) ? data : []).map((item) => ({
+      place_id: item.place_id,
+      display_name: item.display_name,
+      lat: item.lat,
+      lon: item.lon,
+      type: item.type,
+      category: item.category,
+      geojson: item.geojson || null,
+    }));
+
+    nominatimCache.set(cacheKey, {
+      results,
+      expiresAt: Date.now() + 10 * 60 * 1000,
+    });
+
+    if (nominatimCache.size > 50) {
+      const oldestKey = nominatimCache.keys().next().value;
+      nominatimCache.delete(oldestKey);
+    }
+
+    return res.json({
+      message: 'Hasil pencarian lokasi berhasil dimuat.',
+      results,
+      cached: false,
+    });
+  } catch (error) {
+    console.error('Gagal mencari batas wilayah:', error.message);
+
+    return res.status(502).json({
+      message: 'Layanan peta belum dapat dihubungi. Silakan coba kembali.',
+    });
+  }
+};
+
 // ==========================================
 // MANAJEMEN WILAYAH
 // ==========================================
@@ -43,6 +196,7 @@ exports.getAreas = async (req, res) => {
         a.village_name,
         a.district_name,
         a.regency_name,
+        (a.boundary_geojson IS NOT NULL) AS has_boundary,
         (SELECT COUNT(*) FROM reports r
           WHERE r.area_id = a.area_id)::int AS report_count,
         (SELECT COUNT(*) FROM user_profiles p
@@ -62,11 +216,45 @@ exports.getAreas = async (req, res) => {
   }
 };
 
+exports.getAreaById = async (req, res) => {
+  const id = getId(req, res);
+  if (!id) return;
+
+  try {
+    const result = await pool.query(
+      `SELECT
+         area_id,
+         village_name,
+         district_name,
+         regency_name,
+         boundary_geojson,
+         (boundary_geojson IS NOT NULL) AS has_boundary
+       FROM areas
+       WHERE area_id = $1`,
+      [id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        message: 'Wilayah tidak ditemukan.',
+      });
+    }
+
+    return res.json({
+      message: 'Detail wilayah berhasil dimuat.',
+      area: result.rows[0],
+    });
+  } catch (error) {
+    return handleDatabaseError(res, error, 'detail wilayah');
+  }
+};
+
 exports.createArea = async (req, res) => {
   const {
     village_name,
     district_name,
     regency_name,
+    boundary_geojson,
   } = req.body || {};
 
   const village = typeof village_name === 'string' ? village_name.trim() : '';
@@ -85,12 +273,27 @@ exports.createArea = async (req, res) => {
     });
   }
 
+  const boundary = validateBoundary(boundary_geojson);
+  if (!boundary.valid) {
+    return res.status(400).json({ message: boundary.message });
+  }
+
   try {
     const result = await pool.query(
-      `INSERT INTO areas (village_name, district_name, regency_name)
-       VALUES ($1, $2, $3)
-       RETURNING area_id, village_name, district_name, regency_name`,
-      [village, district, regency]
+      `INSERT INTO areas (
+         village_name,
+         district_name,
+         regency_name,
+         boundary_geojson
+       )
+       VALUES ($1, $2, $3, $4::jsonb)
+       RETURNING
+         area_id,
+         village_name,
+         district_name,
+         regency_name,
+         (boundary_geojson IS NOT NULL) AS has_boundary`,
+      [village, district, regency, boundary.value]
     );
 
     return res.status(201).json({
@@ -128,15 +331,48 @@ exports.updateArea = async (req, res) => {
     });
   }
 
+  const boundaryProvided = Object.prototype.hasOwnProperty.call(
+    req.body || {},
+    'boundary_geojson'
+  );
+
+  let boundaryValue = null;
+
+  if (boundaryProvided) {
+    const boundary = validateBoundary(req.body.boundary_geojson);
+
+    if (!boundary.valid) {
+      return res.status(400).json({ message: boundary.message });
+    }
+
+    boundaryValue = boundary.value;
+  }
+
   try {
     const result = await pool.query(
       `UPDATE areas
        SET village_name = $1,
            district_name = $2,
-           regency_name = $3
-       WHERE area_id = $4
-       RETURNING area_id, village_name, district_name, regency_name`,
-      [village, district, regency, id]
+           regency_name = $3,
+           boundary_geojson = CASE
+             WHEN $5::boolean THEN $4::jsonb
+             ELSE boundary_geojson
+           END
+       WHERE area_id = $6
+       RETURNING
+         area_id,
+         village_name,
+         district_name,
+         regency_name,
+         (boundary_geojson IS NOT NULL) AS has_boundary`,
+      [
+        village,
+        district,
+        regency,
+        boundaryValue,
+        boundaryProvided,
+        id,
+      ]
     );
 
     if (result.rowCount === 0) {
