@@ -2,6 +2,7 @@ import { ArrowLeft, FileImage } from 'lucide-react';
 
 import { formatDate, imageUrl } from '../api';
 import ReportLocationMap from './ReportLocationMap';
+
 /*
  * Komponen tampilan Detail Laporan yang dipakai bersama
  * oleh halaman warga/publik, pengelola, dan admin
@@ -96,6 +97,17 @@ export function ReportDetailOverview({ report, extraInfo = [], children }) {
   const afterImages = getAfterImages(report);
   const beforeImages = Array.isArray(report.images) ? report.images : [];
 
+  const isRejected =
+    String(report.status_name || '').toLowerCase() === 'ditolak';
+
+  const rejectionUpdate = (report.updates || []).find(
+    (update) =>
+      String(update.new_status || '').trim().toLowerCase() === 'ditolak'
+  );
+
+  const rejectionReason =
+    report.rejection_reason || rejectionUpdate?.notes || '';
+
   const infoItems = [
     { label: 'Kategori', value: report.category_name || '-' },
     { label: 'Lokasi kejadian', value: report.location || '-' },
@@ -109,6 +121,17 @@ export function ReportDetailOverview({ report, extraInfo = [], children }) {
         <ReportStatus value={report.status_name} />
         <span>Dikirim {formatDate(report.created_at)}</span>
       </div>
+
+      {isRejected && (
+        <div className="public-detail-rejection-notice">
+          <b>Laporan tidak dapat ditindaklanjuti</b>
+          <span>Alasan penolakan dari pengelola:</span>
+          <p>
+            {rejectionReason ||
+              'Pengelola belum memberikan keterangan penolakan.'}
+          </p>
+        </div>
+      )}
 
       <h2>{report.title}</h2>
       <p>{report.description || 'Tidak ada deskripsi laporan.'}</p>
