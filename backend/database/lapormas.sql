@@ -186,7 +186,8 @@ INSERT INTO report_statuses (status_name, description) VALUES
     ('Menunggu', 'Laporan sudah dikirim dan menunggu pemeriksaan.'),
     ('Diverifikasi', 'Laporan sudah diperiksa dan dinyatakan valid.'),
     ('Diproses', 'Laporan sedang ditangani oleh pengelola atau unit terkait.'),
-    ('Selesai', 'Penanganan laporan telah selesai.')
+    ('Selesai', 'Penanganan laporan telah selesai.'),
+    ('Ditolak', 'Laporan tidak dapat ditindaklanjuti berdasarkan hasil verifikasi pengelola.')
 ON CONFLICT (status_name) DO NOTHING;
 
 -- Cek hasil pembuatan tabel:

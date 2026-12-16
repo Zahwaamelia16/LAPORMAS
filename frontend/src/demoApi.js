@@ -33,12 +33,12 @@ const statuses = [
 ];
 
 const areas = [
-  { area_id: 1, village_name: 'Ketintang', district_name: 'Gayungan', regency_name: 'Surabaya' },
-  { area_id: 2, village_name: 'Jambangan', district_name: 'Jambangan', regency_name: 'Surabaya' },
-  { area_id: 3, village_name: 'Sidosermo', district_name: 'Wonocolo', regency_name: 'Surabaya' },
+  { area_id: 1, village_name: 'Ketintang', district_name: 'Gayungan', regency_name: 'Kota Surabaya' },
+  { area_id: 2, village_name: 'Jambangan', district_name: 'Jambangan', regency_name: 'Kota Surabaya' },
+  { area_id: 3, village_name: 'Sidosermo', district_name: 'Wonocolo', regency_name: 'Kota Surabaya' },
   { area_id: 4, village_name: 'Sidoharjo', district_name: 'Gedangan', regency_name: 'Sidoarjo' },
   { area_id: 5, village_name: 'Waru', district_name: 'Waru', regency_name: 'Sidoarjo' },
-  { area_id: 6, village_name: 'Keputih', district_name: 'Sukolilo', regency_name: 'Surabaya' },
+  { area_id: 6, village_name: 'Keputih', district_name: 'Sukolilo', regency_name: 'Kota Surabaya' },
 ];
 
 const seedReports = [
@@ -53,7 +53,7 @@ const seedReports = [
     area_id: 1,
     village_name: 'Ketintang',
     district_name: 'Gayungan',
-    regency_name: 'Surabaya',
+    regency_name: 'Kota Surabaya',
     title: 'Jalan berlubang di dekat taman warga',
     description: 'Terdapat beberapa lubang pada badan jalan yang cukup dalam. Kondisi ini menyulitkan pengendara, terutama saat malam hari dan setelah hujan.',
     location: 'Jl. Melati, dekat taman RW 04',
@@ -77,7 +77,7 @@ const seedReports = [
     area_id: 1,
     village_name: 'Ketintang',
     district_name: 'Gayungan',
-    regency_name: 'Surabaya',
+    regency_name: 'Kota Surabaya',
     title: 'Sampah menumpuk di pinggir jalan',
     description: 'Tumpukan sampah belum diangkut selama beberapa hari dan mulai menimbulkan bau tidak sedap bagi warga sekitar.',
     location: 'Jl. Kenanga, dekat pos RT 02',
@@ -98,7 +98,7 @@ const seedReports = [
     area_id: 2,
     village_name: 'Jambangan',
     district_name: 'Jambangan',
-    regency_name: 'Surabaya',
+    regency_name: 'Kota Surabaya',
     title: 'Lampu jalan kembali menyala',
     description: 'Lampu penerangan jalan sebelumnya mati. Pengelola telah melakukan pemeriksaan dan mengganti komponen yang rusak.',
     location: 'Jl. Anggrek, sisi lapangan warga',
@@ -145,7 +145,7 @@ const demoUsers = [
     address: 'Jl. Ketintang, Surabaya',
     village_name: 'Ketintang',
     district_name: 'Gayungan',
-    regency_name: 'Surabaya',
+    regency_name: 'Kota Surabaya',
     citizen_area_id: 1,
   },
   {
@@ -171,7 +171,7 @@ const defaultRequests = [
     office_address: 'Jl. Raya Jemursari, Surabaya',
     village_name: 'Jambangan',
     district_name: 'Jambangan',
-    regency_name: 'Surabaya',
+    regency_name: 'Kota Surabaya',
     proof_url: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1000&q=80',
     status: 'pending',
   },
@@ -389,6 +389,15 @@ export async function demoApi(path, options = {}) {
     return demoApi(`/reports/${assignedDetailMatch[1]}`, { method: 'GET' });
   }
 
+  const publicDetailMatch = pathname.match(/^\/reports\/public\/(\d+)$/);
+  if (publicDetailMatch && method === 'GET') {
+    const report = getReports().find(
+      (item) => item.report_id === Number(publicDetailMatch[1])
+    );
+    if (!report) throw new Error('Laporan tidak ditemukan.');
+    return createResponse({ report });
+  }
+
   const detailMatch = pathname.match(/^\/reports\/(\d+)$/);
   if (detailMatch && method === 'GET') {
     const report = getReports().find((item) => item.report_id === Number(detailMatch[1]));
@@ -401,12 +410,30 @@ export async function demoApi(path, options = {}) {
     const reports = getReports();
     const report = reports.find((item) => item.report_id === Number(statusMatch[1]));
     if (!report) throw new Error('Laporan tidak ditemukan.');
+    const previousStatus = report.status_name;
     const nextStatus = options.body?.status_name || report.status_name;
+    const notes = String(options.body?.notes || '').trim();
+
+    if (String(previousStatus).toLowerCase() === 'ditolak') {
+      throw new Error('Laporan yang sudah ditolak tidak dapat diperbarui lagi.');
+    }
+
+    if (String(nextStatus).toLowerCase() === 'ditolak') {
+      if (String(previousStatus).toLowerCase() !== 'menunggu') {
+        throw new Error('Laporan hanya dapat ditolak ketika berstatus Menunggu.');
+      }
+
+      if (!notes) {
+        throw new Error('Alasan dan keterangan penolakan wajib diisi.');
+      }
+    }
+
     report.status_name = nextStatus;
     report.status_id = statusId(nextStatus);
     report.updates = [...(report.updates || []), {
+      old_status: previousStatus,
       new_status: nextStatus,
-      notes: options.body?.notes || 'Status diperbarui.',
+      notes: notes || 'Status diperbarui.',
       updated_at: new Date().toISOString(),
     }];
     write(STORAGE.reports, reports);

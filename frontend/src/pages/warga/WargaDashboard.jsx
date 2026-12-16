@@ -35,6 +35,7 @@ const STATUS_TABS = [
   'Diverifikasi',
   'Diproses',
   'Selesai',
+  'Ditolak',
 ];
 
 function normalizeStatus(value) {
@@ -118,9 +119,14 @@ function ReportTimeline({ report }) {
     (a, b) => new Date(a.updated_at) - new Date(b.updated_at)
   );
 
-  const currentIndex = STATUS_ORDER.findIndex(
-    (status) => normalizeStatus(status) === normalizeStatus(report.status_name)
-  );
+  const isRejected = normalizeStatus(report.status_name) === 'ditolak';
+
+  const currentIndex = isRejected
+    ? 0
+    : STATUS_ORDER.findIndex(
+        (status) =>
+          normalizeStatus(status) === normalizeStatus(report.status_name)
+      );
 
   const updateDates = {};
 
@@ -303,6 +309,7 @@ export default function CitizenDashboardPage() {
       Diverifikasi: 0,
       Diproses: 0,
       Selesai: 0,
+      Ditolak: 0,
     };
 
     reports.forEach((report) => {
@@ -311,7 +318,11 @@ export default function CitizenDashboardPage() {
           normalizeStatus(item) === normalizeStatus(report.status_name)
       );
 
-      if (status) result[status] += 1;
+      if (status) {
+        result[status] += 1;
+      } else if (normalizeStatus(report.status_name) === 'ditolak') {
+        result.Ditolak += 1;
+      }
     });
 
     return result;

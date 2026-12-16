@@ -9533,3 +9533,103 @@ body .auth-page-v2 .role-switch {
   outline-offset: 2px;
 }
 
+
+/* =====================================================
+   LAPORMAS - GLOBAL LEAFLET ZOOM CONTROL
+   Berlaku untuk seluruh peta lokasi
+   ===================================================== */
+
+.leaflet-control-zoom {
+  display: flex !important;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.leaflet-control-zoom a,
+.leaflet-control-zoom a:hover {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 36px !important;
+  height: 36px !important;
+  box-sizing: border-box;
+  border: 1px solid #DCE8DF !important;
+  border-radius: 10px !important;
+  background: #FFFFFF !important;
+  color: #17643A !important;
+  font-family: inherit;
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-indent: 0 !important;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(10, 37, 22, .12);
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.leaflet-control-zoom a:hover {
+  border-color: #17643A !important;
+  background: #17643A !important;
+  color: #FFFFFF !important;
+}
+
+.leaflet-control-zoom a:active {
+  transform: scale(.96);
+}
+
+.leaflet-control-zoom a.leaflet-disabled,
+.leaflet-control-zoom a.leaflet-disabled:hover {
+  border-color: #E2EAE4 !important;
+  background: #F3F7F4 !important;
+  color: #A8B8AC !important;
+  box-shadow: none;
+  cursor: default;
+}
+
+/* Koreksi posisi visual ikon zoom Leaflet */
+.leaflet-control-zoom a {
+  padding: 0 0 2px !important;
+  line-height: 1 !important;
+  font-family: Arial, sans-serif !important;
+}
+
+
+/* =====================================================
+   DETAIL LAPORAN WARGA - INFORMASI PENOLAKAN
+   ===================================================== */
+
+.public-detail-rejection-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 15px 0 20px;
+  padding: 15px 17px;
+  border: 1px solid #f0cecb;
+  border-left: 4px solid #b93838;
+  border-radius: 9px;
+  background: #fff6f5;
+}
+
+.public-detail-rejection-notice b {
+  color: #a83232;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.public-detail-rejection-notice > span {
+  color: #866765;
+  font-size: 10px;
+}
+
+.public-detail-rejection-notice p {
+  margin: 0;
+  color: #684b49;
+  font-size: 11px;
+  line-height: 1.7;
+  white-space: pre-line;
+}

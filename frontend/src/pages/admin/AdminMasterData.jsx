@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  CheckCircle2,
   Database,
   MapPin,
   Tag,
@@ -33,6 +32,7 @@ import 'leaflet/dist/leaflet.css';
 import { api } from '../../api';
 import AdminLayout from '../../layouts/AdminLayout';
 import AdminActionModal from '../../components/AdminActionModal';
+import { useToast } from '../../components/ToastProvider';
 import '../../styles/adminMasterData.css';
 
 const emptyArea = {
@@ -99,6 +99,7 @@ function AreaMapViewport({ boundary, position }) {
 
 
 export default function AdminMasterDataPage() {
+  const { showToast: showGlobalToast } = useToast();
   const [activeTab, setActiveTab] = useState('areas');
   const [areas, setAreas] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -110,7 +111,6 @@ export default function AdminMasterDataPage() {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
-  const [toast, setToast] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [mapPosition, setMapPosition] = useState(null);
   const [boundaryGeoJSON, setBoundaryGeoJSON] = useState(null);
@@ -158,8 +158,9 @@ export default function AdminMasterDataPage() {
   }, [reloadKey]);
 
   function showToast(type, message) {
-    setToast({ type, message });
+    showGlobalToast(message, type);
   }
+
 
   const isAreaTab = activeTab === 'areas';
 
@@ -423,7 +424,7 @@ export default function AdminMasterDataPage() {
 
   return (
     <AdminLayout
-      title="Data Master"
+      title="Pengelolaan Data"
       subtitle="Kelola referensi wilayah dan kategori yang digunakan dalam laporan LAPORMAS."
     >
       {error && (
@@ -435,29 +436,6 @@ export default function AdminMasterDataPage() {
             onClick={() => setReloadKey((value) => value + 1)}
           >
             Coba lagi
-          </button>
-        </div>
-      )}
-
-      {toast && (
-        <div
-          className={`admin-master-toast ${
-            toast.type === 'error' ? 'is-error' : 'is-success'
-          }`}
-          role={toast.type === 'error' ? 'alert' : 'status'}
-        >
-          {toast.type === 'error'
-            ? <AlertTriangle size={19} />
-            : <CheckCircle2 size={19} />}
-
-          <span>{toast.message}</span>
-
-          <button
-            type="button"
-            aria-label="Tutup notifikasi"
-            onClick={() => setToast(null)}
-          >
-            <X size={15} />
           </button>
         </div>
       )}
@@ -497,7 +475,7 @@ export default function AdminMasterDataPage() {
       <section className="admin-master-panel">
         <div className="admin-master-heading">
           <div>
-            <h2>Pengelolaan Data Master</h2>
+            <h2>Pengelolaan Data</h2>
             <p>
               Tambahkan atau perbarui referensi untuk formulir dan filter laporan.
             </p>
@@ -522,7 +500,6 @@ export default function AdminMasterDataPage() {
             onClick={() => {
               setActiveTab('areas');
               setSearch('');
-              setToast(null);
             }}
           >
             <MapPin size={16} />
@@ -538,7 +515,6 @@ export default function AdminMasterDataPage() {
             onClick={() => {
               setActiveTab('categories');
               setSearch('');
-              setToast(null);
             }}
           >
             <Tag size={16} />

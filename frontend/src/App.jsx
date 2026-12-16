@@ -852,6 +852,14 @@ function PublicReportDetail({ track = false, manager = false }) {
     )
   );
 
+  const rejectionUpdate = (report?.updates || []).find(
+    (update) =>
+      String(update.new_status || '').trim().toLowerCase() === 'ditolak'
+  );
+
+  const rejectionReason =
+    report?.rejection_reason || rejectionUpdate?.notes || '';
+
   return (
     <Layout title="" subtitle="">
       <section className="public-detail-hero">
@@ -895,6 +903,17 @@ function PublicReportDetail({ track = false, manager = false }) {
                 <Status value={report.status_name} />
                 <span>Dikirim {formatDate(report.created_at)}</span>
               </div>
+
+              {String(report.status_name || '').toLowerCase() === 'ditolak' && (
+                <div className="public-detail-rejection-notice">
+                  <b>Laporan tidak dapat ditindaklanjuti</b>
+                  <span>Alasan penolakan dari pengelola:</span>
+                  <p>
+                    {rejectionReason ||
+                      'Pengelola belum memberikan keterangan penolakan.'}
+                  </p>
+                </div>
+              )}
 
               <h2>{report.title}</h2>
               <p>{report.description}</p>

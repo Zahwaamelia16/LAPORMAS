@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const RAILWAY_API = 'https://happy-liberation-production-35fd68ae.up.railway.app';
+const LOCAL_API = 'http://localhost:3000';
 
 export default defineConfig({
   plugins: [react()],
@@ -9,12 +9,12 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: RAILWAY_API,
+        target: LOCAL_API,
         changeOrigin: true,
         secure: true,
       },
       '/uploads': {
-        target: RAILWAY_API,
+        target: LOCAL_API,
         changeOrigin: true,
         secure: true,
       },

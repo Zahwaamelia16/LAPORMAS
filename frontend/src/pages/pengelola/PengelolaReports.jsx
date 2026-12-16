@@ -1,7 +1,7 @@
 import { useToast } from '../../components/ToastProvider';
 import CustomSelect from '../../components/CustomSelect';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -14,10 +14,24 @@ import {
   MapPin,
   Search,
   UserRound,
+  X,
+  XCircle,
+  AlertTriangle,
+  Check,
+  ChevronDown,
 } from 'lucide-react';
 
 import { api, formatDate, imageUrl } from '../../api';
 import StaffLayout from '../../layouts/PengelolaLayout';
+
+const REJECTION_REASONS = [
+  'Laporan duplikat',
+  'Lokasi tidak sesuai',
+  'Informasi tidak lengkap atau tidak jelas',
+  'Di luar cakupan LAPORMAS',
+  'Kategori laporan tidak sesuai',
+  'Lainnya',
+];
 
 function normalizeStatus(value) {
   const status = String(value || '').trim().toLowerCase();
@@ -33,6 +47,7 @@ function canonicalStatus(value) {
   if (key === 'diverifikasi') return 'Diverifikasi';
   if (key === 'diproses') return 'Diproses';
   if (key === 'selesai') return 'Selesai';
+  if (key === 'ditolak') return 'Ditolak';
 
   return value || 'Menunggu';
 }
@@ -172,7 +187,7 @@ export function StaffReportsTable({ reports = [] }) {
 }
 
 // Kartu laporan untuk halaman Laporan Masuk
-function ManagerReportCard({ report }) {
+function ManagerReportCard({ report, onReject }) {
   const images = Array.isArray(report.images) ? report.images : [];
   const firstImage = images[0]?.image_url;
   const status = canonicalStatus(report.status_name);
@@ -274,6 +289,17 @@ function ManagerReportCard({ report }) {
               </Link>
             )}
 
+            {status === 'Menunggu' && (
+              <button
+                type="button"
+                className="manager-action-reject"
+                onClick={() => onReject(report)}
+              >
+                <XCircle size={13} />
+                Tolak
+              </button>
+            )}
+
             <Link
               to={`/pengelola/laporan/${report.report_id}`}
               className="manager-action-outline"
@@ -301,6 +327,43 @@ export default function StaffReportsPage() {
   const [villageFilter, setVillageFilter] = useState('');
   const [sortOrder, setSortOrder] = useState('terbaru');
   const [visibleCount, setVisibleCount] = useState(4);
+
+  const [rejectingReport, setRejectingReport] = useState(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejectDropdownOpen, setRejectDropdownOpen] = useState(false);
+  const rejectDropdownRef = useRef(null);
+
+  // Tutup dropdown ketika klik di luar atau menekan Escape.
+  useEffect(() => {
+    if (!rejectDropdownOpen) return undefined;
+
+    const handleOutsideClick = (event) => {
+      if (!rejectDropdownRef.current?.contains(event.target)) {
+        setRejectDropdownOpen(false);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setRejectDropdownOpen(false);
+        rejectDropdownRef.current
+          ?.querySelector('.manager-reject-select-trigger')
+          ?.focus();
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('touchstart', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('touchstart', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [rejectDropdownOpen]);
+  const [rejectDetails, setRejectDetails] = useState('');
+  const [rejectBusy, setRejectBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -345,6 +408,7 @@ export default function StaffReportsPage() {
         if (status === 'diverifikasi') result.Diverifikasi += 1;
         if (status === 'diproses') result.Diproses += 1;
         if (status === 'selesai') result.Selesai += 1;
+        if (status === 'ditolak') result.Ditolak += 1;
 
         return result;
       },
@@ -354,6 +418,7 @@ export default function StaffReportsPage() {
         Diverifikasi: 0,
         Diproses: 0,
         Selesai: 0,
+        Ditolak: 0,
       }
     );
   }, [reports]);
@@ -395,12 +460,16 @@ export default function StaffReportsPage() {
     });
 
     return result.sort((a, b) => {
-      const aCompleted = normalizeStatus(a.status_name) === 'selesai';
-      const bCompleted = normalizeStatus(b.status_name) === 'selesai';
+      const aFinal = ['selesai', 'ditolak'].includes(
+        normalizeStatus(a.status_name)
+      );
+      const bFinal = ['selesai', 'ditolak'].includes(
+        normalizeStatus(b.status_name)
+      );
 
-      // Laporan selesai selalu ditempatkan paling bawah.
-      if (aCompleted !== bCompleted) {
-        return aCompleted ? 1 : -1;
+      // Laporan dengan status akhir ditempatkan paling bawah.
+      if (aFinal !== bFinal) {
+        return aFinal ? 1 : -1;
       }
 
       // Urutkan berdasarkan tanggal sesuai pilihan pengguna.
@@ -423,6 +492,68 @@ export default function StaffReportsPage() {
   const updateFilter = (setter, value) => {
     setter(value);
     setVisibleCount(4);
+  };
+
+  const openRejectModal = (report) => {
+    setRejectingReport(report);
+    setRejectReason('');
+    setRejectDetails('');
+    setRejectDropdownOpen(false);
+  };
+
+  const closeRejectModal = () => {
+    if (rejectBusy) return;
+    setRejectingReport(null);
+    setRejectReason('');
+    setRejectDetails('');
+    setRejectDropdownOpen(false);
+  };
+
+  const submitRejection = async () => {
+    if (!rejectingReport || !rejectReason || !rejectDetails.trim()) {
+      showToast('Pilih alasan dan isi keterangan penolakan terlebih dahulu.', 'error');
+      return;
+    }
+
+    const notes =
+      `Alasan penolakan: ${rejectReason}\n` +
+      `Keterangan: ${rejectDetails.trim()}`;
+
+    setRejectBusy(true);
+
+    try {
+      const data = await api(
+        `/reports/${rejectingReport.report_id}/status`,
+        {
+          method: 'PATCH',
+          body: {
+            status_name: 'Ditolak',
+            notes,
+          },
+        }
+      );
+
+      setReports((current) =>
+        current.map((item) =>
+          Number(item.report_id) === Number(rejectingReport.report_id)
+            ? (data.report || { ...item, status_name: 'Ditolak' })
+            : item
+        )
+      );
+
+      setRejectingReport(null);
+      setRejectReason('');
+      setRejectDetails('');
+
+      showToast(
+        data?.message || 'Laporan berhasil ditolak.',
+        'success'
+      );
+    } catch (err) {
+      showToast(err.message || 'Gagal menolak laporan.', 'error');
+    } finally {
+      setRejectBusy(false);
+    }
   };
 
   return (
@@ -518,7 +649,11 @@ export default function StaffReportsPage() {
         ) : visibleReports.length ? (
           <div className="manager-report-list">
             {visibleReports.map((report) => (
-              <ManagerReportCard key={report.report_id} report={report} />
+              <ManagerReportCard
+                key={report.report_id}
+                report={report}
+                onReject={openRejectModal}
+              />
             ))}
           </div>
         ) : (
@@ -542,6 +677,159 @@ export default function StaffReportsPage() {
           </div>
         )}
       </div>
+
+      {rejectingReport && (
+        <div
+          className="manager-reject-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              !rejectBusy
+            ) {
+              closeRejectModal();
+            }
+          }}
+        >
+          <section
+            className="manager-reject-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="manager-reject-title"
+          >
+            <div className="manager-reject-heading">
+              <span className="manager-reject-icon">
+                <AlertTriangle size={21} />
+              </span>
+
+              <div>
+                <h2 id="manager-reject-title">Tolak laporan?</h2>
+                <p>
+                  Laporan {rejectingReport.report_code} akan ditandai
+                  sebagai Ditolak.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="manager-reject-close"
+                onClick={closeRejectModal}
+                disabled={rejectBusy}
+                aria-label="Tutup modal"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="manager-reject-report-info">
+              <b>{rejectingReport.title}</b>
+              <span>
+                Pelapor: {rejectingReport.reporter_name || 'Warga LAPORMAS'}
+              </span>
+            </div>
+
+            <div className="manager-reject-field">
+              <span>Alasan penolakan <em>Wajib diisi</em></span>
+
+              <div
+                className="manager-reject-select-wrap"
+                ref={rejectDropdownRef}
+              >
+                <button
+                  type="button"
+                  className="manager-reject-select-trigger"
+                  onClick={() =>
+                    setRejectDropdownOpen((current) => !current)
+                  }
+                  disabled={rejectBusy}
+                  aria-label="Pilih alasan penolakan"
+                  aria-haspopup="listbox"
+                  aria-expanded={rejectDropdownOpen}
+                >
+                  <span className={!rejectReason ? 'is-placeholder' : ''}>
+                    {rejectReason || 'Pilih alasan penolakan'}
+                  </span>
+
+                  <ChevronDown
+                    size={16}
+                    className={rejectDropdownOpen ? 'is-open' : ''}
+                  />
+                </button>
+
+                {rejectDropdownOpen && (
+                  <div
+                    className="manager-reject-select-menu"
+                    role="listbox"
+                    aria-label="Daftar alasan penolakan"
+                  >
+                    {REJECTION_REASONS.map((reason) => (
+                      <button
+                        type="button"
+                        key={reason}
+                        role="option"
+                        aria-selected={rejectReason === reason}
+                        className={`manager-reject-select-option ${
+                          rejectReason === reason ? 'selected' : ''
+                        }`}
+                        disabled={rejectBusy}
+                        onClick={() => {
+                          setRejectReason(reason);
+                          setRejectDropdownOpen(false);
+                        }}
+                      >
+                        <span>{reason}</span>
+                        {rejectReason === reason && <Check size={15} />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <label className="manager-reject-field">
+              <span>Keterangan untuk warga <em>Wajib diisi</em></span>
+              <textarea
+                rows={4}
+                maxLength={800}
+                value={rejectDetails}
+                onChange={(event) => setRejectDetails(event.target.value)}
+                disabled={rejectBusy}
+                placeholder="Jelaskan alasan penolakan dengan bahasa yang sopan dan mudah dipahami warga..."
+              />
+              <small>{rejectDetails.length}/800 karakter</small>
+            </label>
+
+            <div className="manager-reject-note">
+              Warga dapat melihat alasan dan keterangan ini pada detail
+              laporan. Laporan yang ditolak tidak dapat diproses kembali.
+            </div>
+
+            <div className="manager-reject-actions">
+              <button
+                type="button"
+                className="manager-reject-cancel"
+                onClick={closeRejectModal}
+                disabled={rejectBusy}
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                className="manager-reject-submit"
+                onClick={submitRejection}
+                disabled={
+                  rejectBusy ||
+                  !rejectReason ||
+                  !rejectDetails.trim()
+                }
+              >
+                {rejectBusy ? 'Menyimpan...' : 'Tolak Laporan'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </StaffLayout>
   );
 }

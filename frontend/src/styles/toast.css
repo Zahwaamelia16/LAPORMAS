@@ -7,7 +7,7 @@
   position: fixed;
   top: 22px;
   right: 25px;
-  z-index: 10000;
+  z-index: 130000;
 
   display: flex;
   width: min(390px, calc(100vw - 32px));

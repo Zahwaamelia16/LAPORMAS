@@ -349,47 +349,77 @@ async function updateReportStatus(req, res) {
             .trim()
             .toLowerCase();
 
-        const statusFlow = [
-            'menunggu',
-            'diverifikasi',
-            'diproses',
-            'selesai',
-        ];
+        const isRejecting = requestedStatusKey === 'ditolak';
 
-        const currentIndex = statusFlow.indexOf(currentStatusKey);
-
-        if (currentIndex === -1) {
+        // Status Ditolak merupakan status akhir.
+        if (currentStatusKey === 'ditolak') {
             return await rejectTransaction(
                 400,
-                'Status laporan saat ini tidak dikenali dalam alur penanganan.'
+                'Laporan yang sudah ditolak tidak dapat diperbarui lagi.'
             );
+        }
+
+        if (isRejecting) {
+            // Penolakan hanya diperbolehkan dari status Menunggu.
+            if (currentStatusKey !== 'menunggu') {
+                return await rejectTransaction(
+                    400,
+                    'Laporan hanya dapat ditolak ketika berstatus Menunggu.'
+                );
+            }
+
+            if (!notes) {
+                return await rejectTransaction(
+                    400,
+                    'Alasan dan keterangan penolakan wajib diisi.'
+                );
+            }
+        } else {
+            const statusFlow = [
+                'menunggu',
+                'diverifikasi',
+                'diproses',
+                'selesai',
+            ];
+
+            const currentIndex = statusFlow.indexOf(currentStatusKey);
+
+            if (currentIndex === -1) {
+                return await rejectTransaction(
+                    400,
+                    'Status laporan saat ini tidak dikenali dalam alur penanganan.'
+                );
+            }
+
+            const expectedNextStatus = statusFlow[currentIndex + 1];
+
+            const statusChangedCheck =
+                Number(newStatus.status_id) !== Number(report.status_id);
+
+            if (statusChangedCheck) {
+                if (!expectedNextStatus) {
+                    return await rejectTransaction(
+                        400,
+                        'Laporan sudah berada pada status akhir.'
+                    );
+                }
+
+                if (requestedStatusKey !== expectedNextStatus) {
+                    return await rejectTransaction(
+                        400,
+                        `Status hanya dapat diubah dari ${report.status_name} ke tahap berikutnya.`
+                    );
+                }
+            } else if (!notes && uploadedFiles.length === 0) {
+                return await rejectTransaction(
+                    400,
+                    'Tidak ada pembaruan. Tambahkan catatan atau foto dokumentasi.'
+                );
+            }
         }
 
         const statusChanged =
             Number(newStatus.status_id) !== Number(report.status_id);
-
-        if (statusChanged) {
-            const expectedNextStatus = statusFlow[currentIndex + 1];
-
-            if (!expectedNextStatus) {
-                return await rejectTransaction(
-                    400,
-                    'Laporan sudah berada pada status akhir.'
-                );
-            }
-
-            if (requestedStatusKey !== expectedNextStatus) {
-                return await rejectTransaction(
-                    400,
-                    `Status hanya dapat diubah dari ${report.status_name} ke tahap berikutnya.`
-                );
-            }
-        } else if (!notes && uploadedFiles.length === 0) {
-            return await rejectTransaction(
-                400,
-                'Tidak ada pembaruan. Tambahkan catatan atau foto dokumentasi.'
-            );
-        }
 
         // Perbarui status utama hanya jika status benar-benar berubah.
         if (statusChanged) {

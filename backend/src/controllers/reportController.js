@@ -368,6 +368,11 @@ async function getPublicReportById(req, res) {
             SELECT
                 old_s.status_name AS old_status,
                 new_s.status_name AS new_status,
+                CASE
+                    WHEN LOWER(new_s.status_name) = 'ditolak'
+                    THEN ru.notes
+                    ELSE NULL
+                END AS rejection_reason,
                 (
                     NULLIF(BTRIM(ru.notes), '') IS NOT NULL
                 ) AS has_note,
@@ -396,8 +401,13 @@ async function getPublicReportById(req, res) {
             ORDER BY ru.updated_at DESC, ru.update_id DESC
         `, [id]);
 
+        const rejectionUpdate = updates.rows.find(
+            (update) => update.rejection_reason
+        );
+
         const report = {
             ...result.rows[0],
+            rejection_reason: rejectionUpdate?.rejection_reason || null,
             updates: updates.rows,
         };
 
