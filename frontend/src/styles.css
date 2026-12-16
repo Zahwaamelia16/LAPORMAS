@@ -9633,3 +9633,29 @@ body .auth-page-v2 .role-switch {
   line-height: 1.7;
   white-space: pre-line;
 }
+
+/* ==========================================
+   DETAIL LAPORAN PENGELOLA & ADMIN
+   (mengikuti tampilan detail laporan warga)
+   ========================================== */
+
+.report-detail-admin-back {
+  width: min(1120px, calc(100% - 64px));
+  margin: 24px auto 0;
+}
+
+.public-detail-layout > .manager-detail-form {
+  width: 100%;
+  padding: 22px 24px;
+}
+
+@media (max-width: 600px) {
+  .report-detail-admin-back {
+    width: calc(100% - 32px);
+    margin-top: 18px;
+  }
+
+  .public-detail-layout > .manager-detail-form {
+    padding: 18px;
+  }
+}
