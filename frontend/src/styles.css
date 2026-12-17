@@ -9659,3 +9659,710 @@ body .auth-page-v2 .role-switch {
     padding: 18px;
   }
 }
+
+
+/* =====================================================
+   LAPORMAS - MASTER DESIGN DETAIL LAPORAN
+   Digunakan bersama oleh warga, pengelola, dan admin
+   ===================================================== */
+
+.report-detail-hero {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: #eaf4ed;
+  border: 0;
+}
+
+.report-detail-hero-inner {
+  width: min(1032px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 22px 0 32px;
+}
+
+.report-detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #28613c;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-detail-back:hover {
+  color: #103e25;
+}
+
+.report-detail-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.report-detail-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: #17643a;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .03em;
+}
+
+.report-detail-code {
+  color: #668373;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.report-detail-hero h1 {
+  margin: 0 0 12px;
+  color: #101914;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(23px, 3vw, 29px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -.04em;
+}
+
+.report-detail-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.report-detail-hero-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #68736c;
+  font-size: 12px;
+}
+
+/* LAYOUT DUA KOLOM */
+
+.report-detail-main.public-detail-layout {
+  display: grid !important;
+  width: min(1032px, calc(100% - 64px));
+  grid-template-columns: minmax(0, 2fr) minmax(290px, .97fr);
+  align-items: start;
+  gap: 18px;
+  margin: 0 auto;
+  padding: 25px 0 25px;
+}
+
+.report-detail-left,
+.report-detail-right {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.report-detail-card {
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid #dedede;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.report-detail-card h3 {
+  margin: 0 0 10px;
+  color: #153e2b;
+  font-family: Manrope, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* DESKRIPSI */
+
+.report-detail-description p {
+  margin: 0;
+  color: #565c58;
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+/* LOKASI DAN PETA */
+
+.report-detail-location .report-map-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.report-detail-location .report-map-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.report-detail-location .report-map-heading h3 {
+  margin: 0 0 9px;
+  color: #153e2b;
+  font-family: Manrope, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.report-detail-location .report-map-heading p {
+  margin: 0;
+  color: #505b54;
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.report-detail-location .report-map-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  background: #eaf4ed;
+  color: #24643b;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.report-detail-location .report-map-frame {
+  height: 175px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.report-detail-location .report-map-coordinate {
+  margin-top: 7px;
+  color: #87938b;
+  font-size: 9px;
+}
+
+.report-detail-location .report-map-unavailable {
+  min-height: 175px;
+  border-radius: 10px;
+}
+
+/* GALERI FOTO */
+
+.report-detail-gallery h3 {
+  margin-bottom: 15px;
+}
+
+.report-detail-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.report-detail-photo-column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.report-detail-photo-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+}
+
+.report-detail-photo-heading > span {
+  display: inline-grid;
+  width: 21px;
+  height: 19px;
+  place-items: center;
+  border-radius: 5px;
+  background: #eaf4ed;
+  color: #39744c;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.report-detail-photo-heading b {
+  color: #202b23;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.report-detail-photo-list {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+.report-detail-photo-list > img,
+.report-detail-after-photo img {
+  display: block;
+  width: 100%;
+  height: 255px;
+  object-fit: cover;
+  border: 1px solid #e4eae4;
+  border-radius: 10px;
+}
+
+.report-detail-after-photo {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #e4eae4;
+  border-radius: 10px;
+}
+
+.report-detail-after-photo img {
+  border: 0;
+  border-radius: 0;
+}
+
+.report-detail-after-photo figcaption {
+  padding: 7px 9px;
+  color: #718477;
+  font-size: 9px;
+}
+
+.report-detail-photo-empty {
+  display: flex;
+  min-height: 255px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 9px;
+  padding: 17px;
+  border: 1px solid #dce9df;
+  border-radius: 10px;
+  background: #f3f8f4;
+  color: #6d8774;
+  text-align: center;
+}
+
+.report-detail-photo-empty svg {
+  box-sizing: content-box;
+  padding: 9px;
+  border-radius: 9px;
+  background: #e6f1e8;
+  color: #39744c;
+}
+
+.report-detail-photo-empty b {
+  color: #194530;
+  font-size: 11px;
+}
+
+.report-detail-photo-empty span {
+  max-width: 230px;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.report-detail-photo-note {
+  margin: 9px 0 0 !important;
+  color: #78887d !important;
+  font-size: 10px !important;
+}
+
+/* STATUS LAPORAN */
+
+.report-detail-status-card {
+  padding: 19px 22px;
+}
+
+.report-detail-status-card h3 {
+  margin-bottom: 13px;
+}
+
+.report-detail-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #e8f2ff;
+  color: #2168b8;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.report-detail-status.status-selesai {
+  background: #e8f5eb;
+  color: #237344;
+}
+
+.report-detail-status.status-menunggu {
+  background: #fff4df;
+  color: #a46a13;
+}
+
+.report-detail-status.status-diverifikasi {
+  background: #eaf3ff;
+  color: #2868ad;
+}
+
+.report-detail-status.status-ditolak {
+  background: #fff0ef;
+  color: #c14e4a;
+}
+
+.report-detail-status-card > p {
+  margin: 13px 0 0;
+  color: #858585;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* INFORMASI LAPORAN */
+
+.report-detail-information h3 {
+  margin-bottom: 15px;
+}
+
+.report-detail-information-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.report-detail-information-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 0;
+  border-bottom: 1px solid #e8eee9;
+}
+
+.report-detail-information-item:first-child {
+  padding-top: 0;
+}
+
+.report-detail-information-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.report-detail-information-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 8px;
+  background: #edf5ef;
+  color: #34764b;
+}
+
+.report-detail-information-item > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-detail-information-item > div > span {
+  color: #85968a;
+  font-size: 10px;
+}
+
+.report-detail-information-item b {
+  color: #173d2a;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* RIWAYAT PENANGANAN */
+
+.report-detail-history h3 {
+  margin-bottom: 17px;
+}
+
+.report-detail-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.report-detail-timeline-item {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding-bottom: 19px;
+}
+
+.report-detail-timeline-item:not(:last-child)::before {
+  position: absolute;
+  top: 10px;
+  bottom: 0;
+  left: 5px;
+  width: 1px;
+  background: #d7e6da;
+  content: "";
+}
+
+.report-detail-timeline-dot {
+  position: relative;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  margin-top: 3px;
+  border: 2px solid #83ad8c;
+  border-radius: 50%;
+  background: #edf5ef;
+}
+
+.report-detail-timeline-item.current .report-detail-timeline-dot,
+.report-detail-timeline-dot.done {
+  border-color: #247346;
+  background: #247346;
+}
+
+.report-detail-timeline-content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.report-detail-timeline-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.report-detail-timeline-content b {
+  color: #244b33;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.report-detail-timeline-title > span {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border-radius: 10px;
+  background: #e8f2ff;
+  color: #3679bc;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.report-detail-timeline-content small {
+  color: #829187;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.report-detail-timeline-content p {
+  margin: 3px 0 0;
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: #f5f8f5;
+  color: #68796d;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* FORM PEMBARUAN PENGELOLA */
+
+.report-detail-left > .manager-detail-form {
+  width: 100%;
+  padding: 21px 22px;
+  border: 1px solid #dedede;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .report-detail-main.public-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .report-detail-right {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .report-detail-history {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .report-detail-hero-inner,
+  .report-detail-main.public-detail-layout {
+    width: calc(100% - 32px);
+  }
+
+  .report-detail-hero-inner {
+    padding: 19px 0 23px;
+  }
+
+  .report-detail-hero h1 {
+    font-size: 22px;
+  }
+
+  .report-detail-hero-meta {
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .report-detail-main.public-detail-layout {
+    padding-top: 16px;
+    gap: 13px;
+  }
+
+  .report-detail-left,
+  .report-detail-right {
+    gap: 13px;
+  }
+
+  .report-detail-right {
+    display: flex;
+  }
+
+  .report-detail-card {
+    padding: 17px;
+    border-radius: 12px;
+  }
+
+  .report-detail-photo-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .report-detail-photo-list > img,
+  .report-detail-after-photo img,
+  .report-detail-photo-empty {
+    height: 220px;
+    min-height: 220px;
+  }
+
+  .report-detail-location .report-map-heading {
+    flex-direction: column;
+  }
+
+  .report-detail-location .report-map-frame {
+    height: 210px;
+  }
+}
+
+
+/* =====================================================
+   MOBILE NAVBAR - WEBSITE UTAMA DAN WARGA
+   Posisi hamburger kanan, menu rata tengah
+   ===================================================== */
+
+@media (max-width: 760px) {
+
+  .site-header:not(.manager-navbar) .nav-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+  }
+
+  /* Urutan elemen: logo - profil - hamburger */
+  .site-header:not(.manager-navbar) .brand-mark {
+    order: 1;
+    flex: 0 0 125px;
+  }
+
+  .site-header:not(.manager-navbar) .nav-actions {
+    order: 2;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  .site-header:not(.manager-navbar) .mobile-menu {
+    display: grid;
+    order: 3;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    z-index: 130;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--green-dark);
+    cursor: pointer;
+  }
+
+  /* Menu dropdown */
+  .site-header:not(.manager-navbar) .nav-links {
+    position: absolute;
+    top: 62px;
+    left: 0;
+    right: 0;
+    z-index: 120;
+    display: none !important;
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 0;
+    padding: 12px 18px 18px;
+    background: #ffffff;
+    border-top: 1px solid #edf1ed;
+    box-shadow: 0 10px 20px rgba(13, 53, 30, .09);
+    text-align: center;
+  }
+
+  /* Menu hanya muncul saat tombol ditekan */
+  .site-header:not(.manager-navbar) .nav-links.open {
+    display: flex !important;
+  }
+
+  .site-header:not(.manager-navbar) .nav-links a {
+    display: flex;
+    width: 100%;
+    min-height: 51px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  .site-header:not(.manager-navbar) .nav-links a::after {
+    right: auto;
+    bottom: 7px;
+    left: 50%;
+    width: 45px;
+    transform: translateX(-50%) scaleX(0);
+    transform-origin: center;
+  }
+
+  .site-header:not(.manager-navbar) .nav-links a:hover::after,
+  .site-header:not(.manager-navbar) .nav-links a.active::after {
+    transform: translateX(-50%) scaleX(1);
+  }
+}

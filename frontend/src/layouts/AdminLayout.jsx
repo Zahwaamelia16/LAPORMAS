@@ -22,7 +22,14 @@ const adminLinks = [
   ['/admin/data-master', 'Pengelolaan Data', Settings],
 ];
 
-export default function AdminLayout({ title, subtitle, heroContent, children }) {
+export default function AdminLayout({
+  title,
+  subtitle,
+  heroContent,
+  hideHero = false,
+  contentClassName = '',
+  children,
+}) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -191,30 +198,30 @@ export default function AdminLayout({ title, subtitle, heroContent, children }) 
       {/* AREA UTAMA ADMIN */}
       <main className="workspace-main admin-main">
 
-        {/* HEADER DENGAN FOTO BACKGROUND */}
-        <header
-          className={`admin-hero ${
-            heroContent ? 'admin-hero-with-content' : ''
-          }`}
-        >
-          <div className="admin-hero-inner">
-
-            <div className="admin-hero-copy">
-              <h1>{title}</h1>
-              <p>{subtitle}</p>
-            </div>
-
-            {heroContent && (
-              <div className="admin-hero-content">
-                {heroContent}
+        {/* HEADER DASHBOARD */}
+        {!hideHero && (
+          <header
+            className={`admin-hero ${
+              heroContent ? 'admin-hero-with-content' : ''
+            }`}
+          >
+            <div className="admin-hero-inner">
+              <div className="admin-hero-copy">
+                <h1>{title}</h1>
+                <p>{subtitle}</p>
               </div>
-            )}
 
-          </div>
-        </header>
+              {heroContent && (
+                <div className="admin-hero-content">
+                  {heroContent}
+                </div>
+              )}
+            </div>
+          </header>
+        )}
 
-        {/* KONTEN DASHBOARD */}
-        <div className="workspace-content admin-content">
+        {/* KONTEN HALAMAN */}
+        <div className={`workspace-content admin-content ${contentClassName}`.trim()}>
           {children}
         </div>
 

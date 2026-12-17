@@ -4901,3 +4901,87 @@
   font-size: 26px;
   line-height: 1.1;
 }
+
+
+/* =====================================================
+   ADMIN DASHBOARD - SPACING ANGKA STATISTIK
+   ===================================================== */
+
+.admin-workspace .admin-content .admin-stat-card > strong {
+  position: relative;
+  left: 12px;
+}
+
+@media (max-width: 600px) {
+  .admin-workspace .admin-content .admin-stat-card > strong {
+    left: 8px;
+  }
+}
+
+
+/* =====================================================
+   ADMIN - MASTER DESIGN DETAIL LAPORAN
+   ===================================================== */
+
+.admin-content.admin-detail-content {
+  width: 100%;
+  padding: 0 !important;
+  background: #ffffff;
+}
+
+.admin-detail-content > .report-detail-hero {
+  width: 100%;
+}
+
+.admin-detail-content > .report-detail-main.public-detail-layout {
+  width: min(1032px, calc(100% - 64px));
+  margin: 0 auto;
+  padding-top: 25px;
+  padding-bottom: 35px;
+}
+
+@media (max-width: 600px) {
+  .admin-detail-content > .report-detail-main.public-detail-layout {
+    width: calc(100% - 32px);
+    padding-top: 16px;
+  }
+}
+
+
+/* =====================================================
+   RESPONSIVE DETAIL ADMIN TERHADAP SIDEBAR
+   ===================================================== */
+
+.admin-workspace .admin-content.admin-detail-content {
+  width: 100%;
+  box-sizing: border-box;
+  padding-top: 0 !important;
+  padding-right: 42px !important;
+  padding-bottom: 0 !important;
+  padding-left: calc(var(--admin-sidebar-width) + 42px) !important;
+  transition: padding-left .25s ease;
+}
+
+/* Sidebar menjadi bagian atas pada layar mobile */
+@media (max-width: 760px) {
+  .admin-workspace .admin-content.admin-detail-content {
+    padding: 0 16px !important;
+  }
+}
+
+
+/* =====================================================
+   FIX DETAIL ADMIN - HILANGKAN GAP SETELAH SIDEBAR
+   ===================================================== */
+
+.admin-workspace .admin-content.admin-detail-content {
+  padding-left: var(--admin-sidebar-width) !important;
+  padding-right: 0 !important;
+}
+
+/* Tetap responsif pada layar kecil */
+@media (max-width: 760px) {
+  .admin-workspace .admin-content.admin-detail-content {
+    padding: 0 16px !important;
+  }
+}

@@ -1,20 +1,25 @@
-import { ArrowLeft, FileImage } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarDays,
+  Clock3,
+  FileImage,
+  MapPin,
+  Tag,
+  UserRound,
+} from 'lucide-react';
 
 import { formatDate, imageUrl } from '../api';
 import ReportLocationMap from './ReportLocationMap';
 
-/*
- * Komponen tampilan Detail Laporan yang dipakai bersama
- * oleh halaman warga/publik, pengelola, dan admin
- * agar semua detail laporan tampil seragam.
- */
-
 export function ReportStatus({ value }) {
-  const key = (value || 'diterima').toLowerCase().replaceAll(' ', '-');
+  const key = String(value || 'Menunggu')
+    .toLowerCase()
+    .replaceAll(' ', '-');
 
   return (
-    <span className={`status status-${key}`}>
-      {value || 'Diterima'}
+    <span className={`report-detail-status status-${key}`}>
+      <Clock3 size={13} />
+      {value || 'Menunggu'}
     </span>
   );
 }
@@ -27,7 +32,6 @@ export function getReportArea(report) {
   ].filter(Boolean).join(', ');
 }
 
-// Gabungkan foto sesudah dari seluruh riwayat penanganan.
 export function getAfterImages(report) {
   return (report?.updates || []).flatMap((update) =>
     (Array.isArray(update.after_images) ? update.after_images : []).map(
@@ -46,56 +50,117 @@ function getUpdateTitle(update) {
     String(update.old_status).trim().toLowerCase() ===
       String(update.new_status).trim().toLowerCase();
 
-  if (!sameStatus) return update.new_status;
+  if (!sameStatus) return update.new_status || 'Pembaruan laporan';
 
   return update.has_note || update.notes
     ? 'Catatan perkembangan'
     : 'Dokumentasi tambahan';
 }
 
-/* HEADER HALAMAN DETAIL */
+function getStatusDescription(status) {
+  const value = String(status || '').toLowerCase();
+
+  if (value === 'menunggu') {
+    return 'Laporan sedang menunggu pemeriksaan oleh pengelola.';
+  }
+
+  if (value === 'diverifikasi') {
+    return 'Laporan telah diperiksa dan diverifikasi oleh pengelola.';
+  }
+
+  if (value === 'diproses') {
+    return 'Laporan sedang ditangani oleh pihak terkait.';
+  }
+
+  if (value === 'selesai') {
+    return 'Penanganan laporan telah diselesaikan.';
+  }
+
+  if (value === 'ditolak') {
+    return 'Laporan tidak dapat ditindaklanjuti.';
+  }
+
+  return 'Perkembangan laporan dapat dilihat melalui riwayat penanganan.';
+}
+
+/* =====================================================
+   HEADER DETAIL LAPORAN
+   ===================================================== */
 
 export function ReportDetailHero({
   eyebrow = 'DETAIL LAPORAN',
-  title = 'Detail Laporan',
-  description = 'Pantau status dan perkembangan laporan ini',
+  title,
   report,
   onBack,
   backLabel = 'Kembali ke daftar laporan',
 }) {
-  const subtitle = report
-    ? `${report.report_code || `LPM-${report.report_id}`} | ${getReportArea(report)}`
-    : 'Informasi laporan dan riwayat penanganan.';
+  const area = [
+    report?.village_name
+      ? `Desa ${String(report.village_name).replace(/^Desa\s+/i, '')}`
+      : null,
+    report?.district_name
+      ? `Kec. ${String(report.district_name).replace(/^Kec\.?\s+/i, '')}`
+      : null,
+  ].filter(Boolean).join(', ');
+
+  const reportCode =
+    report?.report_code ||
+    (report?.report_id ? `LPM-${report.report_id}` : '-');
 
   return (
-    <section className="public-detail-hero">
-      <div className="container public-detail-hero-inner">
+    <section className="report-detail-hero">
+      <div className="report-detail-hero-inner">
+
         <button
           type="button"
-          className="public-detail-back"
+          className="report-detail-back"
           onClick={onBack}
-          aria-label="Kembali ke halaman sebelumnya"
         >
           <ArrowLeft size={15} />
           {backLabel}
         </button>
 
-        <div className="public-detail-hero-copy">
-          <span>{eyebrow}</span>
-          <h1>{title}</h1>
-          <p>{description}</p>
-          <small>{subtitle}</small>
+        <div className="report-detail-identity">
+          <span className="report-detail-eyebrow">
+            {eyebrow}
+          </span>
+
+          <span className="report-detail-code">
+            {reportCode}
+          </span>
         </div>
+
+        <h1>{title || report?.title || 'Detail Laporan'}</h1>
+
+        <div className="report-detail-hero-meta">
+          <span>
+            <MapPin size={14} />
+            {area || report?.location || '-'}
+          </span>
+
+          <span>
+            <CalendarDays size={14} />
+            Dilaporkan {formatDate(report?.created_at)}
+          </span>
+        </div>
+
       </div>
     </section>
   );
 }
 
-/* CARD INFORMASI, PETA, DAN DOKUMENTASI */
+/* =====================================================
+   KOLOM KIRI: DESKRIPSI, LOKASI, DAN FOTO
+   ===================================================== */
 
-export function ReportDetailOverview({ report, extraInfo = [], children }) {
+export function ReportDetailOverview({ report, children }) {
+  if (!report) return null;
+
+  const beforeImages = Array.isArray(report.images)
+    ? report.images
+    : [];
+
   const afterImages = getAfterImages(report);
-  const beforeImages = Array.isArray(report.images) ? report.images : [];
 
   const isRejected =
     String(report.status_name || '').toLowerCase() === 'ditolak';
@@ -108,106 +173,95 @@ export function ReportDetailOverview({ report, extraInfo = [], children }) {
   const rejectionReason =
     report.rejection_reason || rejectionUpdate?.notes || '';
 
-  const infoItems = [
-    { label: 'Kategori', value: report.category_name || '-' },
-    { label: 'Lokasi kejadian', value: report.location || '-' },
-    { label: 'Wilayah terdeteksi', value: getReportArea(report) || '-' },
-    ...extraInfo.filter((item) => item && item.value),
-  ];
-
   return (
-    <section className="detail-main public-detail-overview">
-      <div className="detail-status-row">
-        <ReportStatus value={report.status_name} />
-        <span>Dikirim {formatDate(report.created_at)}</span>
-      </div>
+    <div className="report-detail-left">
 
-      {isRejected && (
-        <div className="public-detail-rejection-notice">
-          <b>Laporan tidak dapat ditindaklanjuti</b>
-          <span>Alasan penolakan dari pengelola:</span>
-          <p>
-            {rejectionReason ||
-              'Pengelola belum memberikan keterangan penolakan.'}
-          </p>
-        </div>
-      )}
+      {/* DESKRIPSI LAPORAN */}
+      <section className="report-detail-card report-detail-description">
+        <h3>Deskripsi laporan</h3>
 
-      <h2>{report.title}</h2>
-      <p>{report.description || 'Tidak ada deskripsi laporan.'}</p>
+        <p>
+          {report.description || 'Tidak ada deskripsi laporan.'}
+        </p>
 
-      <div className="detail-info-grid public-detail-info-grid">
-        {infoItems.map((item) => (
-          <div key={item.label}>
-            <span>{item.label}</span>
-            <b>{item.value}</b>
+        {isRejected && (
+          <div className="public-detail-rejection-notice">
+            <b>Laporan tidak dapat ditindaklanjuti</b>
+            <span>Alasan penolakan dari pengelola:</span>
+            <p>
+              {rejectionReason ||
+                'Pengelola belum memberikan keterangan penolakan.'}
+            </p>
           </div>
-        ))}
-      </div>
+        )}
+      </section>
 
-      {/* PETA DAN FOTO BUKTI LAPORAN */}
-      <div className="public-detail-visual-grid">
-        <section className="public-detail-map-card">
-          <ReportLocationMap
-            latitude={report.latitude}
-            longitude={report.longitude}
-            location={report.location}
-          />
-        </section>
+      {/* LOKASI KEJADIAN */}
+      <section className="report-detail-card report-detail-location">
+        <ReportLocationMap
+          latitude={report.latitude}
+          longitude={report.longitude}
+          location={report.location}
+        />
+      </section>
 
-        <section className="public-detail-gallery-card">
-          <div className="public-detail-gallery-heading">
-            <div>
-              <h3>Dokumentasi Sebelum & Sesudah</h3>
-              <p>Lihat perbandingan kondisi awal dan hasil penanganan.</p>
-            </div>
+      {/* FOTO SEBELUM DAN SESUDAH */}
+      <section className="report-detail-card report-detail-gallery">
 
-            <span>{beforeImages.length + afterImages.length} foto</span>
-          </div>
+        <h3>Foto lampiran</h3>
 
-          <div className="public-detail-photo-group">
-            <div className="public-detail-photo-group-heading">
-              <h4>Sebelum Penanganan</h4>
-              <span>Foto yang diunggah warga</span>
+        <div className="report-detail-photo-grid">
+
+          {/* FOTO SEBELUM */}
+          <div className="report-detail-photo-column">
+
+            <div className="report-detail-photo-heading">
+              <span>01</span>
+              <b>Sebelum ditangani</b>
             </div>
 
             {beforeImages.length > 0 ? (
-              <div className="public-detail-images">
+              <div className="report-detail-photo-list">
                 {beforeImages.map((image, index) => (
                   <img
                     key={image.image_id || index}
                     src={imageUrl(image.image_url)}
-                    alt={`Foto sebelum penanganan ${index + 1}`}
+                    alt={`Foto laporan warga ${index + 1}`}
                     loading="lazy"
                   />
                 ))}
               </div>
             ) : (
-              <div className="public-detail-photo-empty">
-                <FileImage size={23} />
-                <span>Belum ada foto awal dari warga.</span>
+              <div className="report-detail-photo-empty">
+                <FileImage size={24} />
+                <b>Belum ada foto</b>
+                <span>Foto laporan warga belum tersedia.</span>
               </div>
             )}
+
           </div>
 
-          <div className="public-detail-photo-group">
-            <div className="public-detail-photo-group-heading">
-              <h4>Sesudah Penanganan</h4>
-              <span>Foto hasil penanganan pengelola</span>
+          {/* FOTO SESUDAH */}
+          <div className="report-detail-photo-column">
+
+            <div className="report-detail-photo-heading">
+              <span>02</span>
+              <b>Sesudah ditangani</b>
             </div>
 
             {afterImages.length > 0 ? (
-              <div className="public-detail-after-images">
+              <div className="report-detail-photo-list">
                 {afterImages.map((image, index) => (
                   <figure
-                    className="public-detail-after-image"
                     key={image.image_id || index}
+                    className="report-detail-after-photo"
                   >
                     <img
                       src={imageUrl(image.image_url)}
-                      alt={`Foto sesudah penanganan ${index + 1}`}
+                      alt={`Foto hasil penanganan ${index + 1}`}
                       loading="lazy"
                     />
+
                     <figcaption>
                       {image.updateStatus || 'Hasil penanganan'}
                       {' · '}
@@ -217,63 +271,170 @@ export function ReportDetailOverview({ report, extraInfo = [], children }) {
                 ))}
               </div>
             ) : (
-              <div className="public-detail-photo-empty">
-                <FileImage size={23} />
-                <span>Foto hasil penanganan belum diunggah pengelola.</span>
+              <div className="report-detail-photo-empty">
+                <FileImage size={24} />
+                <b>Belum ada foto</b>
+                <span>
+                  Foto hasil penanganan akan tampil di sini setelah diunggah.
+                </span>
               </div>
             )}
-          </div>
-        </section>
-      </div>
 
+          </div>
+
+        </div>
+
+        <p className="report-detail-photo-note">
+          Foto dari laporan warga dan dokumentasi hasil penanganan pengelola.
+        </p>
+
+      </section>
+
+      {/* FORM KHUSUS PENGELOLA */}
       {children}
-    </section>
+
+    </div>
   );
 }
 
-/* RIWAYAT PENANGANAN */
+/* =====================================================
+   KOLOM KANAN: STATUS, INFORMASI, DAN RIWAYAT
+   ===================================================== */
 
 export function ReportDetailTimeline({
   report,
+  extraInfo = [],
   showNotes = false,
   showUpdater = false,
-  description = 'Pantau setiap perkembangan laporan yang telah kamu kirim.',
+  description = 'Pantau perkembangan penanganan laporan.',
 }) {
+  if (!report) return null;
+
+  const status = report.status_name || 'Menunggu';
+
+  const infoItems = [
+    {
+      label: 'Kategori',
+      value: report.category_name || '-',
+      Icon: Tag,
+    },
+    {
+      label: 'Wilayah Terdeteksi',
+      value: getReportArea(report) || '-',
+      Icon: MapPin,
+    },
+    {
+      label: 'Tanggal dilaporkan',
+      value: formatDate(report.created_at),
+      Icon: CalendarDays,
+    },
+    ...extraInfo
+      .filter((item) => item && item.value)
+      .map((item) => ({
+        ...item,
+        Icon: UserRound,
+      })),
+  ];
+
+  const updates = [...(report.updates || [])].sort(
+    (a, b) =>
+      new Date(b.updated_at).getTime() -
+      new Date(a.updated_at).getTime()
+  );
+
   return (
-    <aside className="timeline-panel public-detail-timeline">
-      <div className="public-detail-timeline-heading">
-        <span>RIWAYAT LAPORAN</span>
-        <h3>Riwayat Penanganan</h3>
-        <p>{description}</p>
-      </div>
+    <aside className="report-detail-right">
 
-      <div className="timeline">
-        <div className="timeline-item">
-          <span className="timeline-dot done" />
-          <div>
-            <b>Laporan diterima</b>
-            <small>{formatDate(report.created_at)}</small>
-          </div>
+      {/* STATUS LAPORAN */}
+      <section className="report-detail-card report-detail-status-card">
+        <h3>Status laporan</h3>
+
+        <ReportStatus value={status} />
+
+        <p>{getStatusDescription(status)}</p>
+      </section>
+
+      {/* INFORMASI LAPORAN */}
+      <section className="report-detail-card report-detail-information">
+        <h3>Informasi laporan</h3>
+
+        <div className="report-detail-information-list">
+          {infoItems.map((item, index) => {
+            const Icon = item.Icon;
+
+            return (
+              <div
+                className="report-detail-information-item"
+                key={`${item.label}-${index}`}
+              >
+                <span className="report-detail-information-icon">
+                  <Icon size={16} />
+                </span>
+
+                <div>
+                  <span>{item.label}</span>
+                  <b>{item.value}</b>
+                </div>
+              </div>
+            );
+          })}
         </div>
+      </section>
 
-        {(report.updates || []).map((update, index) => (
-          <div className="timeline-item" key={update.update_id || index}>
-            <span className="timeline-dot" />
-            <div>
-              <b>{getUpdateTitle(update)}</b>
+      {/* RIWAYAT PENANGANAN */}
+      <section className="report-detail-card report-detail-history">
 
-              <small>
-                {formatDate(update.updated_at)}
-                {showUpdater && update.updated_by_name
-                  ? ` · ${update.updated_by_name}`
-                  : ''}
-              </small>
+        <h3>Riwayat penanganan</h3>
 
-              {showNotes && update.notes && <p>{update.notes}</p>}
+        <div className="report-detail-timeline">
+
+          {updates.map((update, index) => (
+            <div
+              className={`report-detail-timeline-item ${
+                index === 0 ? 'current' : ''
+              }`}
+              key={update.update_id || index}
+            >
+              <span className="report-detail-timeline-dot" />
+
+              <div className="report-detail-timeline-content">
+
+                <div className="report-detail-timeline-title">
+                  <b>{getUpdateTitle(update)}</b>
+
+                  {index === 0 && (
+                    <span>Saat ini</span>
+                  )}
+                </div>
+
+                <small>
+                  {formatDate(update.updated_at)}
+                  {showUpdater && update.updated_by_name
+                    ? ` · ${update.updated_by_name}`
+                    : ''}
+                </small>
+
+                {showNotes && update.notes && (
+                  <p>{update.notes}</p>
+                )}
+
+              </div>
+            </div>
+          ))}
+
+          <div className="report-detail-timeline-item">
+            <span className="report-detail-timeline-dot done" />
+
+            <div className="report-detail-timeline-content">
+              <b>Laporan diterima</b>
+              <small>{formatDate(report.created_at)}</small>
             </div>
           </div>
-        ))}
-      </div>
+
+        </div>
+
+      </section>
+
     </aside>
   );
 }

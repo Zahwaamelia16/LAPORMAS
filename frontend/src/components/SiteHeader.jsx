@@ -57,7 +57,7 @@ export default function SiteHeader() {
           className="mobile-menu"
           type="button"
           onClick={() => setOpen((value) => !value)}
-          aria-label="Buka menu navigasi"
+          aria-label={open ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
           aria-expanded={open}
         >
           {open ? <X size={21} /> : <Menu size={21} />}

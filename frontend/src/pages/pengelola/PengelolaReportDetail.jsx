@@ -48,7 +48,6 @@ export default function StaffReportDetailPage({ admin = false }) {
   // Fokus otomatis ke form pembaruan jika datang dari tombol aksi.
   const updateSectionRef = useRef(null);
   const [focusUpdateSection, setFocusUpdateSection] = useState(false);
-  const Layout = admin ? AdminLayout : StaffLayout;
 
   const reportUpdates = Array.isArray(report?.updates)
     ? report.updates
@@ -198,47 +197,85 @@ export default function StaffReportDetailPage({ admin = false }) {
     { label: 'Pelapor', value: report?.reporter_name },
   ];
 
-  return (
-    <Layout
-      title={admin ? 'Detail Laporan' : ''}
-      subtitle={
-        admin
-          ? 'Lihat informasi dan riwayat penanganan laporan dari seluruh wilayah.'
-          : ''
-      }
-    >
-      {admin ? (
-        <div className="container report-detail-admin-back">
-          <button
-            type="button"
-            className="public-detail-back"
-            onClick={goBack}
-          >
-            <ArrowLeft size={15} />
-            Kembali ke daftar laporan
-          </button>
-        </div>
-      ) : (
-        <ReportDetailHero
-          eyebrow="PENANGANAN LAPORAN"
-          description="Periksa informasi laporan dan pantau perkembangan penanganan laporan warga."
-          report={report}
-          onBack={goBack}
-        />
-      )}
 
-      <main className="container section detail-layout public-detail-layout">
+  // ADMIN: master design detail laporan dengan sidebar admin.
+  if (admin) {
+    return (
+      <AdminLayout
+        title=""
+        subtitle=""
+        hideHero
+        contentClassName="admin-detail-content"
+      >
         {error && !report ? (
+          <main className="container section">
+            <div className="public-detail-photo-empty">
+              <span>{error}</span>
+            </div>
+          </main>
+        ) : !report ? (
+          <div className="screen-loading">
+            Memuat detail laporan...
+          </div>
+        ) : (
+          <>
+            <ReportDetailHero
+              eyebrow="DETAIL LAPORAN"
+              title={report.title || 'Detail Laporan'}
+              report={report}
+              onBack={goBack}
+              backLabel="Kembali ke daftar laporan"
+            />
+
+            <main className="container section report-detail-main public-detail-layout">
+
+              <ReportDetailOverview report={report} />
+
+              <ReportDetailTimeline
+                report={report}
+                extraInfo={reporterInfo}
+                showNotes
+                showUpdater
+                description="Pantau perkembangan penanganan laporan dari seluruh wilayah."
+              />
+
+            </main>
+          </>
+        )}
+      </AdminLayout>
+    );
+  }
+
+  // PENGELOLA: menggunakan master design yang sama dengan warga.
+  return (
+    <StaffLayout title="" subtitle="">
+
+      {error && !report ? (
+        <main className="container section">
           <div className="public-detail-photo-empty">
             <span>{error}</span>
           </div>
-        ) : !report ? (
-          <div className="screen-loading">Memuat detail laporan...</div>
-        ) : (
-          <>
-            <ReportDetailOverview report={report} extraInfo={reporterInfo} />
+        </main>
+      ) : !report ? (
+        <div className="screen-loading">
+          Memuat detail laporan...
+        </div>
+      ) : (
+        <>
+          <ReportDetailHero
+            eyebrow="DETAIL LAPORAN"
+            title={report.title || 'Detail Laporan'}
+            report={report}
+            onBack={goBack}
+            backLabel="Kembali ke daftar laporan"
+          />
 
-            {!admin && (
+          <main className="container section report-detail-main public-detail-layout">
+
+            {/* KOLOM KIRI */}
+            <ReportDetailOverview report={report}>
+
+              {/* FORM PEMBARUAN KHUSUS PENGELOLA */}
               <section
                 ref={updateSectionRef}
                 className={`manager-detail-card manager-detail-form ${
@@ -360,11 +397,17 @@ export default function StaffReportDetailPage({ admin = false }) {
                           );
 
                           if (valid.length !== selected.length) {
-                            showToast('Format foto harus JPG, PNG, atau WEBP dengan ukuran maksimal 5 MB per foto.', 'error');
+                            showToast(
+                              'Format foto harus JPG, PNG, atau WEBP dengan ukuran maksimal 5 MB per foto.',
+                              'error'
+                            );
                           }
 
                           if (afterPhotos.length + valid.length > 5) {
-                            showToast('Maksimal 5 foto hasil penanganan.', 'error');
+                            showToast(
+                              'Maksimal 5 foto hasil penanganan.',
+                              'error'
+                            );
                           }
 
                           setAfterPhotos((previous) =>
@@ -374,6 +417,7 @@ export default function StaffReportDetailPage({ admin = false }) {
                           event.target.value = '';
                         }}
                       />
+
                       <ImagePlus size={23} />
                       <b>Pilih foto sesudah</b>
                       <small>JPG, PNG, WEBP · Maksimal 5 foto</small>
@@ -388,6 +432,7 @@ export default function StaffReportDetailPage({ admin = false }) {
                           >
                             <FileImage size={15} />
                             <span title={file.name}>{file.name}</span>
+
                             <button
                               type="button"
                               disabled={busy}
@@ -436,17 +481,23 @@ export default function StaffReportDetailPage({ admin = false }) {
                     : 'Pastikan status dan catatan penanganan sudah sesuai sebelum menyimpan.'}
                 </p>
               </section>
-            )}
 
+            </ReportDetailOverview>
+
+            {/* KOLOM KANAN */}
             <ReportDetailTimeline
               report={report}
+              extraInfo={reporterInfo}
               showNotes
               showUpdater
               description="Catatan perkembangan laporan dari waktu ke waktu."
             />
-          </>
-        )}
-      </main>
-    </Layout>
+
+          </main>
+        </>
+      )}
+
+      </StaffLayout>
   );
+
 }

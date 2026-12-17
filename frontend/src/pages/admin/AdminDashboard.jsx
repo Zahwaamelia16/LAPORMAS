@@ -20,6 +20,7 @@ import {
 
 import { api, formatDate, imageUrl } from '../../api';
 import AdminLayout from '../../layouts/AdminLayout';
+import AdminActionModal from '../../components/AdminActionModal';
 
 // Notifikasi
 function Notice({ children }) {
@@ -467,7 +468,7 @@ function AdminReportStatusDonut({ reports = [] }) {
     { key: 'diverifikasi', label: 'Diverifikasi', color: '#8066A8' },
     { key: 'diproses', label: 'Diproses', color: '#4B8ABF' },
     { key: 'selesai', label: 'Selesai', color: '#3F9562' },
-    { key: 'lainnya', label: 'Status lainnya', color: '#9AA79D' },
+    { key: 'ditolak', label: 'Ditolak', color: '#D96B63' },
   ];
 
   const counts = Object.fromEntries(
@@ -479,7 +480,7 @@ function AdminReportStatusDonut({ reports = [] }) {
       .trim()
       .toLowerCase();
 
-    let key = 'lainnya';
+    let key = null;
 
     if (
       value.includes('menunggu') ||
@@ -494,12 +495,23 @@ function AdminReportStatusDonut({ reports = [] }) {
       key = 'diproses';
     } else if (value.includes('selesai')) {
       key = 'selesai';
+    } else if (
+      value.includes('ditolak') ||
+      value.includes('rejected')
+    ) {
+      key = 'ditolak';
     }
 
-    counts[key] += 1;
+    // Hanya hitung status yang termasuk dalam lima kategori utama.
+    if (key) {
+      counts[key] += 1;
+    }
   });
 
-  const total = reports.length;
+  const total = Object.values(counts).reduce(
+    (sum, count) => sum + count,
+    0
+  );
   const radius = 61;
   const circumference = 2 * Math.PI * radius;
 
@@ -605,6 +617,8 @@ export default function AdminDashboardPage() {
   const [trend, setTrend] = useState([]);
   const [trendLoading, setTrendLoading] = useState(true);
   const [trendError, setTrendError] = useState('');
+  const [actionModal, setActionModal] = useState(null);
+  const [actionBusy, setActionBusy] = useState(false);
 
   const reload = () => {
     return Promise.all([
@@ -658,25 +672,54 @@ useEffect(() => {
   };
 }, [trendPeriod]);
 
-  const decide = async (id, decision) => {
-    const note =
+  // Membuka modal konfirmasi persetujuan atau penolakan.
+  const decide = (id, decision) => {
+    setError('');
+    setActionModal({ id, decision });
+  };
+
+  // Mengirim keputusan setelah admin mengonfirmasi melalui modal.
+  const confirmDecision = async (note) => {
+    if (!actionModal) return;
+
+    const { id, decision } = actionModal;
+
+    const finalNote = note || (
       decision === 'rejected'
-        ? window.prompt('Alasan penolakan (opsional):') ||
-          'Pengajuan belum memenuhi persyaratan.'
-        : 'Pengajuan telah diverifikasi.';
+        ? 'Pengajuan belum memenuhi persyaratan.'
+        : 'Bukti penugasan telah diverifikasi.'
+    );
+
+    setActionBusy(true);
+    setError('');
 
     try {
       await api(`/admin/staff-requests/${id}`, {
         method: 'PATCH',
         body: {
           decision,
-          admin_note: note,
+          admin_note: finalNote,
         },
       });
 
-      reload();
+      setActionModal(null);
+      await reload();
+
+      showToast(
+        decision === 'approved'
+          ? 'Pengajuan pengelola berhasil disetujui.'
+          : 'Pengajuan pengelola berhasil ditolak.',
+        'success'
+      );
     } catch (requestError) {
-      setError(requestError.message);
+      setActionModal(null);
+      setError(requestError.message || 'Gagal memproses pengajuan.');
+      showToast(
+        requestError.message || 'Gagal memproses pengajuan.',
+        'error'
+      );
+    } finally {
+      setActionBusy(false);
     }
   };
 
@@ -935,6 +978,38 @@ useEffect(() => {
           </div>
         </>
       )}
+
+      <AdminActionModal
+        open={Boolean(actionModal)}
+        title={
+          actionModal?.decision === 'rejected'
+            ? 'Tolak pengajuan pengelola?'
+            : 'Setujui pengajuan pengelola?'
+        }
+        description={
+          actionModal?.decision === 'rejected'
+            ? 'Tuliskan alasan penolakan agar pengaju dapat memahami keputusan admin.'
+            : 'Pastikan dokumen penugasan sudah diperiksa sebelum menyetujui pengajuan.'
+        }
+        tone={
+          actionModal?.decision === 'rejected'
+            ? 'danger'
+            : 'success'
+        }
+        showNote={actionModal?.decision === 'rejected'}
+        noteLabel="Alasan penolakan"
+        notePlaceholder="Tuliskan alasan penolakan..."
+        confirmLabel={
+          actionModal?.decision === 'rejected'
+            ? 'Tolak pengajuan'
+            : 'Setujui pengajuan'
+        }
+        onConfirm={confirmDecision}
+        onClose={() => {
+          if (!actionBusy) setActionModal(null);
+        }}
+        loading={actionBusy}
+      />
     </AdminLayout>
   );
 }

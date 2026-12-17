@@ -5021,3 +5021,114 @@
     transform: translateY(0);
   }
 }
+
+
+/* =====================================================
+   MOBILE NAVBAR PENGELOLA
+   Posisi hamburger kanan, menu rata tengah
+   ===================================================== */
+
+@media (max-width: 760px) {
+
+  .manager-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+  }
+
+  .manager-navbar .manager-nav-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+  }
+
+  /* Urutan elemen: logo - profil - hamburger */
+  .manager-navbar .manager-brand {
+    order: 1;
+    flex: 0 0 125px;
+  }
+
+  .manager-navbar .manager-nav-account {
+    order: 2;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  .manager-navbar .manager-mobile-menu {
+    display: grid;
+    order: 3;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    z-index: 130;
+    border: 1px solid #e4ece5;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #17643a;
+    cursor: pointer;
+  }
+
+  /* Kondisi menu tertutup */
+  .manager-navbar .manager-nav-links:not(.is-open) {
+    display: none !important;
+  }
+
+  /* Kondisi menu terbuka */
+  .manager-navbar .manager-nav-links.is-open {
+    position: absolute;
+    top: 62px;
+    left: 0;
+    right: 0;
+    z-index: 120;
+    display: flex !important;
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 0;
+    padding: 12px 18px 18px;
+    background: #ffffff;
+    border-top: 1px solid #edf1ed;
+    box-shadow: 0 10px 20px rgba(13, 53, 30, .09);
+    text-align: center;
+  }
+
+  .manager-navbar .manager-nav-links .manager-nav-link {
+    display: flex;
+    width: 100%;
+    min-height: 51px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    box-sizing: border-box;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .manager-navbar .manager-nav-links .manager-nav-link::after {
+    right: auto;
+    bottom: 7px;
+    left: 50%;
+    width: 45px;
+    transform: translateX(-50%) scaleX(0);
+    transform-origin: center;
+  }
+
+  .manager-navbar .manager-nav-links .manager-nav-link:hover::after,
+  .manager-navbar .manager-nav-links .manager-nav-link.active::after {
+    transform: translateX(-50%) scaleX(1);
+  }
+
+  .manager-navbar .manager-profile-menu {
+    z-index: 150;
+  }
+}

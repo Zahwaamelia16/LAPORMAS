@@ -23,6 +23,11 @@ import StaffLayout from './layouts/PengelolaLayout';
 import PublicReportFilters from './pages/shared/PublicReportFilters';
 import { usePublicReports } from './pages/shared/usePublicReports';
 import ReportLocationMap from './components/ReportLocationMap';
+import {
+  ReportDetailHero,
+  ReportDetailOverview,
+  ReportDetailTimeline,
+} from './components/ReportDetailView';
 import SiteHeader from './components/SiteHeader';
 
 import React, { useEffect, useState } from 'react';
@@ -829,7 +834,7 @@ function PublicReportDetail({ track = false, manager = false }) {
     api(endpoint)
       .then((data) => setReport(data.report))
       .catch((requestError) => setError(requestError.message));
-  }, [id, code, track]);
+  }, [id, code, track, manager]);
 
   const subtitle = report
     ? `${report.report_code} | ${[
@@ -839,249 +844,96 @@ function PublicReportDetail({ track = false, manager = false }) {
     ].filter(Boolean).join(', ')}`
     : 'Informasi laporan dan riwayat penanganan.';
 
-  const Layout = manager ? StaffLayout : PublicLayout;
-
-  // Gabungkan foto sesudah dari seluruh riwayat penanganan.
-  const afterImages = (report?.updates || []).flatMap((update) =>
-    (Array.isArray(update.after_images) ? update.after_images : []).map(
-      (image) => ({
-        ...image,
-        updateStatus: update.new_status,
-        updateDate: image.uploaded_at || update.updated_at,
-      })
-    )
-  );
-
-  const rejectionUpdate = (report?.updates || []).find(
-    (update) =>
-      String(update.new_status || '').trim().toLowerCase() === 'ditolak'
-  );
-
-  const rejectionReason =
-    report?.rejection_reason || rejectionUpdate?.notes || '';
-
-  return (
-    <Layout title="" subtitle="">
-      <section className="public-detail-hero">
-        <div className="container public-detail-hero-inner">
-
-          <button
-            type="button"
-            className="public-detail-back"
-            onClick={handleBack}
-            aria-label="Kembali ke halaman sebelumnya"
-          >
-            <ArrowLeft size={15} />
-            Kembali ke daftar laporan
-          </button>
-
-          <div className="public-detail-hero-copy">
-            <span>DETAIL LAPORAN</span>
-
-            <h1>Detail Laporan</h1>
-
-            <p>
-              Pantau status dan perkembangan laporan ini
-            </p>
-
-            <small>{subtitle}</small>
-          </div>
-
-        </div>
-      </section>
-
-
-      <main className="container section detail-layout public-detail-layout">
+  // MASTER DETAIL DESIGN UNTUK PUBLIK DAN WARGA
+  // Halaman pengelola tetap menggunakan implementasi sebelumnya.
+  if (!manager) {
+    return (
+      <PublicLayout>
         {error ? (
-          <Notice type="error">{error}</Notice>
+          <main className="container section">
+            <Notice type="error">{error}</Notice>
+          </main>
         ) : !report ? (
-          <div className="screen-loading">Memuat detail laporan...</div>
+          <div className="screen-loading">
+            Memuat detail laporan...
+          </div>
         ) : (
           <>
-            <section className="detail-main public-detail-overview">
-              <div className="detail-status-row">
-                <Status value={report.status_name} />
-                <span>Dikirim {formatDate(report.created_at)}</span>
-              </div>
+            <ReportDetailHero
+              eyebrow="DETAIL LAPORAN"
+              title={report.title || 'Detail Laporan'}
+              report={report}
+              onBack={handleBack}
+              backLabel="Kembali ke daftar Laporan Publik"
+            />
 
-              {String(report.status_name || '').toLowerCase() === 'ditolak' && (
-                <div className="public-detail-rejection-notice">
-                  <b>Laporan tidak dapat ditindaklanjuti</b>
-                  <span>Alasan penolakan dari pengelola:</span>
-                  <p>
-                    {rejectionReason ||
-                      'Pengelola belum memberikan keterangan penolakan.'}
-                  </p>
-                </div>
-              )}
+            <main className="container section report-detail-main public-detail-layout">
+              <ReportDetailOverview report={report} />
 
-              <h2>{report.title}</h2>
-              <p>{report.description}</p>
-
-              <div className="detail-info-grid public-detail-info-grid">
-                <div>
-                  <span>Kategori</span>
-                  <b>{report.category_name}</b>
-                </div>
-
-                <div>
-                  <span>Lokasi kejadian</span>
-                  <b>{report.location}</b>
-                </div>
-
-                <div>
-                  <span>Wilayah terdeteksi</span>
-                  <b>
-                    {[
-                      report.village_name,
-                      report.district_name,
-                      report.regency_name,
-                    ].filter(Boolean).join(', ')}
-                  </b>
-                </div>
-              </div>
-
-
-              {/* PETA DAN FOTO BUKTI LAPORAN */}
-                <div className="public-detail-visual-grid">
-
-                  {/* CARD LOKASI */}
-                  <section className="public-detail-map-card">
-                    <ReportLocationMap
-                      latitude={report.latitude}
-                      longitude={report.longitude}
-                      location={report.location}
-                    />
-                  </section>
-
-                  {/* DOKUMENTASI SEBELUM DAN SESUDAH */}
-                  <section className="public-detail-gallery-card">
-
-                    <div className="public-detail-gallery-heading">
-                      <div>
-                        <h3>Dokumentasi Sebelum & Sesudah</h3>
-                        <p>
-                          Lihat perbandingan kondisi awal dan hasil penanganan.
-                        </p>
-                      </div>
-
-                      <span>
-                        {(report.images?.length || 0) + afterImages.length} foto
-                      </span>
-                    </div>
-
-                    <div className="public-detail-photo-group">
-                      <div className="public-detail-photo-group-heading">
-                        <h4>Sebelum Penanganan</h4>
-                        <span>Foto yang diunggah warga</span>
-                      </div>
-
-                      {report.images?.length > 0 ? (
-                        <div className="public-detail-images">
-                          {report.images.map((image, index) => (
-                            <img
-                              key={image.image_id || index}
-                              src={imageUrl(image.image_url)}
-                              alt={`Foto sebelum penanganan ${index + 1}`}
-                              loading="lazy"
-                            />
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="public-detail-photo-empty">
-                          <FileImage size={23} />
-                          <span>Belum ada foto awal dari warga.</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="public-detail-photo-group">
-                      <div className="public-detail-photo-group-heading">
-                        <h4>Sesudah Penanganan</h4>
-                        <span>Foto hasil penanganan pengelola</span>
-                      </div>
-
-                      {afterImages.length > 0 ? (
-                        <div className="public-detail-after-images">
-                          {afterImages.map((image, index) => (
-                            <figure
-                              className="public-detail-after-image"
-                              key={image.image_id || index}
-                            >
-                              <img
-                                src={imageUrl(image.image_url)}
-                                alt={`Foto sesudah penanganan ${index + 1}`}
-                                loading="lazy"
-                              />
-                              <figcaption>
-                                {image.updateStatus || 'Hasil penanganan'}
-                                {' · '}
-                                {formatDate(image.updateDate)}
-                              </figcaption>
-                            </figure>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="public-detail-photo-empty">
-                          <FileImage size={23} />
-                          <span>
-                            Foto hasil penanganan belum diunggah pengelola.
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                  </section>
-
-                </div>
-            </section>
-
-            <aside className="timeline-panel public-detail-timeline">
-              <div className="public-detail-timeline-heading">
-                <span>RIWAYAT LAPORAN</span>
-                <h3>Riwayat Penanganan</h3>
-                <p>
-                  Pantau setiap perkembangan laporan yang telah kamu kirim.
-                </p>
-              </div>
-              <div className="timeline">
-                <div className="timeline-item">
-                  <span className="timeline-dot done" />
-                  <div>
-                    <b>Laporan diterima</b>
-                    <small>{formatDate(report.created_at)}</small>
-                  </div>
-                </div>
-
-                {(report.updates || []).map((update, index) => (
-                  <div className="timeline-item" key={index}>
-                    <span className="timeline-dot" />
-                    <div>
-                      <b>
-                        {update.old_status &&
-                        String(update.old_status).trim().toLowerCase() ===
-                          String(update.new_status).trim().toLowerCase()
-                          ? (update.has_note || update.notes
-                              ? 'Catatan perkembangan'
-                              : 'Dokumentasi tambahan')
-                          : update.new_status}
-                      </b>
-
-                      <small>{formatDate(update.updated_at)}</small>
-
-                      {(manager || track) && update.notes && (
-                        <p>{update.notes}</p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </aside>
+              <ReportDetailTimeline
+                report={report}
+                showNotes
+                description="Pantau perkembangan penanganan laporan."
+              />
+            </main>
           </>
         )}
-      </main>
-    </Layout>
+      </PublicLayout>
+    );
+  }
+
+
+  // DETAIL LAPORAN PUBLIK PENGELOLA
+  // Menggunakan master design yang sama dengan halaman warga.
+  return (
+    <StaffLayout title="" subtitle="">
+
+      {error ? (
+        <main className="container section">
+          <Notice type="error">{error}</Notice>
+        </main>
+      ) : !report ? (
+        <div className="screen-loading">
+          Memuat detail laporan...
+        </div>
+      ) : (
+        <>
+          <ReportDetailHero
+            eyebrow="DETAIL LAPORAN"
+            title={report.title || 'Detail Laporan'}
+            report={report}
+            onBack={handleBack}
+            backLabel="Kembali ke daftar Laporan Publik"
+          />
+
+          <main className="container section report-detail-main public-detail-layout">
+
+            <ReportDetailOverview report={report} />
+
+            <ReportDetailTimeline
+              report={report}
+              extraInfo={
+                report.reporter_name
+                  ? [
+                      {
+                        label: 'Pelapor',
+                        value: report.reporter_name,
+                      },
+                    ]
+                  : []
+              }
+              showNotes
+              showUpdater
+              description="Catatan perkembangan laporan dari waktu ke waktu."
+            />
+
+          </main>
+        </>
+      )}
+
+    </StaffLayout>
   );
+
 }
 
 
