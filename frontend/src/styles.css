@@ -2010,17 +2010,38 @@ tbody tr:hover {background: #f8fbf8;}
   letter-spacing: -.04em;
 }
 
-.home-page .faq-list {
+.home-faq .faq-list {
   border-top: 1px solid #dce5dd;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 
-.home-page .faq-item {
+.home-faq .faq-list > button.faq-item,
+.home-faq .faq-list > button.faq-item:hover,
+.home-faq .faq-list > button.faq-item:focus,
+.home-faq .faq-list > button.faq-item:active,
+.home-faq .faq-list > button.faq-item.open {
+  appearance: none !important;
+  -webkit-appearance: none !important;
   width: 100%;
   min-height: 43px;
+  margin: 0;
   padding: 13px 12px;
   align-items: flex-start;
+  border: 0;
   border-bottom: 1px solid #dce5dd;
+  border-radius: 0 !important;
+  outline: none;
+  box-shadow: none !important;
   background: #ffffff;
+  text-align: left;
+  color: var(--text);
+}
+
+.home-faq .faq-list > button.faq-item:focus-visible {
+  border-radius: 0 !important;
+  outline: 2px solid rgba(40, 122, 69, .25);
+  outline-offset: 2px;
 }
 
 .home-page .faq-item b {
