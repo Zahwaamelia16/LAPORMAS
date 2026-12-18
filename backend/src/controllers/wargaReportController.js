@@ -131,6 +131,49 @@ async function getMyReports(req, res) {
     }
 }
 
+
+// GET /api/reports/mine/:id
+// Detail laporan khusus pemilik laporan yang sedang login.
+async function getMyReportById(req, res) {
+    const reportId = Number(req.params.id);
+
+    if (!Number.isSafeInteger(reportId) || reportId <= 0) {
+        return res.status(400).json({
+            message: 'ID laporan tidak valid.'
+        });
+    }
+
+    try {
+        const result = await pool.query(
+            `${REPORT_SELECT}
+             WHERE r.report_id = $1
+               AND r.user_id = $2`,
+            [reportId, req.user.user_id]
+        );
+
+        if (!result.rows.length) {
+            return res.status(404).json({
+                message: 'Laporan tidak ditemukan atau bukan milik akunmu.'
+            });
+        }
+
+        const report = result.rows[0];
+        report.updates = await getUpdates(reportId);
+
+        return res.status(200).json({
+            message: 'Berhasil mengambil detail laporan.',
+            report
+        });
+
+    } catch (error) {
+        console.error('Gagal mengambil detail laporan warga:', error.message);
+
+        return res.status(500).json({
+            message: 'Gagal mengambil detail laporan.'
+        });
+    }
+}
+
 // GET /api/reports/track/:code  (publik)
 async function trackReport(req, res) {
     const reportId = parseReportCode(req.params.code);
@@ -301,6 +344,7 @@ async function createWargaReport(req, res) {
 }
 
 module.exports = {
+    getMyReportById,
     getMyReports,
     trackReport,
     createWargaReport,

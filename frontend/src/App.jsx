@@ -825,16 +825,20 @@ function PublicReportDetail({ track = false, manager = false }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    const isCitizenOwnedRoute = currentLocation.pathname.startsWith('/warga/laporan/');
+
     const endpoint = track
       ? `/reports/track/${encodeURIComponent(code)}`
       : manager
         ? `/reports/${id}`
-        : `/reports/public/${id}`;
+        : isCitizenOwnedRoute
+          ? `/reports/mine/${id}`
+          : `/reports/public/${id}`;
 
     api(endpoint)
       .then((data) => setReport(data.report))
       .catch((requestError) => setError(requestError.message));
-  }, [id, code, track, manager]);
+  }, [id, code, track, manager, currentLocation.pathname]);
 
   const subtitle = report
     ? `${report.report_code} | ${[

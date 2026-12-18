@@ -32,6 +32,7 @@ router.get('/search', requireAuth, requireRole('admin'), reportController.getRep
 
 // Warga: laporan saya & lacak laporan (SEBELUM /:id)
 router.get('/mine', requireAuth, wargaReportController.getMyReports);
+router.get('/mine/:id', requireAuth, requireRole('warga'), wargaReportController.getMyReportById);
 router.get('/track/:code', wargaReportController.trackReport);
 
 // Pengelola (dan admin): laporan di wilayah tugas.
