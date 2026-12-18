@@ -10387,3 +10387,16 @@ body .auth-page-v2 .role-switch {
     transform: translateX(-50%) scaleX(1);
   }
 }
+
+/* UNIT PENANGGUNG JAWAB PADA INFORMASI LAPORAN */
+.report-detail-information-detail {
+  color: #85968a;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.report-detail-information-item b.is-muted {
+  color: #85968a;
+  font-weight: 500;
+}
+

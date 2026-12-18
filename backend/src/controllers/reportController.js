@@ -78,6 +78,25 @@ const PUBLIC_REPORT_SELECT = `
             (
                 SELECT json_agg(
                     json_build_object(
+                        'unit_name', assigned_unit.unit_name,
+                        'assigned_at', assigned_unit.assigned_at
+                    )
+                )
+                FROM (
+                    SELECT ru.unit_name, ra.assigned_at
+                    FROM report_assignments ra
+                    JOIN responsible_units ru ON ru.unit_id = ra.unit_id
+                    WHERE ra.report_id = r.report_id
+                    ORDER BY ra.assigned_at DESC, ra.assignment_id DESC
+                    LIMIT 1
+                ) AS assigned_unit
+            ),
+            '[]'::json
+        ) AS assignments,
+        COALESCE(
+            (
+                SELECT json_agg(
+                    json_build_object(
                         'image_id', ri.image_id,
                         'image_url', ri.image_url,
                         'uploaded_at', ri.uploaded_at

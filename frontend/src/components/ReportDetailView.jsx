@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  Building2,
   CalendarDays,
   Clock3,
   FileImage,
@@ -312,6 +313,12 @@ export function ReportDetailTimeline({
 
   const status = report.status_name || 'Menunggu';
 
+  const assignments = Array.isArray(report.assignments)
+    ? report.assignments
+    : [];
+
+  const assignedUnit = assignments[0] || null;
+
   const infoItems = [
     {
       label: 'Kategori',
@@ -327,6 +334,16 @@ export function ReportDetailTimeline({
       label: 'Tanggal dilaporkan',
       value: formatDate(report.created_at),
       Icon: CalendarDays,
+    },
+    {
+      label: 'Unit Penanggung Jawab',
+      value: assignedUnit?.unit_name ||
+        'Belum ada unit penanggung jawab yang ditetapkan.',
+      detail: assignedUnit?.assigned_at
+        ? `Ditetapkan ${formatDate(assignedUnit.assigned_at)}`
+        : '',
+      muted: !assignedUnit,
+      Icon: Building2,
     },
     ...extraInfo
       .filter((item) => item && item.value)
@@ -373,7 +390,14 @@ export function ReportDetailTimeline({
 
                 <div>
                   <span>{item.label}</span>
-                  <b>{item.value}</b>
+                  <b className={item.muted ? 'is-muted' : ''}>
+                    {item.value}
+                  </b>
+                  {item.detail && (
+                    <small className="report-detail-information-detail">
+                      {item.detail}
+                    </small>
+                  )}
                 </div>
               </div>
             );
