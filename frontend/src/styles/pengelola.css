@@ -5132,3 +5132,99 @@
     z-index: 150;
   }
 }
+
+
+/* PENUGASAN UNIT PENANGGUNG JAWAB */
+.manager-detail-assignment {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  margin-bottom: 14px;
+}
+
+.manager-detail-assignment .manager-detail-card-heading {
+  margin-bottom: 0;
+}
+
+.manager-detail-assignment-current > b {
+  display: block;
+  margin-bottom: 9px;
+  color: #244b33;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.manager-detail-assignment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.manager-detail-assignment-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid #e2ebe4;
+  border-radius: 9px;
+  background: #f8fbf8;
+}
+
+.manager-detail-assignment-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.manager-detail-assignment-item strong {
+  color: #244b33;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.manager-detail-assignment-item span,
+.manager-detail-assignment-item small {
+  color: #78877d;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.manager-detail-assignment-item small {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.manager-detail-assignment-empty {
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed #dce7de;
+  border-radius: 9px;
+  color: #7b8b80;
+  background: #f8fbf8;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.manager-detail-assignment-warning {
+  border-color: #eadfbe;
+  background: #fffaf0;
+  color: #856b35;
+}
+
+@media (max-width: 600px) {
+  .manager-detail-assignment {
+    padding: 16px;
+  }
+
+  .manager-detail-assignment-item {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .manager-detail-assignment-item small {
+    text-align: left;
+  }
+}

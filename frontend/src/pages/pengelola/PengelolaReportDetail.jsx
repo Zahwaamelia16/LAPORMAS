@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Building2,
   CheckCircle2,
   FileImage,
   FileText,
@@ -45,6 +46,10 @@ export default function StaffReportDetailPage({ admin = false }) {
   const [statusOptions, setStatusOptions] = useState(
     DEFAULT_STATUS_OPTIONS
   );
+  const [responsibleUnits, setResponsibleUnits] = useState([]);
+  const [selectedUnitId, setSelectedUnitId] = useState('');
+  const [assignmentNotes, setAssignmentNotes] = useState('');
+  const [assignmentBusy, setAssignmentBusy] = useState(false);
   // Fokus otomatis ke form pembaruan jika datang dari tombol aksi.
   const updateSectionRef = useRef(null);
   const [focusUpdateSection, setFocusUpdateSection] = useState(false);
@@ -114,6 +119,15 @@ export default function StaffReportDetailPage({ admin = false }) {
         }
       })
       .catch(() => {});
+
+    api(`/reports/${id}/units`)
+      .then((data) => {
+        setResponsibleUnits(Array.isArray(data.units) ? data.units : []);
+      })
+      .catch((err) => {
+        setResponsibleUnits([]);
+        showToast(err.message || 'Gagal memuat unit penanggung jawab.', 'error');
+      });
 
   }, [id]);
 
@@ -187,6 +201,42 @@ export default function StaffReportDetailPage({ admin = false }) {
 
     } finally {
       setBusy(false);
+    }
+  };
+
+  const saveReportAssignment = async () => {
+    if (!selectedUnitId) {
+      showToast('Pilih unit penanggung jawab terlebih dahulu.', 'error');
+      return;
+    }
+
+    if (assignmentNotes.trim().length > 500) {
+      showToast('Catatan penugasan maksimal 500 karakter.', 'error');
+      return;
+    }
+
+    setAssignmentBusy(true);
+
+    try {
+      const data = await api(`/reports/${id}/assignments`, {
+        method: 'POST',
+        body: {
+          unit_id: Number(selectedUnitId),
+          assignment_notes: assignmentNotes.trim(),
+        },
+      });
+
+      setReport((previous) => ({
+        ...previous,
+        assignments: Array.isArray(data.assignments) ? data.assignments : [],
+      }));
+      setSelectedUnitId('');
+      setAssignmentNotes('');
+      showToast(data.message || 'Unit penanggung jawab berhasil disimpan.', 'success');
+    } catch (err) {
+      showToast(err.message || 'Gagal menyimpan penugasan unit.', 'error');
+    } finally {
+      setAssignmentBusy(false);
     }
   };
 
@@ -274,6 +324,98 @@ export default function StaffReportDetailPage({ admin = false }) {
 
             {/* KOLOM KIRI */}
             <ReportDetailOverview report={report}>
+
+              {/* PENUGASAN UNIT PENANGGUNG JAWAB */}
+              <section className="manager-detail-card manager-detail-assignment">
+                <div className="manager-detail-card-heading">
+                  <span className="manager-detail-heading-icon">
+                    <Building2 size={17} />
+                  </span>
+                  <div>
+                    <h3>Unit Penanggung Jawab</h3>
+                    <p>Tentukan unit yang bertugas menangani laporan ini.</p>
+                  </div>
+                </div>
+
+                <div className="manager-detail-assignment-current">
+                  <b>Unit yang sudah ditugaskan</b>
+                  {Array.isArray(report.assignments) && report.assignments.length > 0 ? (
+                    <div className="manager-detail-assignment-list">
+                      {report.assignments.map((item) => (
+                        <div className="manager-detail-assignment-item" key={item.assignment_id}>
+                          <div className="manager-detail-assignment-item-main">
+                            <strong>{item.unit_name}</strong>
+                            {item.assignment_notes && <span>{item.assignment_notes}</span>}
+                          </div>
+                          <small>
+                            {item.assigned_at
+                              ? new Date(item.assigned_at).toLocaleDateString('id-ID', {
+                                  day: 'numeric', month: 'short', year: 'numeric',
+                                })
+                              : 'Tanggal tidak tersedia'}
+                          </small>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="manager-detail-assignment-empty">
+                      Belum ada unit yang ditugaskan untuk laporan ini.
+                    </p>
+                  )}
+                </div>
+
+                {responsibleUnits.length > 0 ? (
+                  <>
+                    <label className="manager-detail-field">
+                      Pilih unit penanggung jawab
+                      <CustomSelect
+                        value={selectedUnitId}
+                        disabled={assignmentBusy || isRejected}
+                        onChange={(event) => setSelectedUnitId(event.target.value)}
+                      >
+                        <option value="">Pilih unit</option>
+                        {responsibleUnits.map((unit) => (
+                          <option key={unit.unit_id} value={unit.unit_id}>
+                            {unit.unit_name}
+                          </option>
+                        ))}
+                      </CustomSelect>
+                    </label>
+
+                    <label className="manager-detail-field">
+                      Catatan penugasan (opsional)
+                      <textarea
+                        rows={3}
+                        maxLength={500}
+                        value={assignmentNotes}
+                        disabled={assignmentBusy || isRejected}
+                        onChange={(event) => setAssignmentNotes(event.target.value)}
+                        placeholder="Tambahkan arahan atau keterangan untuk unit penanggung jawab..."
+                      />
+                      <span className="manager-detail-character-count">
+                        {assignmentNotes.length}/500 karakter
+                      </span>
+                    </label>
+
+                    <button
+                      type="button"
+                      className="manager-detail-save"
+                      disabled={assignmentBusy || isRejected || !selectedUnitId}
+                      onClick={saveReportAssignment}
+                    >
+                      {assignmentBusy ? 'Menyimpan...' : 'Simpan Penugasan'}
+                    </button>
+                    <p className="manager-detail-form-hint">
+                      Unit yang disimpan akan tercatat pada daftar penugasan laporan.
+                    </p>
+                  </>
+                ) : (
+                  <div className="manager-detail-assignment-empty manager-detail-assignment-warning">
+                    Belum ada unit penanggung jawab yang terdaftar untuk wilayah laporan ini.
+                    Hubungi admin untuk menyiapkan data unit terlebih dahulu.
+                  </div>
+                )}
+              </section>
 
               {/* FORM PEMBARUAN KHUSUS PENGELOLA */}
               <section

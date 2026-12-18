@@ -42,6 +42,12 @@ router.post('/master/categories', adminMasterController.createCategory);
 router.patch('/master/categories/:id', adminMasterController.updateCategory);
 router.delete('/master/categories/:id', adminMasterController.deleteCategory);
 
+// Data master: unit penanggung jawab laporan
+router.get('/master/units', adminMasterController.getUnits);
+router.post('/master/units', adminMasterController.createUnit);
+router.patch('/master/units/:id', adminMasterController.updateUnit);
+router.delete('/master/units/:id', adminMasterController.deleteUnit);
+
 
 // Verifikasi pengelola
 router.get('/staff-requests', adminController.getStaffRequests);

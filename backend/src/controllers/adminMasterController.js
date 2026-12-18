@@ -201,8 +201,8 @@ exports.getAreas = async (req, res) => {
           WHERE r.area_id = a.area_id)::int AS report_count,
         (SELECT COUNT(*) FROM user_profiles p
           WHERE p.area_id = a.area_id)::int AS user_count,
-        (SELECT COUNT(*) FROM responsible_units u
-          WHERE u.area_id = a.area_id)::int AS unit_count
+        (SELECT COUNT(DISTINCT rua.unit_id) FROM responsible_unit_areas rua
+          WHERE rua.area_id = a.area_id)::int AS unit_count
       FROM areas a
       ORDER BY a.regency_name, a.district_name, a.village_name
     `);
@@ -259,7 +259,10 @@ exports.createArea = async (req, res) => {
 
   const village = typeof village_name === 'string' ? village_name.trim() : '';
   const district = typeof district_name === 'string' ? district_name.trim() : '';
-  const regency = typeof regency_name === 'string' ? regency_name.trim() : '';
+  const regencyInput = typeof regency_name === 'string' ? regency_name.trim() : '';
+  const regency = /^surabaya$/i.test(regencyInput) || /^kota\\s+surabaya$/i.test(regencyInput)
+    ? 'Kota Surabaya'
+    : regencyInput;
 
   if (!village || !district || !regency) {
     return res.status(400).json({
@@ -317,7 +320,10 @@ exports.updateArea = async (req, res) => {
 
   const village = typeof village_name === 'string' ? village_name.trim() : '';
   const district = typeof district_name === 'string' ? district_name.trim() : '';
-  const regency = typeof regency_name === 'string' ? regency_name.trim() : '';
+  const regencyInput = typeof regency_name === 'string' ? regency_name.trim() : '';
+  const regency = /^surabaya$/i.test(regencyInput) || /^kota\\s+surabaya$/i.test(regencyInput)
+    ? 'Kota Surabaya'
+    : regencyInput;
 
   if (!village || !district || !regency) {
     return res.status(400).json({
@@ -554,3 +560,239 @@ exports.deleteCategory = async (req, res) => {
     return handleDatabaseError(res, error, 'kategori');
   }
 };
+
+// ==========================================
+// MANAJEMEN UNIT PENANGGUNG JAWAB (SATU UNIT, BANYAK WILAYAH)
+// ==========================================
+
+function parseUnitAreaIds(value) {
+  if (!Array.isArray(value) || value.length === 0) return null;
+  const ids = [...new Set(value.map((item) => Number(item)))];
+  if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) return null;
+  return ids;
+}
+
+async function validateUnitAreas(client, areaIds) {
+  const result = await client.query(
+    'SELECT area_id FROM areas WHERE area_id = ANY($1::bigint[])',
+    [areaIds]
+  );
+  return result.rowCount === areaIds.length;
+}
+
+exports.getUnits = async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT
+        u.unit_id,
+        u.unit_name,
+        u.description,
+        u.contact,
+        COALESCE(
+          ARRAY_AGG(DISTINCT a.area_id ORDER BY a.area_id)
+            FILTER (WHERE a.area_id IS NOT NULL),
+          ARRAY[]::BIGINT[]
+        ) AS area_ids,
+        COALESCE(
+          JSONB_AGG(DISTINCT JSONB_BUILD_OBJECT(
+            'area_id', a.area_id,
+            'village_name', a.village_name,
+            'district_name', a.district_name,
+            'regency_name', a.regency_name
+          )) FILTER (WHERE a.area_id IS NOT NULL),
+          '[]'::jsonb
+        ) AS areas,
+        COUNT(DISTINCT ra.assignment_id)::int AS assignment_count
+      FROM responsible_units u
+      LEFT JOIN responsible_unit_areas rua ON rua.unit_id = u.unit_id
+      LEFT JOIN areas a ON a.area_id = rua.area_id
+      LEFT JOIN report_assignments ra ON ra.unit_id = u.unit_id
+      GROUP BY u.unit_id, u.unit_name, u.description, u.contact
+      ORDER BY u.unit_name ASC
+    `);
+
+    return res.json({
+      message: 'Data unit penanggung jawab berhasil dimuat.',
+      units: result.rows,
+    });
+  } catch (error) {
+    return handleDatabaseError(res, error, 'data unit penanggung jawab');
+  }
+};
+
+exports.createUnit = async (req, res) => {
+  const { unit_name, area_ids, description, contact } = req.body || {};
+  const name = typeof unit_name === 'string' ? unit_name.trim() : '';
+  const detail = typeof description === 'string' ? description.trim() : '';
+  const phone = typeof contact === 'string' ? contact.trim() : '';
+  const areaIds = parseUnitAreaIds(area_ids);
+
+  if (!name || !areaIds) {
+    return res.status(400).json({
+      message: 'Nama unit dan minimal satu wilayah penugasan wajib diisi.',
+    });
+  }
+  if (name.length > 150 || detail.length > 2000 || phone.length > 50) {
+    return res.status(400).json({
+      message: 'Nama unit maksimal 150 karakter, deskripsi 2.000 karakter, dan kontak 50 karakter.',
+    });
+  }
+
+  let client;
+  try {
+    client = await pool.connect();
+    await client.query('BEGIN');
+
+    if (!(await validateUnitAreas(client, areaIds))) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ message: 'Satu atau beberapa wilayah tidak ditemukan.' });
+    }
+
+    const unitResult = await client.query(`
+      INSERT INTO responsible_units (unit_name, description, contact)
+      VALUES ($1, $2, $3)
+      RETURNING unit_id, unit_name, description, contact
+    `, [name, detail || null, phone || null]);
+
+    const unitId = unitResult.rows[0].unit_id;
+    for (const areaId of areaIds) {
+      await client.query(`
+        INSERT INTO responsible_unit_areas (unit_id, area_id)
+        VALUES ($1, $2)
+      `, [unitId, areaId]);
+    }
+
+    await client.query('COMMIT');
+    return res.status(201).json({
+      message: 'Unit penanggung jawab berhasil ditambahkan.',
+      unit: { ...unitResult.rows[0], area_ids: areaIds },
+    });
+  } catch (error) {
+    if (client) await client.query('ROLLBACK').catch(() => {});
+    return handleDatabaseError(res, error, 'unit penanggung jawab');
+  } finally {
+    if (client) client.release();
+  }
+};
+
+exports.updateUnit = async (req, res) => {
+  const id = getId(req, res);
+  if (!id) return;
+
+  const { unit_name, area_ids, description, contact } = req.body || {};
+  const name = typeof unit_name === 'string' ? unit_name.trim() : '';
+  const detail = typeof description === 'string' ? description.trim() : '';
+  const phone = typeof contact === 'string' ? contact.trim() : '';
+  const areaIds = parseUnitAreaIds(area_ids);
+
+  if (!name || !areaIds) {
+    return res.status(400).json({
+      message: 'Nama unit dan minimal satu wilayah penugasan wajib diisi.',
+    });
+  }
+  if (name.length > 150 || detail.length > 2000 || phone.length > 50) {
+    return res.status(400).json({
+      message: 'Nama unit maksimal 150 karakter, deskripsi 2.000 karakter, dan kontak 50 karakter.',
+    });
+  }
+
+  let client;
+  try {
+    client = await pool.connect();
+    await client.query('BEGIN');
+
+    const current = await client.query(
+      'SELECT unit_id FROM responsible_units WHERE unit_id = $1 FOR UPDATE',
+      [id]
+    );
+    if (current.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ message: 'Unit penanggung jawab tidak ditemukan.' });
+    }
+
+    if (!(await validateUnitAreas(client, areaIds))) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ message: 'Satu atau beberapa wilayah tidak ditemukan.' });
+    }
+
+    const assignedOutsideSelectedAreas = await client.query(`
+      SELECT COUNT(DISTINCT ra.assignment_id)::int AS total
+      FROM report_assignments ra
+      JOIN reports r ON r.report_id = ra.report_id
+      WHERE ra.unit_id = $1
+        AND NOT (r.area_id = ANY($2::bigint[]))
+    `, [id, areaIds]);
+
+    if (Number(assignedOutsideSelectedAreas.rows[0]?.total || 0) > 0) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({
+        message: 'Wilayah tidak dapat dilepas karena unit masih menerima penugasan laporan dari wilayah tersebut.',
+      });
+    }
+
+    const unitResult = await client.query(`
+      UPDATE responsible_units
+      SET unit_name = $1,
+          description = $2,
+          contact = $3
+      WHERE unit_id = $4
+      RETURNING unit_id, unit_name, description, contact
+    `, [name, detail || null, phone || null, id]);
+
+    await client.query(
+      'DELETE FROM responsible_unit_areas WHERE unit_id = $1',
+      [id]
+    );
+
+    for (const areaId of areaIds) {
+      await client.query(`
+        INSERT INTO responsible_unit_areas (unit_id, area_id)
+        VALUES ($1, $2)
+      `, [id, areaId]);
+    }
+
+    await client.query('COMMIT');
+    return res.json({
+      message: 'Unit penanggung jawab berhasil diperbarui.',
+      unit: { ...unitResult.rows[0], area_ids: areaIds },
+    });
+  } catch (error) {
+    if (client) await client.query('ROLLBACK').catch(() => {});
+    return handleDatabaseError(res, error, 'unit penanggung jawab');
+  } finally {
+    if (client) client.release();
+  }
+};
+
+exports.deleteUnit = async (req, res) => {
+  const id = getId(req, res);
+  if (!id) return;
+
+  try {
+    const usage = await pool.query(`
+      SELECT COUNT(*)::int AS total
+      FROM report_assignments
+      WHERE unit_id = $1
+    `, [id]);
+
+    if (Number(usage.rows[0]?.total || 0) > 0) {
+      return res.status(409).json({
+        message: 'Unit tidak dapat dihapus karena masih digunakan dalam penugasan laporan.',
+      });
+    }
+
+    const result = await pool.query(
+      'DELETE FROM responsible_units WHERE unit_id = $1 RETURNING unit_id',
+      [id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ message: 'Unit penanggung jawab tidak ditemukan.' });
+    }
+
+    return res.json({ message: 'Unit penanggung jawab berhasil dihapus.' });
+  } catch (error) {
+    return handleDatabaseError(res, error, 'unit penanggung jawab');
+  }
+};
+

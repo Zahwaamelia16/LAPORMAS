@@ -38,6 +38,8 @@ router.get('/track/:code', wargaReportController.trackReport);
 // Harus ditulis SEBELUM /:id agar "assigned" tidak dianggap sebagai ID.
 router.get('/assigned', requireAuth, requireRole('pengelola', 'admin'), pengelolaReportController.getAssignedReports);
 router.get('/assigned/:id', requireAuth, requireRole('pengelola', 'admin'), pengelolaReportController.getAssignedReportById);
+router.get('/:id/units', requireAuth, requireRole('pengelola'), pengelolaReportController.getResponsibleUnitsForReport);
+router.post('/:id/assignments', requireAuth, requireRole('pengelola'), pengelolaReportController.assignReportToUnit);
 router.patch('/:id/status', requireAuth, requireRole('pengelola'), upload.array('after_photos', 5), pengelolaReportController.updateReportStatus);
 
 router.get(

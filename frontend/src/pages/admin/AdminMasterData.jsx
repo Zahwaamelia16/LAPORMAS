@@ -46,6 +46,13 @@ const emptyCategory = {
   description: '',
 };
 
+const emptyUnit = {
+  unit_name: '',
+  area_ids: [],
+  description: '',
+  contact: '',
+};
+
 const numberFormat = new Intl.NumberFormat('id-ID');
 
 const DEFAULT_MAP_CENTER = [-7.2575, 112.7521];
@@ -103,6 +110,7 @@ export default function AdminMasterDataPage() {
   const [activeTab, setActiveTab] = useState('areas');
   const [areas, setAreas] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [units, setUnits] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -128,9 +136,10 @@ export default function AdminMasterDataPage() {
       setError('');
 
       try {
-        const [areaData, categoryData] = await Promise.all([
+        const [areaData, categoryData, unitData] = await Promise.all([
           api('/admin/master/areas'),
           api('/admin/master/categories'),
+          api('/admin/master/units'),
         ]);
 
         if (!cancelled) {
@@ -140,6 +149,7 @@ export default function AdminMasterDataPage() {
               ? categoryData.categories
               : []
           );
+          setUnits(Array.isArray(unitData.units) ? unitData.units : []);
         }
       } catch (err) {
         if (!cancelled) {
@@ -163,6 +173,8 @@ export default function AdminMasterDataPage() {
 
 
   const isAreaTab = activeTab === 'areas';
+  const isCategoryTab = activeTab === 'categories';
+  const isUnitTab = activeTab === 'units';
 
   const filteredAreas = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -188,7 +200,32 @@ export default function AdminMasterDataPage() {
     );
   }, [categories, search]);
 
-  const currentData = isAreaTab ? filteredAreas : filteredCategories;
+  const filteredUnits = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+
+    return units.filter((unit) =>
+      [
+        unit.unit_name,
+        unit.description,
+        unit.contact,
+        ...(Array.isArray(unit.areas)
+          ? unit.areas.flatMap((area) => [
+              area.village_name,
+              area.district_name,
+              area.regency_name,
+            ])
+          : []),
+      ].some((value) =>
+        String(value || '').toLowerCase().includes(keyword)
+      )
+    );
+  }, [units, search]);
+
+  const currentData = isAreaTab
+    ? filteredAreas
+    : isCategoryTab
+      ? filteredCategories
+      : filteredUnits;
 
   function openCreate() {
     setMapPosition(null);
@@ -197,7 +234,13 @@ export default function AdminMasterDataPage() {
     setMapSearchResults([]);
     setSelectedMapPlaceId(null);
 
-    setForm(isAreaTab ? { ...emptyArea } : { ...emptyCategory });
+    const initialForm = isAreaTab
+      ? { ...emptyArea }
+      : isCategoryTab
+        ? { ...emptyCategory }
+        : { ...emptyUnit };
+
+    setForm(initialForm);
     setEditor({
       type: activeTab,
       mode: 'create',
@@ -230,7 +273,7 @@ export default function AdminMasterDataPage() {
       } catch (err) {
         showToast('error', err.message || 'Gagal memuat batas wilayah.');
       }
-    } else {
+    } else if (isCategoryTab) {
       setForm({
         category_name: item.category_name || '',
         description: item.description || '',
@@ -240,6 +283,23 @@ export default function AdminMasterDataPage() {
         type: 'categories',
         mode: 'edit',
         id: item.category_id,
+      });
+    } else {
+      setForm({
+        unit_name: item.unit_name || '',
+        area_ids: Array.isArray(item.area_ids)
+          ? item.area_ids.map((areaId) => String(areaId))
+          : Array.isArray(item.areas)
+            ? item.areas.map((area) => String(area.area_id))
+            : [],
+        description: item.description || '',
+        contact: item.contact || '',
+      });
+
+      setEditor({
+        type: 'units',
+        mode: 'edit',
+        id: item.unit_id,
       });
     }
   }
@@ -334,9 +394,12 @@ export default function AdminMasterDataPage() {
     if (!editor || saving) return;
 
     const isArea = editor.type === 'areas';
+    const isCategory = editor.type === 'categories';
     const endpoint = isArea
       ? '/admin/master/areas'
-      : '/admin/master/categories';
+      : isCategory
+        ? '/admin/master/categories'
+        : '/admin/master/units';
 
     const payload = isArea
       ? {
@@ -347,10 +410,17 @@ export default function AdminMasterDataPage() {
             ? { boundary_geojson: boundaryGeoJSON }
             : {}),
         }
-      : {
-          category_name: form.category_name,
-          description: form.description,
-        };
+      : isCategory
+        ? {
+            category_name: form.category_name,
+            description: form.description,
+          }
+        : {
+            unit_name: form.unit_name,
+            area_ids: form.area_ids.map(Number),
+            description: form.description,
+            contact: form.contact,
+          };
 
     const isEdit = editor.mode === 'edit';
 
@@ -377,23 +447,30 @@ export default function AdminMasterDataPage() {
 
   function openDelete(item) {
     const isArea = activeTab === 'areas';
+    const isCategory = activeTab === 'categories';
 
     const usageCount = isArea
       ? Number(item.report_count || 0) +
         Number(item.user_count || 0) +
         Number(item.unit_count || 0)
-      : Number(item.report_count || 0);
+      : isCategory
+        ? Number(item.report_count || 0)
+        : Number(item.assignment_count || 0);
 
     setDeleteTarget({
       type: activeTab,
-      id: isArea ? item.area_id : item.category_id,
+      id: isArea ? item.area_id : isCategory ? item.category_id : item.unit_id,
       title: isArea
         ? `${item.village_name}, ${item.district_name}`
-        : item.category_name,
+        : isCategory
+          ? item.category_name
+          : item.unit_name,
       usageCount,
       description: isArea
         ? 'Wilayah ini masih dapat terhubung dengan laporan, pengguna, atau unit pengelola.'
-        : 'Kategori ini masih dapat terhubung dengan laporan.',
+        : isCategory
+          ? 'Kategori ini masih dapat terhubung dengan laporan.'
+          : 'Unit ini masih memiliki penugasan laporan. Hapus atau pindahkan penugasan terlebih dahulu sebelum menghapus unit.',
     });
   }
 
@@ -402,7 +479,9 @@ export default function AdminMasterDataPage() {
 
     const endpoint = deleteTarget.type === 'areas'
       ? '/admin/master/areas'
-      : '/admin/master/categories';
+      : deleteTarget.type === 'categories'
+        ? '/admin/master/categories'
+        : '/admin/master/units';
 
     setDeleting(true);
 
@@ -425,7 +504,7 @@ export default function AdminMasterDataPage() {
   return (
     <AdminLayout
       title="Pengelolaan Data"
-      subtitle="Kelola referensi wilayah dan kategori yang digunakan dalam laporan LAPORMAS."
+      subtitle="Kelola referensi wilayah, kategori laporan, dan unit penanggung jawab LAPORMAS."
     >
       {error && (
         <div className="notice error" role="alert">
@@ -463,11 +542,21 @@ export default function AdminMasterDataPage() {
 
         <div className="admin-master-overview-card">
           <span className="admin-master-overview-icon">
+            <Building2 size={20} />
+          </span>
+          <div>
+            <small>Total unit penanggung jawab</small>
+            <strong>{numberFormat.format(units.length)}</strong>
+          </div>
+        </div>
+
+        <div className="admin-master-overview-card">
+          <span className="admin-master-overview-icon">
             <Database size={20} />
           </span>
           <div>
             <small>Jenis data master</small>
-            <strong>2 jenis</strong>
+            <strong>3 jenis</strong>
           </div>
         </div>
       </div>
@@ -477,7 +566,7 @@ export default function AdminMasterDataPage() {
           <div>
             <h2>Pengelolaan Data</h2>
             <p>
-              Tambahkan atau perbarui referensi untuk formulir dan filter laporan.
+              Kelola wilayah, kategori laporan, dan unit yang bertanggung jawab atas penanganan laporan.
             </p>
           </div>
 
@@ -487,7 +576,7 @@ export default function AdminMasterDataPage() {
             onClick={openCreate}
           >
             <Plus size={17} />
-            {isAreaTab ? 'Tambah wilayah' : 'Tambah kategori'}
+            {isAreaTab ? 'Tambah wilayah' : isCategoryTab ? 'Tambah kategori' : 'Tambah unit'}
           </button>
         </div>
 
@@ -510,8 +599,8 @@ export default function AdminMasterDataPage() {
           <button
             type="button"
             role="tab"
-            aria-selected={!isAreaTab}
-            className={!isAreaTab ? 'active' : ''}
+            aria-selected={isCategoryTab}
+            className={isCategoryTab ? 'active' : ''}
             onClick={() => {
               setActiveTab('categories');
               setSearch('');
@@ -520,6 +609,21 @@ export default function AdminMasterDataPage() {
             <Tag size={16} />
             Kategori laporan
             <span>{numberFormat.format(categories.length)}</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isUnitTab}
+            className={isUnitTab ? 'active' : ''}
+            onClick={() => {
+              setActiveTab('units');
+              setSearch('');
+            }}
+          >
+            <Building2 size={16} />
+            Unit penanggung jawab
+            <span>{numberFormat.format(units.length)}</span>
           </button>
         </div>
 
@@ -532,7 +636,9 @@ export default function AdminMasterDataPage() {
               onChange={(event) => setSearch(event.target.value)}
               placeholder={isAreaTab
                 ? 'Cari kelurahan, kecamatan, kabupaten/kota...'
-                : 'Cari nama atau deskripsi kategori...'}
+                : isCategoryTab
+                  ? 'Cari nama atau deskripsi kategori...'
+                  : 'Cari nama unit, wilayah, atau tugas...'}
               aria-label="Cari data master"
             />
           </div>
@@ -600,11 +706,7 @@ export default function AdminMasterDataPage() {
                       </td>
                       <td>
                         <div className="admin-master-actions">
-                          <button
-                            type="button"
-                            className="edit"
-                            onClick={() => openEdit(area)}
-                          >
+                          <button type="button" className="edit" onClick={() => openEdit(area)}>
                             <Pencil size={14} />
                             Edit
                           </button>
@@ -613,9 +715,7 @@ export default function AdminMasterDataPage() {
                             className="delete"
                             onClick={() => openDelete(area)}
                             disabled={used}
-                            title={used
-                              ? 'Wilayah masih digunakan'
-                              : 'Hapus wilayah'}
+                            title={used ? 'Wilayah masih digunakan' : 'Hapus wilayah'}
                           >
                             <Trash2 size={14} />
                             Hapus
@@ -628,7 +728,7 @@ export default function AdminMasterDataPage() {
               </tbody>
             </table>
           </div>
-        ) : (
+        ) : isCategoryTab ? (
           <div className="admin-master-table-wrap">
             <table className="admin-master-table">
               <thead>
@@ -657,11 +757,7 @@ export default function AdminMasterDataPage() {
                       </td>
                       <td>
                         <div className="admin-master-actions">
-                          <button
-                            type="button"
-                            className="edit"
-                            onClick={() => openEdit(category)}
-                          >
+                          <button type="button" className="edit" onClick={() => openEdit(category)}>
                             <Pencil size={14} />
                             Edit
                           </button>
@@ -670,9 +766,78 @@ export default function AdminMasterDataPage() {
                             className="delete"
                             onClick={() => openDelete(category)}
                             disabled={used}
-                            title={used
-                              ? 'Kategori masih digunakan'
-                              : 'Hapus kategori'}
+                            title={used ? 'Kategori masih digunakan' : 'Hapus kategori'}
+                          >
+                            <Trash2 size={14} />
+                            Hapus
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="admin-master-table-wrap">
+            <table className="admin-master-table admin-master-unit-table">
+              <thead>
+                <tr>
+                  <th>Unit / instansi</th>
+                  <th>Wilayah penugasan</th>
+                  <th>Deskripsi tugas</th>
+                  <th>Kontak</th>
+                  <th>Penugasan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredUnits.map((unit) => {
+                  const assigned = Number(unit.assignment_count || 0) > 0;
+                  return (
+                    <tr key={unit.unit_id}>
+                      <td className="admin-master-unit-name-cell">
+                        <b className="admin-master-unit-name">{unit.unit_name}</b>
+                      </td>
+                      <td className="admin-master-unit-area-cell">
+                        <div className="admin-master-unit-area-list">
+                          {(Array.isArray(unit.areas) ? unit.areas : []).map((area) => (
+                            <span
+                              className="admin-master-unit-area-chip"
+                              key={area.area_id}
+                              title={`${area.district_name}, ${area.regency_name}`}
+                            >
+                              {area.village_name}
+                            </span>
+                          ))}
+                        </div>
+                        <small className="admin-master-unit-caption">
+                          {(Array.isArray(unit.areas) ? unit.areas.length : 0)} wilayah terdaftar
+                        </small>
+                      </td>
+                      <td className="admin-master-description admin-master-unit-description">
+                        {unit.description || '-'}
+                      </td>
+                      <td className="admin-master-unit-contact">{unit.contact || '—'}</td>
+                      <td className="admin-master-unit-assignment">
+                        <span className="admin-master-count">
+                          <ClipboardList size={13} />
+                          {numberFormat.format(Number(unit.assignment_count || 0))}
+                        </span>
+                      </td>
+                      <td className="admin-master-unit-action-cell">
+                        <div className="admin-master-actions">
+                          <button type="button" className="edit" onClick={() => openEdit(unit)}>
+                            <Pencil size={14} />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="delete"
+                            onClick={() => openDelete(unit)}
+                            disabled={assigned}
+                            title={assigned ? 'Unit masih digunakan dalam penugasan laporan' : 'Hapus unit'}
                           >
                             <Trash2 size={14} />
                             Hapus
@@ -686,6 +851,7 @@ export default function AdminMasterDataPage() {
             </table>
           </div>
         )}
+
       </section>
 
       {editor && (
@@ -705,10 +871,10 @@ export default function AdminMasterDataPage() {
           >
             <div className="admin-master-modal-heading">
               <div>
-                <span>{editor.type === 'areas' ? 'DATA WILAYAH' : 'KATEGORI LAPORAN'}</span>
+                <span>{editor.type === 'areas' ? 'DATA WILAYAH' : editor.type === 'categories' ? 'KATEGORI LAPORAN' : 'UNIT PENANGGUNG JAWAB'}</span>
                 <h2 id="admin-master-modal-title">
                   {editor.mode === 'create' ? 'Tambah' : 'Edit'}{' '}
-                  {editor.type === 'areas' ? 'Wilayah' : 'Kategori'}
+                  {editor.type === 'areas' ? 'Wilayah' : editor.type === 'categories' ? 'Kategori' : 'Unit Penanggung Jawab'}
                 </h2>
               </div>
               <button
@@ -883,7 +1049,7 @@ export default function AdminMasterDataPage() {
                     </small>
                   </div>
                 </>
-              ) : (
+              ) : editor.type === 'categories' ? (
                 <>
                   <label>
                     Nama kategori
@@ -909,6 +1075,85 @@ export default function AdminMasterDataPage() {
                       }
                       rows={4}
                       placeholder="Deskripsi kategori (opsional)"
+                    />
+                  </label>
+                </>
+              ) : (
+                <>
+                  <div className="admin-master-unit-form-note">
+                    <Building2 size={17} />
+                    <span>Daftarkan unit resmi yang akan menjadi pilihan penanggung jawab laporan pada wilayah yang dipilih.</span>
+                  </div>
+
+                  <label>
+                    Nama unit / instansi
+                    <input
+                      type="text"
+                      value={form.unit_name}
+                      onChange={(event) => setForm({ ...form, unit_name: event.target.value })}
+                      maxLength={150}
+                      placeholder="Contoh: Dinas Lingkungan Hidup Kota Surabaya"
+                      required
+                      autoFocus
+                    />
+                  </label>
+
+                  <div className="admin-master-unit-area-field">
+                    <div className="admin-master-unit-area-field-heading">
+                      <span>Wilayah penugasan</span>
+                      <small>{form.area_ids.length} wilayah dipilih</small>
+                    </div>
+                    <div className="admin-master-unit-area-picker">
+                      {areas.map((area) => {
+                        const areaId = String(area.area_id);
+                        const checked = form.area_ids.some((value) => String(value) === areaId);
+
+                        return (
+                          <label className="admin-master-unit-area-option" key={area.area_id}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(event) => {
+                                setForm((previous) => ({
+                                  ...previous,
+                                  area_ids: event.target.checked
+                                    ? [...previous.area_ids, areaId]
+                                    : previous.area_ids.filter((value) => String(value) !== areaId),
+                                }));
+                              }}
+                            />
+                            <span>
+                              <b>{area.village_name}</b>
+                              <small>{area.district_name}, {area.regency_name}</small>
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <small className="admin-master-field-hint">
+                      Pilih satu atau beberapa wilayah. Unit akan tersedia untuk laporan di wilayah yang dipilih.
+                    </small>
+                  </div>
+
+                  <label>
+                    Deskripsi tugas
+                    <textarea
+                      value={form.description}
+                      onChange={(event) => setForm({ ...form, description: event.target.value })}
+                      rows={4}
+                      maxLength={2000}
+                      placeholder="Jelaskan ruang lingkup tugas unit..."
+                    />
+                  </label>
+
+                  <label>
+                    Kontak (opsional)
+                    <input
+                      type="text"
+                      value={form.contact}
+                      onChange={(event) => setForm({ ...form, contact: event.target.value })}
+                      maxLength={50}
+                      placeholder="Nomor telepon atau kanal kontak resmi"
                     />
                   </label>
                 </>

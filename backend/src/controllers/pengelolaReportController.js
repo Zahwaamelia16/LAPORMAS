@@ -127,6 +127,22 @@ async function findReportWithUpdates(reportId) {
     `, [reportId]);
 
     report.updates = updatesResult.rows;
+
+    const assignmentsResult = await pool.query(`
+        SELECT
+            ra.assignment_id,
+            ra.report_id,
+            ra.unit_id,
+            ru.unit_name,
+            ra.assignment_notes,
+            ra.assigned_at
+        FROM report_assignments ra
+        JOIN responsible_units ru ON ru.unit_id = ra.unit_id
+        WHERE ra.report_id = $1
+        ORDER BY ra.assigned_at DESC, ra.assignment_id DESC
+    `, [reportId]);
+
+    report.assignments = assignmentsResult.rows;
     return report;
 }
 
@@ -204,6 +220,132 @@ async function getAssignedReportById(req, res) {
     } catch (error) {
         console.error('Gagal mengambil detail laporan:', error.message);
         return res.status(500).json({ message: 'Gagal mengambil detail laporan.' });
+    }
+}
+
+
+// GET /api/reports/:id/units
+// Mengambil pilihan unit penanggung jawab yang sesuai dengan area laporan.
+async function getResponsibleUnitsForReport(req, res) {
+    const reportId = parseId(req.params.id);
+    if (!reportId) {
+        return res.status(400).json({ message: 'ID laporan harus berupa angka positif.' });
+    }
+
+    try {
+        const area = await getTaskArea(req.user);
+        if (area.error) {
+            return res.status(area.error.status).json({ message: area.error.message });
+        }
+
+        const reportResult = await pool.query(
+            'SELECT report_id, area_id FROM reports WHERE report_id = $1',
+            [reportId]
+        );
+        const report = reportResult.rows[0];
+
+        if (!report) {
+            return res.status(404).json({ message: 'Laporan tidak ditemukan.' });
+        }
+
+        if (area.areaId && Number(report.area_id) !== Number(area.areaId)) {
+            return res.status(403).json({ message: 'Laporan ini berada di luar wilayah tugasmu.' });
+        }
+
+        const unitsResult = await pool.query(`
+            SELECT DISTINCT ru.unit_id, ru.unit_name, ru.description, ru.contact
+            FROM responsible_units ru
+            JOIN responsible_unit_areas rua ON rua.unit_id = ru.unit_id
+            WHERE rua.area_id = $1
+            ORDER BY ru.unit_name ASC
+        `, [report.area_id]);
+
+        return res.status(200).json({ units: unitsResult.rows });
+    } catch (error) {
+        console.error('Gagal mengambil unit penanggung jawab:', error.message);
+        return res.status(500).json({ message: 'Gagal mengambil unit penanggung jawab.' });
+    }
+}
+
+// POST /api/reports/:id/assignments
+// Body: { unit_id, assignment_notes? }
+async function assignReportToUnit(req, res) {
+    const reportId = parseId(req.params.id);
+    const unitId = parseId(req.body?.unit_id);
+    const assignmentNotes = String(req.body?.assignment_notes || '').trim();
+
+    if (!reportId) {
+        return res.status(400).json({ message: 'ID laporan harus berupa angka positif.' });
+    }
+    if (!unitId) {
+        return res.status(400).json({ message: 'Pilih unit penanggung jawab yang valid.' });
+    }
+    if (assignmentNotes.length > 500) {
+        return res.status(400).json({ message: 'Catatan penugasan maksimal 500 karakter.' });
+    }
+
+    try {
+        const area = await getTaskArea(req.user);
+        if (area.error) {
+            return res.status(area.error.status).json({ message: area.error.message });
+        }
+
+        const reportResult = await pool.query(
+            'SELECT report_id, area_id FROM reports WHERE report_id = $1',
+            [reportId]
+        );
+        const report = reportResult.rows[0];
+
+        if (!report) {
+            return res.status(404).json({ message: 'Laporan tidak ditemukan.' });
+        }
+
+        if (area.areaId && Number(report.area_id) !== Number(area.areaId)) {
+            return res.status(403).json({ message: 'Laporan ini berada di luar wilayah tugasmu.' });
+        }
+
+        const unitResult = await pool.query(`
+            SELECT ru.unit_id
+            FROM responsible_units ru
+            JOIN responsible_unit_areas rua ON rua.unit_id = ru.unit_id
+            WHERE ru.unit_id = $1 AND rua.area_id = $2
+        `, [unitId, report.area_id]);
+        if (!unitResult.rowCount) {
+            return res.status(400).json({ message: 'Unit tidak terdaftar pada wilayah laporan ini.' });
+        }
+
+        await pool.query(`
+            INSERT INTO report_assignments (
+                report_id, unit_id, assignment_notes, assigned_at
+            )
+            VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
+            ON CONFLICT (report_id, unit_id)
+            DO UPDATE SET
+                assignment_notes = EXCLUDED.assignment_notes,
+                assigned_at = CURRENT_TIMESTAMP
+        `, [reportId, unitId, assignmentNotes || null]);
+
+        const assignmentsResult = await pool.query(`
+            SELECT
+                ra.assignment_id,
+                ra.report_id,
+                ra.unit_id,
+                ru.unit_name,
+                ra.assignment_notes,
+                ra.assigned_at
+            FROM report_assignments ra
+            JOIN responsible_units ru ON ru.unit_id = ra.unit_id
+            WHERE ra.report_id = $1
+            ORDER BY ra.assigned_at DESC, ra.assignment_id DESC
+        `, [reportId]);
+
+        return res.status(200).json({
+            message: 'Unit penanggung jawab berhasil disimpan.',
+            assignments: assignmentsResult.rows,
+        });
+    } catch (error) {
+        console.error('Gagal menyimpan penugasan laporan:', error.message);
+        return res.status(500).json({ message: 'Gagal menyimpan penugasan laporan.' });
     }
 }
 
@@ -495,5 +637,7 @@ async function updateReportStatus(req, res) {
 module.exports = {
     getAssignedReports,
     getAssignedReportById,
+    getResponsibleUnitsForReport,
+    assignReportToUnit,
     updateReportStatus,
 };

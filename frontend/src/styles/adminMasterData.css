@@ -1,6 +1,6 @@
 .admin-master-overview {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -730,3 +730,755 @@
 .admin-master-modal .admin-master-map-section .admin-master-map-results > button {
   border-radius: 10px !important;
 }
+
+
+/* ==========================================
+   UNIT PENANGGUNG JAWAB
+   Mengikuti palet dan komponen master data.
+========================================== */
+
+.admin-master-unit-table {
+  min-width: 1120px;
+}
+
+.admin-master-unit-table td {
+  line-height: 1.6;
+}
+
+.admin-master-unit-caption {
+  display: block;
+  margin-top: 4px;
+  color: #87978C;
+  font-size: 9px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+.admin-master-area-name {
+  display: block;
+  color: #315441;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.admin-master-form select {
+  width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 10px 36px 10px 12px;
+  border: 1px solid #DCE8DF;
+  border-radius: 9px;
+  outline: none;
+  color: #244C36;
+  background: #FFFFFF;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.admin-master-form select:focus {
+  border-color: #28794B;
+  box-shadow: 0 0 0 3px rgba(40, 121, 75, .08);
+}
+
+.admin-master-field-hint {
+  color: #87978C;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.admin-master-unit-form-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 13px;
+  border: 1px solid #DCEBDD;
+  border-radius: 10px;
+  color: #557260;
+  background: #F3F8F3;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.admin-master-unit-form-note svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: #28794B;
+}
+
+@media (max-width: 1100px) {
+  .admin-master-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .admin-master-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-master-tabs {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .admin-master-tabs button {
+    flex: 1 1 145px;
+  }
+}
+
+
+/* RAPiKAN TABEL UNIT MASTER ADMIN */
+/* Kolom dibuat terukur agar deskripsi tidak menabrak kontak dan tombol aksi. */
+.admin-master-panel .admin-master-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #c9d9cc #f4f8f4;
+}
+
+.admin-master-unit-table {
+  display: table;
+  width: 100% !important;
+  min-width: 980px !important;
+  max-width: 100%;
+  table-layout: fixed !important;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-master-unit-table th,
+.admin-master-unit-table td {
+  box-sizing: border-box;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  vertical-align: middle;
+}
+
+/* 6 kolom: unit, wilayah, tugas, kontak, jumlah penugasan, aksi. */
+.admin-master-unit-table th:nth-child(1),
+.admin-master-unit-table td:nth-child(1) { width: 21%; }
+.admin-master-unit-table th:nth-child(2),
+.admin-master-unit-table td:nth-child(2) { width: 18%; }
+.admin-master-unit-table th:nth-child(3),
+.admin-master-unit-table td:nth-child(3) { width: 29%; }
+.admin-master-unit-table th:nth-child(4),
+.admin-master-unit-table td:nth-child(4) { width: 10%; }
+.admin-master-unit-table th:nth-child(5),
+.admin-master-unit-table td:nth-child(5) { width: 9%; }
+.admin-master-unit-table th:nth-child(6),
+.admin-master-unit-table td:nth-child(6) { width: 13%; }
+
+.admin-master-unit-table thead th {
+  padding: 13px 10px;
+  color: #557260;
+  background: #f1f7f2;
+  font-size: 9px;
+  line-height: 1.45;
+  letter-spacing: .015em;
+  white-space: normal !important;
+}
+
+.admin-master-unit-table thead th:first-child {
+  border-top-left-radius: 10px;
+}
+
+.admin-master-unit-table thead th:last-child {
+  border-top-right-radius: 10px;
+}
+
+.admin-master-unit-table tbody td {
+  padding: 14px 10px;
+  color: #536e5c;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.admin-master-unit-table .admin-master-unit-name-cell,
+.admin-master-unit-table .admin-master-unit-area-cell {
+  min-width: 0;
+}
+
+.admin-master-unit-table .admin-master-unit-name {
+  display: block;
+  max-width: 100%;
+  color: #17643a;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.admin-master-unit-table .admin-master-area-name {
+  display: block;
+  color: #315441;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.admin-master-unit-table .admin-master-unit-caption {
+  display: block;
+  margin-top: 4px;
+  color: #87978c;
+  font-size: 9px;
+  font-weight: 550;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.admin-master-unit-table .admin-master-unit-description {
+  min-width: 0;
+  max-width: none;
+  color: #5b7061;
+  font-size: 10px;
+  line-height: 1.65;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.admin-master-unit-table .admin-master-unit-contact {
+  color: #718477;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-master-unit-table .admin-master-unit-assignment {
+  text-align: center;
+}
+
+.admin-master-unit-table .admin-master-unit-assignment .admin-master-count {
+  min-width: 30px;
+  min-height: 27px;
+  justify-content: center;
+  padding: 4px 7px;
+  border: 1px solid #e2ece3;
+  border-radius: 8px;
+  color: #557260;
+  background: #f7faf7;
+  font-size: 10px;
+}
+
+.admin-master-unit-table .admin-master-unit-action-cell {
+  padding-right: 9px;
+  padding-left: 9px;
+}
+
+.admin-master-unit-table .admin-master-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 5px;
+  white-space: normal;
+}
+
+.admin-master-unit-table .admin-master-actions button {
+  min-height: 29px;
+  gap: 4px;
+  padding: 0 7px;
+  border-radius: 8px !important;
+  font-size: 9px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.admin-master-unit-table .admin-master-actions button svg {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+
+.admin-master-unit-table tbody tr:hover td {
+  background: #f8fbf8;
+}
+
+@media (max-width: 900px) {
+  .admin-master-unit-table {
+    min-width: 980px !important;
+  }
+}
+
+@media (max-width: 650px) {
+  .admin-master-unit-table {
+    min-width: 980px !important;
+  }
+
+  .admin-master-unit-table tbody td {
+    padding: 12px 9px;
+  }
+}
+
+
+/* UNIT MULTI-WILAYAH MASTER ADMIN */
+.admin-master-unit-area-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.admin-master-unit-area-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #dcebdd;
+  border-radius: 7px;
+  color: #315f40;
+  background: #f0f7f1;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.admin-master-unit-area-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.admin-master-unit-area-field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #365d43;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.admin-master-unit-area-field-heading small {
+  color: #748779;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.admin-master-unit-area-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 10px;
+  border: 1px solid #dfe9e1;
+  border-radius: 10px;
+  background: #f8fbf8;
+}
+
+.admin-master-form .admin-master-unit-area-option {
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid #e4ece5;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease;
+}
+
+.admin-master-form .admin-master-unit-area-option:has(input:checked) {
+  border-color: #9fc8a7;
+  background: #eff7f0;
+}
+
+.admin-master-form .admin-master-unit-area-option input {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+  accent-color: #17643a;
+}
+
+.admin-master-form .admin-master-unit-area-option > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-master-form .admin-master-unit-area-option b {
+  color: #315441;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.admin-master-form .admin-master-unit-area-option small {
+  color: #87978c;
+  font-size: 9px;
+  font-weight: 550;
+  line-height: 1.45;
+}
+
+@media (max-width: 560px) {
+  .admin-master-unit-area-picker {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+/* SAMAKAN TOMBOL DATA MASTER DENGAN ADMIN LAPORAN */
+
+.admin-master-panel .admin-master-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.admin-master-panel .admin-master-actions button {
+  display: inline-flex;
+  min-height: 33px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid transparent;
+  border-radius: 999px !important;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color .2s ease,
+    background .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease,
+    transform .2s ease;
+}
+
+.admin-master-panel .admin-master-actions button svg {
+  flex: 0 0 auto;
+  stroke-width: 2;
+}
+
+/* EDIT - HIJAU */
+.admin-master-panel .admin-master-actions button.edit {
+  border-color: #d5e8d9;
+  background: #eff7f0;
+  color: #17643a;
+}
+
+.admin-master-panel .admin-master-actions button.edit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #17643a;
+  background: #17643a;
+  color: #ffffff;
+  box-shadow: 0 4px 11px rgba(23, 100, 58, .19);
+}
+
+/* HAPUS - MERAH */
+.admin-master-panel .admin-master-actions button.delete {
+  border-color: #f1d9d6;
+  background: #fff3f1;
+  color: #c34d4d;
+}
+
+.admin-master-panel .admin-master-actions button.delete:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #c34d4d;
+  background: #c34d4d;
+  color: #ffffff;
+  box-shadow: 0 4px 11px rgba(195, 77, 77, .16);
+}
+
+/* INTERAKSI */
+.admin-master-panel .admin-master-actions button:active:not(:disabled) {
+  transform: scale(.97);
+}
+
+.admin-master-panel .admin-master-actions button:focus-visible {
+  outline: 3px solid rgba(40, 122, 69, .2);
+  outline-offset: 2px;
+}
+
+.admin-master-panel .admin-master-actions button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+
+/* FIX CHECKBOX WILAYAH - HILANGKAN KOTAK TAMBAHAN */
+.admin-master-form .admin-master-unit-area-option input[type="checkbox"] {
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px;
+  flex: 0 0 16px;
+  margin: 2px 0 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  accent-color: #17643a;
+  cursor: pointer;
+}
+
+
+/* ==========================================
+   FINAL FIX RESPONSIVE TABEL UNIT
+========================================== */
+
+.admin-master-panel {
+  min-width: 0;
+}
+
+.admin-master-panel .admin-master-table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid #e5ece6;
+  border-radius: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #c9d9cc #f4f8f4;
+}
+
+.admin-master-panel .admin-master-unit-table {
+  display: table;
+  width: 100% !important;
+  min-width: 920px !important;
+  max-width: none;
+  table-layout: fixed !important;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Proporsi enam kolom */
+.admin-master-unit-table th:nth-child(1),
+.admin-master-unit-table td:nth-child(1) {
+  width: 21% !important;
+}
+
+.admin-master-unit-table th:nth-child(2),
+.admin-master-unit-table td:nth-child(2) {
+  width: 19% !important;
+}
+
+.admin-master-unit-table th:nth-child(3),
+.admin-master-unit-table td:nth-child(3) {
+  width: 25% !important;
+}
+
+.admin-master-unit-table th:nth-child(4),
+.admin-master-unit-table td:nth-child(4) {
+  width: 7% !important;
+}
+
+.admin-master-unit-table th:nth-child(5),
+.admin-master-unit-table td:nth-child(5) {
+  width: 8% !important;
+}
+
+.admin-master-unit-table th:nth-child(6),
+.admin-master-unit-table td:nth-child(6) {
+  width: 20% !important;
+}
+
+/* Isi tabel */
+.admin-master-unit-table th,
+.admin-master-unit-table td {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.admin-master-unit-table tbody td {
+  padding: 14px 9px;
+}
+
+/* Nama instansi */
+.admin-master-unit-table .admin-master-unit-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+/* Wilayah */
+.admin-master-unit-table .admin-master-unit-area-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* Deskripsi */
+.admin-master-unit-table .admin-master-unit-description {
+  min-width: 0;
+  max-width: none;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+/* Kolom penugasan */
+.admin-master-unit-table .admin-master-unit-assignment {
+  text-align: center;
+}
+
+/* Kolom aksi: tombol selalu berada di dalam kolom */
+.admin-master-unit-table .admin-master-unit-action-cell {
+  padding-right: 9px;
+  padding-left: 9px;
+  overflow: visible;
+}
+
+.admin-master-unit-table .admin-master-unit-action-cell .admin-master-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.admin-master-unit-table .admin-master-unit-action-cell .admin-master-actions button {
+  flex: 0 0 auto;
+  min-height: 33px;
+  padding: 7px 10px;
+  gap: 5px;
+  border-radius: 999px !important;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.admin-master-unit-table .admin-master-unit-action-cell .admin-master-actions button svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+/* Layar kecil: geser tabel di dalam card */
+@media (max-width: 1000px) {
+  .admin-master-panel .admin-master-unit-table {
+    min-width: 920px !important;
+  }
+}
+
+@media (max-width: 650px) {
+  .admin-master-panel .admin-master-table-wrap {
+    border-radius: 10px;
+  }
+
+  .admin-master-unit-table tbody td {
+    padding: 12px 9px;
+  }
+}
+
+
+/* FIX LEBAR KOLOM PENUGASAN */
+.admin-master-unit-table th:nth-child(3),
+.admin-master-unit-table td:nth-child(3) {
+  width: 23% !important;
+}
+
+.admin-master-unit-table th:nth-child(5),
+.admin-master-unit-table td:nth-child(5) {
+  width: 10% !important;
+}
+
+.admin-master-unit-table thead th:nth-child(5) {
+  white-space: nowrap !important;
+  text-align: center;
+}
+
+
+/* ==========================================
+   FINAL FIX SEARCH BAR PENGELOLAAN DATA
+========================================== */
+
+.admin-master-panel .admin-master-search {
+  box-sizing: border-box;
+  width: min(100%, 420px);
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  border: 1px solid #e1eae2;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #84958a;
+  box-shadow: none;
+  transition:
+    border-color .2s ease,
+    background .2s ease,
+    box-shadow .2s ease;
+}
+
+/* Hover: border berubah secara halus */
+.admin-master-panel .admin-master-search:hover:not(:focus-within) {
+  border-color: #b9d2be;
+  background: #fcfefc;
+  box-shadow: 0 2px 7px rgba(23, 100, 58, .05);
+}
+
+/* Focus: hanya satu outline dari container */
+.admin-master-panel .admin-master-search:focus-within {
+  border-color: #28794b;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(40, 121, 75, .09);
+}
+
+/* Icon pencarian */
+.admin-master-panel .admin-master-search > svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  color: #84958a;
+  transition: color .2s ease;
+}
+
+.admin-master-panel .admin-master-search:focus-within > svg {
+  color: #28794b;
+}
+
+/* Hilangkan border dan outline bawaan input */
+.admin-master-panel .admin-master-search input,
+.admin-master-panel .admin-master-search input:hover,
+.admin-master-panel .admin-master-search input:focus,
+.admin-master-panel .admin-master-search input:focus-visible {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #315441;
+  font: inherit;
+  font-size: 11px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.admin-master-panel .admin-master-search input::placeholder {
+  color: #a0ada4;
+  opacity: 1;
+}
+
